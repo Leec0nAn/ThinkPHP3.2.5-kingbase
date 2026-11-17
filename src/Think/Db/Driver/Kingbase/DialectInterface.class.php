@@ -2,11 +2,12 @@
 // +----------------------------------------------------------------------
 // | ThinkPHP [ WE CAN DO IT JUST THINK IT ]
 // +----------------------------------------------------------------------
-// | KingbaseES PDO_KDB dialect contract
+// | KingbaseES PDO_KDB 方言接口约定
 // +----------------------------------------------------------------------
 
 namespace Think\Db\Driver\Kingbase;
 
+/** 模式标识及确有模式差异的SQL规则；公共锁定片段由原Driver提供。 */
 interface DialectInterface
 {
     /**
@@ -33,28 +34,12 @@ interface DialectInterface
     public function quoteIdentifier($identifier, $strict = false);
 
     /**
-     * 规范化未引用的对象名，供系统目录和元数据查询使用。
-     *
-     * @param string $identifier 原始对象名
-     * @return string 当前兼容模式规范化后的对象名
-     */
-    public function normalizeIdentifier($identifier);
-
-    /**
      * 将 TP3.2 分页配置转换为当前兼容模式的 SELECT 分页子句。
      *
      * @param mixed $limit 数量或“偏移量,数量”配置
      * @return string 分页 SQL 子句
      */
     public function parseLimit($limit);
-
-    /**
-     * 根据查询锁选项生成当前兼容模式的行锁子句。
-     *
-     * @param boolean $lock 是否锁定查询结果
-     * @return string 行锁 SQL 子句；未启用时为空字符串
-     */
-    public function parseLock($lock = false);
 
     /**
      * 返回当前兼容模式用于随机排序的函数或表达式。

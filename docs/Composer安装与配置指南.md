@@ -204,8 +204,6 @@ return array(
     // 可选：auto、mysql、oracle或sqlserver。
     'DB_KDB_MODE'   => 'auto',
 
-    // 可选；留空时使用数据库会话的默认Schema。
-    'DB_SCHEMA'     => 'public',
 );
 ```
 
@@ -223,7 +221,6 @@ return array(
 | `DB_PARAMS` | 传递给PDO连接的附加参数 |
 | `DB_DEBUG` | 是否启用数据库调试 |
 | `DB_KDB_MODE` | 可选的KingbaseES兼容模式 |
-| `DB_SCHEMA` | 可选的数据库Schema |
 
 配置完成后，ThinkPHP 3.2.5的Db工厂根据`DB_TYPE=kingbase`加载本包提供的`Think\Db\Driver\Kingbase`驱动。数据库连接在业务代码首次执行实际数据库操作时建立。
 
@@ -231,7 +228,7 @@ return array(
 
 本驱动支持KingbaseES的MySQL、Oracle和SQL Server三种兼容模式。
 
-| KingbaseES兼容模式 | `DB_KDB_MODE`配置值 | 常用Schema示例 |
+| KingbaseES兼容模式 | `DB_KDB_MODE`配置值 | 部署Schema示例（不自动设置） |
 | --- | --- | --- |
 | MySQL兼容模式 | `mysql` | `public` |
 | Oracle兼容模式 | `oracle` | 当前用户对应的Schema |
@@ -253,30 +250,16 @@ return array(
 
 驱动在正式连接和重连时校验服务端实际模式。如果配置模式与实际模式不一致，驱动会在业务SQL执行前抛出模式错配异常。
 
-## 6. 配置Schema
+## 6. 使用数据库默认Schema
 
-可以通过`DB_SCHEMA`指定应用访问的Schema：
+驱动通过`current_schema()`读取数据库会话的默认Schema，MySQL和Oracle字段查询据此确定未限定表名的范围。
+SQL Server字段查询复用原Sqlsrv Driver，不额外按Schema限定目录查询。
+适配层不执行`SET search_path`，旧的`DB_SCHEMA`或连接配置`schema`不再切换会话，
+也不再提供这些配置的专用存在性校验。
 
-```php
-'DB_SCHEMA' => 'public',
-```
-
-如果省略`DB_SCHEMA`或将其设置为空字符串，驱动使用数据库会话的默认Schema。
-
-常见配置示例：
-
-```php
-// MySQL兼容模式
-'DB_SCHEMA' => 'public',
-
-// Oracle兼容模式
-'DB_SCHEMA' => 'system',
-
-// SQL Server兼容模式
-'DB_SCHEMA' => 'dbo',
-```
-
-实际值应以目标数据表所在Schema为准。
+原生SQL可使用`schema.table`限定对象，或由数据库管理员配置用户的默认搜索路径。
+Model字段识别能力遵循相应Driver规则；SQL Server字段读取不额外解析Schema限定或方括号表名。
+新建物理连接使用数据库端提供的默认会话状态。
 
 ## 7. 验证安装结果
 
@@ -350,4 +333,4 @@ composer dump-autoload
 
 ### 8.5 查询不到数据表
 
-检查`DB_SCHEMA`、数据表所在Schema、数据库用户权限和大小写敏感对象名称。
+检查数据库会话的`current_schema()`和`search_path`、数据表所在Schema、数据库用户权限和大小写敏感对象名称。

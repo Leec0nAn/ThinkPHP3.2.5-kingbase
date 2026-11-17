@@ -14,7 +14,7 @@
 - 原生SQL：`query()`和`execute()`；
 - 事务：`startTrans()`、`commit()`和`rollback()`。
 
-这些方法均为ThinkPHP 3.2.5原有接口。本驱动在数据库Driver层处理PDO_KDB连接、兼容模式、SQL方言、元数据、生成主键和事务差异。
+这些方法均为ThinkPHP 3.2.5原有接口。本驱动在数据库Driver层处理PDO_KDB连接、兼容模式、SQL方言、元数据和事务差异；新增结果沿用原Driver和Model的返回流程。
 
 ## 2. 使用M()访问数据表
 
@@ -57,20 +57,26 @@ $rows = $user->where(array('status' => 1))->select();
 
 ## 4. 基础增删改查
 
-以下示例假设当前Schema中已经存在`user`表，并包含`id`、`name`和`status`字段。
+以下CRUD示例假设当前Schema中已经存在`user`表，包含普通主键`id`及`name`、`status`字段，由业务提供尚未使用的编号42。数据库自动生成主键时的返回值见第5节，不能直接把影响行数当作主键。
 
 ### 4.1 新增
 
 ```php
 $user = M('User');
 
-$id = $user->add(array(
+$id = 42;
+$result = $user->add(array(
+    'id'     => $id,
     'name'   => 'Alice',
     'status' => 1,
 ));
+
+if (false === $result) {
+    throw new RuntimeException($user->getDbError());
+}
 ```
 
-新增成功后，`add()`按照ThinkPHP 3.2.5原接口约定返回结果。驱动根据当前兼容模式处理Auto Increment、Sequence或Identity生成的主键。
+本例数据库保存的主键是业务提供的42。`$result`是接口执行结果，不能用它替代`$id`。后续查询、更新和删除继续使用已知主键`$id`。
 
 ### 4.2 查询
 
@@ -101,82 +107,59 @@ $affected = M('User')
 
 删除和更新操作必须提供明确条件。为保持ThinkPHP 3.2.5原Driver行为，Oracle模式会按原基础Driver生成带`order()`或`limit()`选项的写入SQL，该SQL可能由数据库返回语法错误；SQL Server模式会沿用原Sqlsrv Driver并忽略写操作中的`order()`和`limit()`，实际修改范围仍由`where()`条件决定。需要限制写入数量时，应先查询目标记录主键，再使用明确的主键条件执行更新或删除。
 
-## 5. Oracle兼容模式使用Sequence新增主键
+## 5. 新增返回值与主键
 
-Oracle兼容模式的数据表可以使用Sequence生成主键。当业务代码调用ThinkPHP 3.2.5原有的`add()`接口，并且没有显式提供主键值时，驱动需要确定当前表使用的Sequence，在INSERT中使用`Sequence.NEXTVAL`，并在插入成功后取得本次生成的主键值。
+三种兼容模式均保留原Driver在INSERT成功后调用`PDO::lastInsertId()`的流程。原`Model::add()`取得有效生成编号时返回该编号，否则保留插入操作的影响行数。驱动不补充`LAST_INSERT_ID()`、`SCOPE_IDENTITY()`、`@@IDENTITY`或`CURRVAL`等替代查询，也不屏蔽PDO返回的历史编号。
 
-例如，`user`表的主键字段为`id`，对应的Sequence为`user_seq`。如果驱动能够从字段元数据中识别该Sequence，应用不需要增加额外配置，业务代码仍然直接调用：
+使用2026-11-04提供的新版PDO_KDB、PHP5.6及当前各模式专向库时，已测返回行为如下：
+
+| 场景 | PDO及`add()`观察值 | 说明 |
+| --- | --- | --- |
+| MySQL自增主键或SQL Server Identity主键位于首列，生成编号2 | 字符串`"2"` | 简单自动编号场景能够取得生成值 |
+| MySQL、SQL Server模式向普通主键表显式写入`id=42` | 字符串`"42"` | 不能将其描述为影响行数1；与原生对照的返回行为差异另行记录 |
+| 三种模式表结构为`label、id`，数据库生成主键2 | 首列`label`的文本 | 已测`lastInsertId()`及TP新增结果仍未取得主键；不代表INSERT未写入 |
+
+旧版本PDO_KDB曾返回`false`，此时成功单行`add()`按原流程返回影响行数整数1。这是历史观察，不是新版驱动的固定返回约定；也不是将布尔值`false`转换成整数1。
+
+新增失败时仍报告实际错误或返回`false`，不能把失败当作成功。数据库生成主键时，应用应了解所用PDO驱动的实际返回行为；本文不保证不同版本驱动均有相同返回值。
+
+### 5.1 Oracle显式序列示例
+
+适配层在Oracle模式下不附加`RETURNING`，也不自动为缺少主键的输入注入序列。新版PDO_KDB可能在执行过程中追加`RETURNING *`，这与适配层生成的SQL应分别观察。默认值、触发器或Identity等生成方式由数据库表定义；没有任何生成方式且未提供必填主键时，仍由数据库报错。
+
+例如业务显式使用序列生成主键：
 
 ```php
-$id = M('User')->add(array(
-    'name'   => 'Alice',
-    'status' => 1,
+$result = M('User')->add(array(
+    'id'   => array('exp', 'user_seq.NEXTVAL'),
+    'name' => 'Alice',
 ));
 ```
 
-执行过程中，驱动完成以下处理：
+如果数据库实际生成主键200，应分别核对实际保存值与`$result`，不能仅凭插入成功就认定接口已取得正确主键。此路径不新增`CURRVAL`补偿查询，返回结果仍由原框架和PDO_KDB决定。
 
-1. 读取`user`表的字段和主键信息；
-2. 确定主键字段使用的Sequence；
-3. 在应用未提供`id`时使用`user_seq.NEXTVAL`生成主键；
-4. 执行INSERT；
-5. 读取本次Sequence生成的主键值；
-6. 通过`add()`将主键值返回给业务代码。
-
-如果字段元数据无法确定Sequence，或者项目使用自定义序列命名规则，可以在`Application/Common/Conf/config.php`中按表配置：
-
-```php
-'DB_KDB_SEQUENCES' => array(
-    'user'  => 'user_seq',
-    'order' => 'order_seq',
-),
-```
-
-也可以配置一个全局兜底Sequence：
-
-```php
-'DB_KDB_SEQUENCE' => 'user_seq',
-```
-
-全局配置适用于确实需要使用同一个默认Sequence的项目；存在多个独立Sequence时，建议使用`DB_KDB_SEQUENCES`按表配置。
-
-如果项目沿用了ThinkPHP 3.2.5原Oracle驱动的序列前缀约定，可以配置：
-
-```php
-'DB_SEQUENCE_PREFIX' => 'seq_',
-```
-
-例如表名为`user`时，驱动会检查`seq_user`是否为可用Sequence。
-
-驱动按照以下顺序确定Sequence：
-
-1. 当前表在`DB_KDB_SEQUENCES`中配置的Sequence；
-2. `DB_KDB_SEQUENCE`配置的全局Sequence；
-3. 字段元数据中识别出的Sequence；
-4. 按照`DB_SEQUENCE_PREFIX + 表名`约定查找到的Sequence。
-
-如果业务代码已经显式提供主键值，驱动使用应用提供的值，不再为本次INSERT注入`Sequence.NEXTVAL`。
-
-MySQL兼容模式的Auto Increment和SQL Server兼容模式的Identity不使用上述Sequence配置。
+此处保留原框架的PDO调用，不保证不同PDO驱动的错误通道相同：已测原生PDO_OCI调用报IM001，旧PDO_KDB曾返回false，新版需按实际结果核对；不人为制造相同异常，也不把该差异描述为已完全一致。
 
 ## 6. 批量新增
 
-使用ThinkPHP 3.2.5原有`addAll()`接口：
+使用ThinkPHP 3.2.5原有`addAll()`接口。沿用第4节的普通主键表，业务分别提供尚未使用的编号43和44：
 
 ```php
 $result = M('User')->addAll(array(
     array(
+        'id'     => 43,
         'name'   => 'Alice',
         'status' => 1,
     ),
     array(
+        'id'     => 44,
         'name'   => 'Bob',
         'status' => 1,
     ),
 ));
 ```
 
-同一次批量新增中，各行数据的字段集合应保持一致。驱动根据当前兼容模式生成批量写入SQL，并通过PDO_KDB执行。
+同一次批量新增中，各行数据的字段集合和顺序应保持一致。驱动根据当前兼容模式生成批量写入SQL，并通过PDO_KDB执行。
 
 ## 7. 分页查询
 
@@ -226,14 +209,21 @@ $user = M('User');
 $user->startTrans();
 
 try {
-    $user->add(array(
+    $result = $user->add(array(
+        'id'     => 45,
         'name'   => 'Alice',
         'status' => 1,
     ));
+    if (false === $result) {
+        throw new RuntimeException($user->getDbError());
+    }
 
-    $user
-        ->where(array('id' => 2))
+    $affected = $user
+        ->where(array('id' => 45))
         ->save(array('status' => 0));
+    if (false === $affected) {
+        throw new RuntimeException($user->getDbError());
+    }
 
     $user->commit();
 } catch (\Exception $e) {

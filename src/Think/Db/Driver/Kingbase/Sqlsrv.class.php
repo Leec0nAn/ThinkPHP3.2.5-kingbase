@@ -2,7 +2,7 @@
 // +----------------------------------------------------------------------
 // | ThinkPHP [ WE CAN DO IT JUST THINK IT ]
 // +----------------------------------------------------------------------
-// | KingbaseES SQL Server compatibility dialect
+// | KingbaseES SQL Server 兼容模式方言
 // +----------------------------------------------------------------------
 
 namespace Think\Db\Driver\Kingbase;
@@ -54,17 +54,6 @@ class Sqlsrv implements DialectInterface
     }
 
     /**
-     * 去除对象名的外层引号或方括号，供元数据查询使用。
-     *
-     * @param string $identifier 标识符
-     * @return string
-     */
-    public function normalizeIdentifier($identifier)
-    {
-        return trim($identifier, " \t\n\r\0\x0B`\"[]");
-    }
-
-    /**
      * 沿用ThinkPHP 3.2.5 SQL Server Driver的ROW_NUMBER分页范围。
      *
      * @param mixed $limit 分页参数
@@ -88,19 +77,6 @@ class Sqlsrv implements DialectInterface
     }
 
     /**
-     * 根据查询选项生成 SQL Server 兼容模式可接受的行锁子句。
-     *
-     * @param boolean $lock 是否加锁
-     * @return string
-     */
-    public function parseLock($lock = false)
-    {
-        // KES SQL Server compatibility mode accepts the common trailing form
-        // and applies an update lock without rewriting FROM table hints.
-        return $lock ? ' FOR UPDATE ' : '';
-    }
-
-    /**
      * 保持 ThinkPHP 3.2.5 原 Sqlsrv Driver 的随机排序表达式。
      *
      * @return string
@@ -109,5 +85,4 @@ class Sqlsrv implements DialectInterface
     {
         return 'rand()';
     }
-
 }

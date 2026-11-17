@@ -5,7 +5,6 @@
  *
  * KDB_MODE is optional. Omit it or use auto to detect database_mode after
  * connecting; mysql, oracle and sqlserver remain available as checked hints.
- * KDB_SCHEMA is optional.
  */
 return array(
     'DB_TYPE'       => 'kingbase',
@@ -18,10 +17,4 @@ return array(
     'DB_PARAMS'     => array(),
     'DB_DEBUG'      => false,
     'DB_KDB_MODE'   => getenv('KDB_MODE') ?: 'auto',
-    'DB_SCHEMA'     => getenv('KDB_SCHEMA') ?: '',
-
-    // Oracle table-to-sequence mapping example:
-    // 'DB_KDB_SEQUENCES' => array(
-    //     'user' => 'user_seq',
-    // ),
 );

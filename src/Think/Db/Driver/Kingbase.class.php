@@ -2,7 +2,7 @@
 // +----------------------------------------------------------------------
 // | ThinkPHP [ WE CAN DO IT JUST THINK IT ]
 // +----------------------------------------------------------------------
-// | KingbaseES database driver using PDO_KDB
+// | 基于 PDO_KDB 的 KingbaseES 数据库驱动
 // +----------------------------------------------------------------------
 
 namespace Think\Db\Driver;
@@ -11,12 +11,11 @@ use PDO;
 use Think\Db\Driver;
 use Think\Db\Driver\Kingbase\DialectInterface;
 use Think\Db\Driver\Kingbase\Metadata;
+use Think\Db\Driver\Kingbase\ResultTypeConverter;
 
 /**
- * KingbaseES driver.
- *
- * PDO_KDB only provides the transport. SQL generation, metadata and generated
- * key handling are delegated to the selected KES compatibility dialect.
+ * KingbaseES 驱动类。
+ * 通用SQL组装与锁定片段沿用原Driver；方言组件只处理模式差异。
  */
 class Kingbase extends Driver
 {
@@ -29,18 +28,14 @@ class Kingbase extends Driver
     protected $mode = '';
     protected $autoDetectMode = false;
     protected $schema = '';
-    protected $schemaConfigured = false;
     protected $initializedLinks = array();
-    protected $pendingSequence = null;
     protected $pendingLobFields = array();
-    protected $generatedKeyContextPrepared = false;
-    protected $generatedKeyExpected = false;
 
     /**
-     * 初始化 Kingbase 驱动，选择三模式方言并准备可选的 Schema 元数据读取器。
+     * 初始化 Kingbase 驱动并选择三模式方言；Schema 从物理连接的会话中发现。
      *
      * @param array|string $config TP3.2 数据库连接配置
-     * @throws \InvalidArgumentException 兼容模式或 Schema 配置无效时抛出
+     * @throws \InvalidArgumentException 兼容模式配置无效时抛出
      */
     public function __construct($config = '')
     {
@@ -55,12 +50,6 @@ class Kingbase extends Driver
             throw new \InvalidArgumentException(
                 'DB_KDB_MODE must be auto, mysql, oracle or sqlserver'
             );
-        }
-
-        $schema = isset($configArray['schema']) ? $configArray['schema'] : C('DB_SCHEMA');
-        if (!empty($schema)) {
-            $this->schema = $this->validateObjectName($schema, 'schema');
-            $this->schemaConfigured = true;
         }
 
         parent::__construct($config);
@@ -97,9 +86,6 @@ class Kingbase extends Driver
         $this->mode = $mode;
         $this->dialect = new $class();
         $this->selectSql = $this->dialect->getSelectSql();
-        if ($this->schemaConfigured) {
-            $this->metadata = new Metadata($this->mode, $this->schema);
-        }
     }
 
     /**
@@ -122,21 +108,17 @@ class Kingbase extends Driver
     }
 
     /**
-     * 建立 PDO_KDB 连接，校验服务端兼容模式，并初始化或发现会话 Schema。
-     *
-     * 每个物理连接只初始化一次；连接失败时生成不包含口令的诊断信息。
+     * 建立 PDO_KDB 连接，校验服务端兼容模式，并发现数据库会话的默认 Schema。
      *
      * @param array|string $config         当前连接配置，为空时使用驱动默认配置
      * @param integer      $linkNum        连接编号
      * @param mixed        $autoConnection 失败后的备用连接配置
      * @return PDO
      * @throws \RuntimeException PDO 连接失败且没有可用备用连接时抛出
-     * @throws \UnexpectedValueException 驱动、兼容模式或 Schema 不匹配时抛出
+     * @throws \UnexpectedValueException 驱动或兼容模式不匹配时抛出
      */
     public function connect($config = '', $linkNum = 0, $autoConnection = false)
     {
-        $newConnection = !isset($this->linkID[$linkNum]);
-        $connectionStarted = microtime(true);
         if (!isset($this->linkID[$linkNum])) {
             if (empty($config)) {
                 $config = $this->config;
@@ -161,8 +143,8 @@ class Kingbase extends Driver
                     trace($message, '', 'ERR');
                     return $this->connect($autoConnection, $linkNum);
                 }
-                $code = is_numeric($e->getCode()) ? (int) $e->getCode() : 0;
-                throw new \RuntimeException($message, $code, $e);
+                $password = isset($config['password']) ? (string) $config['password'] : '';
+                throw $this->wrapConnectionFailure($message, $e, $password);
             }
         }
 
@@ -189,45 +171,16 @@ class Kingbase extends Driver
                 );
             }
 
-            if ($this->schemaConfigured) {
-                $quotedSchema = '"' . str_replace('"', '""', $this->schema) . '"';
-                $searchPath = 'public' === strtolower($this->schema)
-                    ? $quotedSchema
-                    : $quotedSchema . ', public';
-                $pdo->exec('SET search_path TO ' . $searchPath);
-            }
-
+            // 保留服务端的 search_path；DB_SCHEMA/schema 不再用于切换会话。
             $currentSchema = $this->validateObjectName(
                 (string) $pdo->query('SELECT current_schema()')->fetchColumn(),
                 'current schema'
             );
-            if ($this->schemaConfigured && 0 !== strcasecmp($currentSchema, $this->schema)) {
-                throw new \UnexpectedValueException(
-                    'KES schema initialization failed: expected ' . $this->schema . ', got ' . $currentSchema
-                );
-            }
-            if (!$this->schemaConfigured) {
-                if ('' === $this->schema) {
-                    $this->schema = $currentSchema;
-                    $this->metadata = new Metadata($this->mode, $this->schema);
-                } elseif (0 !== strcasecmp($currentSchema, $this->schema)) {
-                    throw new \UnexpectedValueException(
-                        'KES default schema mismatch between connections: expected '
-                        . $this->schema . ', got ' . $currentSchema
-                    );
-                }
+            if ('' === $this->schema) {
+                $this->schema = $currentSchema;
+                $this->metadata = new Metadata($this->mode, $this->schema);
             }
             $this->initializedLinks[$hash] = true;
-        }
-        if ($newConnection && function_exists('kdb_test_log')) {
-            kdb_test_log('CONNECT', 'PDO_KDB connection initialized', array(
-                'mode' => $this->mode,
-                'host' => isset($config['hostname']) ? $config['hostname'] : $this->config['hostname'],
-                'port' => isset($config['hostport']) ? $config['hostport'] : $this->config['hostport'],
-                'database' => isset($config['database']) ? $config['database'] : $this->config['database'],
-                'schema' => $this->schema,
-                'runtime_ms' => (int) round((microtime(true) - $connectionStarted) * 1000),
-            ));
         }
         return $pdo;
     }
@@ -243,7 +196,7 @@ class Kingbase extends Driver
     }
 
     /**
-     * 返回已配置或从当前 PDO_KDB 会话发现的 Schema。
+     * 返回从当前 PDO_KDB 会话发现的默认 Schema。
      *
      * @return string
      */
@@ -265,15 +218,15 @@ class Kingbase extends Driver
     }
 
     /**
-     * 返回当前 Schema 中的普通表列表。
+     * 按当前兼容模式沿用相应原 Driver 的表枚举范围。
      *
-     * @param string $dbName TP3.2 兼容参数；实际查询范围由当前 Schema 决定
+     * @param string $dbName MySQL 原表列表查询参数；Oracle/Sqlsrv 不使用
      * @return array
      */
     public function getTables($dbName = '')
     {
         $this->ensureMetadata();
-        return $this->metadata->getTables($this);
+        return $this->metadata->getTables($this, $dbName);
     }
 
     /**
@@ -308,22 +261,12 @@ class Kingbase extends Driver
      */
     protected function parseOrder($order)
     {
-        if ('sqlserver' === $this->mode && empty($order)) {
-            return ' ORDER BY ' . $this->dialect->parseRand();
+        if ('sqlserver' === $this->mode) {
+            // 原Sqlsrv直接保留排序字符串，不能再按公共Driver的简单字段规则拆解表达式。
+            return !empty($order) ? ' ORDER BY ' . $order : ' ORDER BY ' . $this->dialect->parseRand();
         }
 
         return parent::parseOrder($order);
-    }
-
-    /**
-     * 将锁定选项转换为当前兼容模式的行锁子句。
-     *
-     * @param boolean $lock 是否锁定查询结果
-     * @return string
-     */
-    protected function parseLock($lock = false)
-    {
-        return $this->dialect->parseLock($lock);
     }
 
     /**
@@ -359,10 +302,10 @@ class Kingbase extends Driver
     }
 
     /**
-     * 执行查询，并对 MySQL 兼容函数的命名占位符补充必要的 TEXT 类型转换。
+     * 执行查询，并对齐已确认的 MySQL BLOB 与基础结果类型差异。
      *
-     * PDO_KDB 有时无法推断多态函数参数的占位符类型，因此先规范化 SQL，再交给
-     * TP3.2 公共查询流程；测试日志函数存在时记录 SQL、返回行数和耗时。
+     * SQL及占位符交给原查询流程，不改写函数参数类型；MySQL BLOB 流在交给
+     * Model 及查询缓存前读取为字符串。
      *
      * @param string  $str      SQL 语句
      * @param boolean $fetchSql 是否只返回构造后的 SQL
@@ -371,23 +314,203 @@ class Kingbase extends Driver
      */
     public function query($str, $fetchSql = false, $master = false)
     {
-        $str = $this->normalizePreparedSql($str);
-        $started = microtime(true);
         $result = parent::query($str, $fetchSql, $master);
-        if (function_exists('kdb_test_log_sql')) {
-            kdb_test_log_sql($fetchSql ? 'BUILD' : 'SQL', $str, array(
-                'rows' => is_array($result) ? count($result) : null,
-                'runtime_ms' => (int) round((microtime(true) - $started) * 1000),
-            ));
+        if (!is_array($result)) {
+            return $result;
         }
-        return $result;
+        return $this->normalizeNativeResultTypes($this->readMysqlBlobRows($result),
+            $this->isMysqlFieldProjection($str));
+    }
+
+    /** PHP5.6 PDO_KDB 不提供结果列来源信息，不对 SQL 表达式结果进行舍入。 */
+    protected function isMysqlFieldProjection($sql)
+    {
+        if ('mysql' !== $this->mode
+            || preg_match('/\b(?:UNION|INTERSECT|EXCEPT|JOIN|SELECT)\b/i', preg_replace('/^\s*SELECT\b/i', '', $sql))) {
+            return false;
+        }
+        $name = '(?:`(?:``|[^`])+`|"(?:""|[^"])+"|[a-z_][a-z0-9_$]*)';
+        $field = '(?:' . $name . '\\.)?(?:' . $name . '|\\*)(?:\\s+(?:AS\\s+)?' . $name . ')?';
+        return 1 === preg_match('/^\\s*SELECT\\s+(?:DISTINCT\\s+)?' . $field
+            . '(?:\\s*,\\s*' . $field . ')*\\s+FROM\\s+' . $name
+            . '(?:\\.' . $name . ')?(?:\\s+(?:AS\\s+)?' . $name . ')?'
+            . '(?=\\s*(?:WHERE\\b|ORDER\\b|GROUP\\b|HAVING\\b|LIMIT\\b|FOR\\b|LOCK\\b|;?\\s*$))/i', $sql);
     }
 
     /**
-     * 插入单行数据，并在进入 TP3.2 公共 INSERT 构造流程前完成三模式适配。
+     * 对齐原生PHP5.6驱动的整数/布尔类型及MySQL FLOAT输出，不额外读取表结构。
+     * 仅处理MySQL、SQL Server模式的关联数组结果；NULL和未知列类型保持原值。
      *
-     * Oracle 模式按配置注入序列 NEXTVAL，MySQL 模式处理二进制字面量，所有模式
-     * 自动识别 LOB 字段；REPLACE 沿用原 Driver 的生成规则。
+     * @param array $rows 当前结果集
+     * @return array
+     */
+    protected function normalizeNativeResultTypes(array $rows, $allowMysqlFloat = false)
+    {
+        if (empty($rows) || !in_array($this->mode, array('mysql', 'sqlserver'), true)
+            || !$this->PDOStatement) {
+            return $rows;
+        }
+        $candidate = false;
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            foreach ($row as $value) {
+                if (is_int($value) || ('mysql' === $this->mode && (is_bool($value)
+                    || ($allowMysqlFloat && (is_float($value) || (is_string($value) && is_numeric($value))))))) {
+                    $candidate = true;
+                    break 2;
+                }
+            }
+        }
+        if (!$candidate) {
+            return $rows;
+        }
+        $columns = array();
+        try {
+            for ($i = 0, $count = $this->PDOStatement->columnCount(); $i < $count; $i++) {
+                $columns[] = $this->PDOStatement->getColumnMeta($i);
+            }
+            $case = $this->_linkID ? $this->_linkID->getAttribute(PDO::ATTR_CASE) : PDO::CASE_NATURAL;
+        } catch (\PDOException $e) {
+            // 即使 PDO 驱动无法说明结果列类型，也不能把原本成功的查询
+            // 转换为执行失败。
+            return $rows;
+        }
+        return ResultTypeConverter::convertRows($rows, $columns, $this->mode, $case, $allowMysqlFloat);
+    }
+
+    /**
+     * 仅将 MySQL BLOB 结果列的流转换为原始字节字符串，不额外查询表结构。
+     * 非流结果不读取列元数据，保留 NULL、别名、字段大小写及其他返回类型。
+     *
+     * @param array $rows PDO 查询结果
+     * @return array 转换后的结果
+     * @throws \RuntimeException 无法读取 BLOB 流时不返回伪造的空字符串
+     */
+    protected function readMysqlBlobRows(array $rows)
+    {
+        if ('mysql' !== $this->mode || empty($rows)) {
+            return $rows;
+        }
+        $resources = array();
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            foreach ($row as $name => $value) {
+                if (is_resource($value) && 'stream' === get_resource_type($value)) {
+                    $resources[$name] = true;
+                }
+            }
+        }
+        if (empty($resources)) {
+            return $rows;
+        }
+        $columns = array();
+        $case = $this->_linkID ? $this->_linkID->getAttribute(PDO::ATTR_CASE) : PDO::CASE_NATURAL;
+        for ($i = 0, $count = $this->PDOStatement->columnCount(); $i < $count; $i++) {
+            $meta = $this->PDOStatement->getColumnMeta($i);
+            if (is_array($meta) && isset($meta['native_type'], $meta['name'])
+                && in_array(strtolower((string) $meta['native_type']), array('bytea', 'tinyblob', 'blob', 'mediumblob', 'longblob'), true)) {
+                $name = PDO::CASE_LOWER === $case ? strtolower($meta['name']) : (PDO::CASE_UPPER === $case ? strtoupper($meta['name']) : $meta['name']);
+                if (isset($resources[$name])) {
+                    $columns[$name] = true;
+                }
+            }
+        }
+        $read = array();
+        foreach ($rows as &$row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            foreach ($columns as $name => $_) {
+                if (isset($row[$name]) && is_resource($row[$name]) && 'stream' === get_resource_type($row[$name])) {
+                    $id = (int) $row[$name];
+                    if (!array_key_exists($id, $read)) {
+                        $read[$id] = stream_get_contents($row[$name]);
+                        if (false === $read[$id]) {
+                            throw new \RuntimeException('Unable to read KingbaseES MySQL BLOB stream');
+                        }
+                    }
+                    $row[$name] = $read[$id];
+                }
+            }
+        }
+        return $rows;
+    }
+
+    /**
+     * 仅在 MySQL 模式对接 Model::procedure()，实现沿用原 Mysql Driver。
+     * 原 Oracle、Sqlsrv Driver 未实现此方法，不额外扩展多结果集读取能力。
+     *
+     * @param string  $str      存储过程调用或多结果集 SQL
+     * @param boolean $fetchSql 是否只返回 SQL
+     * @return mixed 沿用原方法的结果、SQL 或失败返回
+     * @throws \BadMethodCallException 非 MySQL 模式不提供该接口
+     */
+    public function procedure($str, $fetchSql = false)
+    {
+        if ('mysql' !== $this->mode) {
+            throw new \BadMethodCallException(
+                'Model::procedure() is only available in MySQL compatibility mode; '
+                . 'the original Oracle and Sqlsrv Drivers do not implement this method'
+            );
+        }
+
+        $this->initConnect(false);
+        $this->_linkID->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_WARNING);
+        if (!$this->_linkID) {
+            return false;
+        }
+
+        $this->queryStr = $str;
+        if ($fetchSql) {
+            return $this->queryStr;
+        }
+        //释放前次的查询结果
+        if (!empty($this->PDOStatement)) {
+            $this->free();
+        }
+
+        $this->queryTimes++;
+        N('db_query', 1); // 兼容代码
+        // 调试开始
+        $this->debug(true);
+        $this->PDOStatement = $this->_linkID->prepare($str);
+        if (false === $this->PDOStatement) {
+            $this->error();
+            return false;
+        }
+        try {
+            $result = $this->PDOStatement->execute();
+            // 调试结束
+            $this->debug(false);
+            do {
+                $result = $this->readMysqlBlobRows($this->PDOStatement->fetchAll(\PDO::FETCH_ASSOC));
+                $result = $this->normalizeNativeResultTypes($result);
+                if ($result) {
+                    $resultArr[] = $result;
+                }
+            } while ($this->PDOStatement->nextRowset());
+            $this->_linkID->setAttribute(\PDO::ATTR_ERRMODE, $this->options[\PDO::ATTR_ERRMODE]);
+            return $resultArr;
+        } catch (\PDOException $e) {
+            $this->error();
+            $this->_linkID->setAttribute(\PDO::ATTR_ERRMODE, $this->options[\PDO::ATTR_ERRMODE]);
+            return false;
+        } catch (\RuntimeException $e) {
+            $this->_linkID->setAttribute(\PDO::ATTR_ERRMODE, $this->options[\PDO::ATTR_ERRMODE]);
+            throw $e;
+        }
+    }
+
+    /**
+     * 插入单行数据，并在进入 TP3.2 公共 INSERT 构造流程前完成必要适配。
+     *
+     * 仅 MySQL 模式处理二进制字面量并自动识别 LOB 字段；REPLACE 沿用原
+     * Driver 的生成规则。主键缺失时与原 Driver 一致，直接按提供的数据构造
+     * INSERT，不自动注入序列表达式。
      *
      * @param array   $data    待写入数据
      * @param array   $options TP3.2 查询选项
@@ -396,17 +519,12 @@ class Kingbase extends Driver
      */
     public function insert($data, $options = array(), $replace = false)
     {
-        $this->resetGeneratedKeyContext();
-        if ('oracle' === $this->mode && empty($options['fetch_sql'])) {
-            $data = $this->prepareOracleInsert($data, $options);
-        } elseif ('mysql' === $this->mode && empty($options['fetch_sql'])) {
-            $data = $this->prepareMysqlBinaryLiterals($data, $options);
+        $fieldInfo = array();
+        if ('mysql' === $this->mode && empty($options['fetch_sql'])) {
+            $data = $this->prepareMysqlBinaryLiterals($data, $options, $fieldInfo);
         }
-        if (empty($options['fetch_sql'])) {
-            $this->prepareGeneratedKeyContext($data, $options);
-        }
-        $this->pendingLobFields = $this->detectLobFields($data, $options);
         try {
+            $this->pendingLobFields = $this->detectLobFields($data, $options, $fieldInfo);
             return parent::insert($data, $options, $replace);
         } finally {
             $this->pendingLobFields = array();
@@ -414,11 +532,54 @@ class Kingbase extends Driver
     }
 
     /**
-     * 使用标准 VALUES 语法批量插入多行数据。
+     * 承接原Mysql驱动类的重复键更新规则；其他模式保持公共Driver的空处理。
      *
-     * PDO_KDB在KingbaseES Oracle和SQL Server模式下无法稳定推断UNION ALL中的
-     * 占位符类型，因此三种模式统一生成INSERT ... VALUES (...), (...)；同时执行
-     * 序列、二进制和LOB适配。
+     * @param mixed $duplicate 指定更新字段、表达式或绑定值
+     * @return string MySQL的ON DUPLICATE KEY UPDATE片段
+     */
+    protected function parseDuplicate($duplicate)
+    {
+        if ('mysql' !== $this->mode) {
+            return parent::parseDuplicate($duplicate);
+        }
+        if (is_bool($duplicate) || empty($duplicate)) {
+            return '';
+        }
+        if (is_string($duplicate)) {
+            $duplicate = explode(',', $duplicate);
+        } elseif (is_object($duplicate)) {
+            $duplicate = get_class_vars($duplicate);
+        }
+        $updates = array();
+        foreach ((array) $duplicate as $key => $value) {
+            if (is_numeric($key)) {
+                $updates[] = $this->parseKey($value) . '=VALUES(' . $this->parseKey($value) . ')';
+            } else {
+                if (is_scalar($value)) {
+                    $value = array('value', $value);
+                }
+                if (!isset($value[1]) && !is_null($value[1])) {
+                    continue;
+                }
+                if ('exp' === $value[0]) {
+                    $updates[] = $this->parseKey($key) . '=(' . $value[1] . ')';
+                } else {
+                    // 保留字段名前缀，使现有二进制字段绑定能够识别更新值所属字段。
+                    $name = $key . '_' . count($this->bind);
+                    $updates[] = $this->parseKey($key) . '=:' . $name;
+                    $this->bindParam($name, $value[1]);
+                }
+            }
+        }
+        return empty($updates) ? '' : ' ON DUPLICATE KEY UPDATE ' . implode(', ', $updates);
+    }
+
+    /**
+     * 按兼容模式保留批量写入规则及 MySQL 二进制参数处理。
+     *
+     * SQL Server 原 Sqlsrv Driver 未覆盖公共 Driver 的 insertAll，直接复用其
+     * SELECT ... UNION ALL 流程，不为参数类型推断改写成 VALUES。
+     * 其他模式保留既有路径，包括 MySQL 二进制字面量及自动 LOB 绑定处理。
      *
      * @param array   $dataSet 多行数据
      * @param array   $options TP3.2 查询选项
@@ -427,21 +588,20 @@ class Kingbase extends Driver
      */
     public function insertAll($dataSet, $options = array(), $replace = false)
     {
-        $this->resetGeneratedKeyContext();
         if (empty($dataSet)) {
             return false;
         }
-        if ('oracle' === $this->mode && empty($options['fetch_sql'])) {
+        if ('sqlserver' === $this->mode) {
+            return parent::insertAll($dataSet, $options, $replace);
+        }
+        $fieldInfo = array();
+        if ('mysql' === $this->mode && empty($options['fetch_sql'])) {
             foreach ($dataSet as $index => $data) {
-                $dataSet[$index] = $this->prepareOracleInsert($data, $options);
-            }
-        } elseif ('mysql' === $this->mode && empty($options['fetch_sql'])) {
-            foreach ($dataSet as $index => $data) {
-                $dataSet[$index] = $this->prepareMysqlBinaryLiterals($data, $options);
+                $dataSet[$index] = $this->prepareMysqlBinaryLiterals($data, $options, $fieldInfo);
             }
         }
 
-        $this->pendingLobFields = $this->detectDataSetLobFields($dataSet, $options);
+        $this->pendingLobFields = $this->detectDataSetLobFields($dataSet, $options, $fieldInfo);
         try {
             $values      = array();
             $this->model = isset($options['model']) ? $options['model'] : '_think_';
@@ -469,12 +629,13 @@ class Kingbase extends Driver
 
             // 原 Mysql Driver 支持批量 REPLACE；Oracle 与 Sqlsrv 继承的基础 Driver
             // 对批量写入始终生成 INSERT。适配层保持这一原有差异。
-            $verb = 'mysql' === $this->mode
-                && (true === $replace || (is_numeric($replace) && $replace > 0))
+            $replace = (is_numeric($replace) && $replace > 0) ? true : $replace;
+            $verb = 'mysql' === $this->mode && true === $replace
                 ? 'REPLACE'
                 : 'INSERT';
             $sql  = $verb . ' INTO ' . $this->parseTable($options['table'])
                 . ' (' . implode(',', $fields) . ') VALUES ' . implode(',', $values);
+            $sql .= $this->parseDuplicate($replace);
             $sql .= $this->parseComment(!empty($options['comment']) ? $options['comment'] : '');
             return $this->execute($sql, !empty($options['fetch_sql']));
         } finally {
@@ -483,10 +644,10 @@ class Kingbase extends Driver
     }
 
     /**
-     * 预处理并执行写 SQL，避免 TP3.2 父驱动无条件调用 lastInsertId()。
+     * 预处理并执行写 SQL，完成参数绑定并沿用原 Driver 的新增结果读取。
      *
-     * 本方法负责参数绑定、影响行数、三模式插入主键回读和详细测试日志；fetchSql
-     * 为真时仅返回插值后的调试 SQL，不访问数据库。
+     * 本方法负责参数绑定和影响行数；INSERT/REPLACE 成功后直接调用
+     * PDO::lastInsertId()，不补充生成判断或替代查询。fetchSql 为真时仅返回调试 SQL。
      *
      * @param string  $str      SQL 语句
      * @param boolean $fetchSql 是否只返回构造后的 SQL
@@ -494,8 +655,6 @@ class Kingbase extends Driver
      */
     public function execute($str, $fetchSql = false)
     {
-        $started = microtime(true);
-        $str = $this->normalizePreparedSql($str);
         $this->initConnect(true);
         if (!$this->_linkID) {
             return false;
@@ -503,10 +662,6 @@ class Kingbase extends Driver
 
         $this->queryStr = $this->interpolateDebugSql($str, $this->bind);
         if ($fetchSql) {
-            $this->resetGeneratedKeyContext();
-            if (function_exists('kdb_test_log_sql')) {
-                kdb_test_log_sql('BUILD', $str, array('executed' => 'no'));
-            }
             return $this->queryStr;
         }
         if (!empty($this->PDOStatement)) {
@@ -519,7 +674,6 @@ class Kingbase extends Driver
         $this->PDOStatement = $this->_linkID->prepare($str);
         if (false === $this->PDOStatement) {
             $this->bind = array();
-            $this->resetGeneratedKeyContext();
             $this->error();
             return false;
         }
@@ -537,32 +691,15 @@ class Kingbase extends Driver
             $result = $this->PDOStatement->execute();
             $this->debug(false);
             if (false === $result) {
-                $this->resetGeneratedKeyContext();
                 $this->error();
                 return false;
             }
             $this->numRows = $this->PDOStatement->rowCount();
-            if (preg_match('/^\s*INSERT\s+INTO\s+/i', $str)) {
-                $this->captureLastInsertId($str);
-            } else {
-                $this->resetGeneratedKeyContext();
-            }
-            $this->pendingSequence = null;
-            if (function_exists('kdb_test_log_sql')) {
-                kdb_test_log_sql('SQL', $str, array(
-                    'affected_rows' => $this->numRows,
-                    'runtime_ms' => (int) round((microtime(true) - $started) * 1000),
-                ));
+            if (preg_match('/^\s*(INSERT\s+INTO|REPLACE\s+INTO)\s+/i', $str)) {
+                $this->lastInsID = $this->_linkID->lastInsertId();
             }
             return $this->numRows;
         } catch (\PDOException $exception) {
-            $this->resetGeneratedKeyContext();
-            if (function_exists('kdb_test_log_sql')) {
-                kdb_test_log_sql('FAIL', $str, array(
-                    'error' => $exception->getMessage(),
-                    'runtime_ms' => (int) round((microtime(true) - $started) * 1000),
-                ));
-            }
             $this->error();
             return false;
         }
@@ -571,24 +708,22 @@ class Kingbase extends Driver
     /**
      * 开启事务并维护 TP3.2 的嵌套事务层级。
      *
-     * PDO_KDB 在 SQL Server 模式调用 PDO::beginTransaction() 时会生成不受支持的
-     * 裸 BEGIN，因此该模式显式执行 BEGIN TRANSACTION；其他模式沿用 PDO 事务接口。
+     * SQL Server 模式使用原 Driver 的 PDO 事务流程；其他模式保留既有处理。
      *
      * @return boolean|null 成功时返回 null，失败时返回 false
      */
     public function startTrans()
     {
+        if ('sqlserver' === $this->mode) {
+            return parent::startTrans();
+        }
         $this->initConnect(true);
         if (!$this->_linkID) {
             return false;
         }
         try {
             if (0 === $this->transTimes) {
-                if ('sqlserver' === $this->mode) {
-                    $this->_linkID->exec('BEGIN TRANSACTION');
-                } else {
-                    $this->_linkID->beginTransaction();
-                }
+                $this->_linkID->beginTransaction();
                 $this->transPDO = $this->_linkID;
             }
             $this->transTimes++;
@@ -602,17 +737,18 @@ class Kingbase extends Driver
     /**
      * 提交最外层事务；嵌套调用只递减 TP3.2 的逻辑事务层级。
      *
-     * SQL Server 模式显式执行 COMMIT，其他模式调用 PDO::commit()。
+     * SQL Server 模式使用原 Driver 方法，其他模式保留既有处理。
      *
      * @return boolean
      */
     public function commit()
     {
+        if ('sqlserver' === $this->mode) {
+            return parent::commit();
+        }
         if (1 === $this->transTimes) {
             try {
-                $result = 'sqlserver' === $this->mode
-                    ? false !== $this->_linkID->exec('COMMIT')
-                    : $this->_linkID->commit();
+                $result = $this->_linkID->commit();
                 $this->transTimes = 0;
                 $this->transPDO   = null;
                 if (!$result) {
@@ -635,11 +771,12 @@ class Kingbase extends Driver
      */
     public function rollback()
     {
+        if ('sqlserver' === $this->mode) {
+            return parent::rollback();
+        }
         if ($this->transTimes > 0) {
             try {
-                $result = 'sqlserver' === $this->mode
-                    ? false !== $this->_linkID->exec('ROLLBACK')
-                    : $this->_linkID->rollBack();
+                $result = $this->_linkID->rollBack();
                 $this->transTimes = 0;
                 $this->transPDO   = null;
                 if (!$result) {
@@ -654,7 +791,7 @@ class Kingbase extends Driver
     }
 
     /**
-     * 按原Driver行为更新数据，同时保留PDO_KDB的LOB绑定处理。
+     * 按原Driver行为更新数据，仅 MySQL 模式保留自动 LOB 绑定处理。
      *
      * MySQL和Oracle沿用基础Driver；SQL Server复现原Sqlsrv Driver忽略
      * ORDER/LIMIT并保留LOCK、COMMENT的行为。
@@ -665,7 +802,8 @@ class Kingbase extends Driver
      */
     public function update($data, $options)
     {
-        $this->pendingLobFields = $this->detectLobFields($data, $options);
+        $fieldInfo = array();
+        $this->pendingLobFields = $this->detectLobFields($data, $options, $fieldInfo);
         try {
             if ('sqlserver' !== $this->mode) {
                 return parent::update($data, $options);
@@ -717,26 +855,31 @@ class Kingbase extends Driver
         $this->linkID           = array();
         $this->initializedLinks = array();
         $this->transPDO         = null;
+        // 原 Driver 的事务方法使用 transPdo，关闭时也释放该引用。
+        $this->transPdo         = null;
         $this->transTimes       = 0;
-        if (!$this->schemaConfigured) {
-            $this->schema   = '';
-            $this->metadata = null;
-        }
+        $this->schema          = '';
+        $this->metadata        = null;
     }
 
     /**
-     * 确保当前连接已解析 Schema，并且元数据读取器可以使用。
+     * 按本次目录查询使用的连接确认 Schema，必要时重建适配层元数据读取器。
+     *
+     * 目录读取沿用原 Driver 的读写连接及事务路由，不主动切换会话的 search_path。
      *
      * @return void
-     * @throws \UnexpectedValueException 无法解析当前 Schema 时抛出
+     * @throws \InvalidArgumentException 当前 Schema 标识符不合法时抛出
      */
     private function ensureMetadata()
     {
-        if (!$this->metadata) {
-            $this->initConnect(true);
-        }
-        if (!$this->metadata || '' === $this->schema) {
-            throw new \UnexpectedValueException('Unable to resolve the current KES schema');
+        $this->initConnect(false);
+        $currentSchema = $this->validateObjectName(
+            (string) $this->_linkID->query('SELECT current_schema()')->fetchColumn(),
+            'current schema'
+        );
+        if (!$this->metadata || $this->schema !== $currentSchema) {
+            $this->schema = $currentSchema;
+            $this->metadata = new Metadata($this->mode, $this->schema);
         }
     }
 
@@ -749,6 +892,7 @@ class Kingbase extends Driver
      */
     private function formatConnectionFailure($config, \PDOException $exception)
     {
+        $password = isset($config['password']) ? (string) $config['password'] : '';
         $details = array();
         $fields = array(
             'hostname' => 'host',
@@ -757,7 +901,7 @@ class Kingbase extends Driver
         );
         foreach ($fields as $key => $label) {
             if (isset($config[$key]) && '' !== (string) $config[$key]) {
-                $details[] = $label . '=' . $this->sanitizeDiagnosticValue($config[$key]);
+                $details[] = $label . '=' . $this->sanitizeDiagnosticValue($config[$key], $password);
             }
         }
         if (empty($details)) {
@@ -765,18 +909,91 @@ class Kingbase extends Driver
         }
 
         return 'KES connection failed (' . implode(', ', $details) . '): '
-            . $this->sanitizeDiagnosticValue($exception->getMessage());
+            . $this->sanitizeDiagnosticValue($exception->getMessage(), $password);
+    }
+
+    /** 保留安全的错误类别和 SQLSTATE，不让 previous 或参数栈绕过口令脱敏。 */
+    private function wrapConnectionFailure($message, \PDOException $cause, $password)
+    {
+        $copy = false;
+        for ($item = $cause; null !== $item; $item = $item->getPrevious()) {
+            if (('' !== $password && false !== strpos((string) $item, $password))
+                || ($item instanceof \PDOException && isset($item->errorInfo)
+                    && $item->errorInfo !== $this->redactConnectionValue($item->errorInfo, $password))) {
+                $copy = true;
+            }
+            foreach ($item->getTrace() as $frame) {
+                // 参数及对象可能间接持有连接配置或原异常，不能保留这些引用。
+                if (isset($frame['args']) || isset($frame['object'])) {
+                    $copy = true;
+                }
+            }
+        }
+        $previous = $copy ? $this->copyConnectionCause($cause, $password) : $cause;
+        $code = is_numeric($cause->getCode()) ? (int) $cause->getCode() : 0;
+        $exception = new \RuntimeException($message, $code, $previous);
+        $this->sanitizeConnectionTrace($exception, $password);
+        return $exception;
+    }
+
+    private function copyConnectionCause(\Exception $cause, $password)
+    {
+        $previous = $cause->getPrevious();
+        $previous = null === $previous ? null : $this->copyConnectionCause($previous, $password);
+        $message = $this->redactConnectionValue($cause->getMessage(), $password);
+        $copy = $cause instanceof \PDOException
+            ? new \PDOException($message, 0, $previous)
+            : new \RuntimeException($message, 0, $previous);
+        // Exception 构造器仅接受整数；PDO 的字符串 SQLSTATE 需原样保留。
+        $property = new \ReflectionProperty('Exception', 'code');
+        $property->setAccessible(true);
+        $property->setValue($copy, $cause->getCode());
+        if ($cause instanceof \PDOException && isset($cause->errorInfo)) {
+            $copy->errorInfo = $this->redactConnectionValue($cause->errorInfo, $password);
+        }
+        $this->sanitizeConnectionTrace($copy, $password, $cause->getTrace());
+        return $copy;
+    }
+
+    /** 只保留定位错误所需的栈字段，去掉参数、对象和新构造栈中的敏感引用。 */
+    private function sanitizeConnectionTrace(\Exception $exception, $password, $trace = null)
+    {
+        $trace = null === $trace ? $exception->getTrace() : $trace;
+        $safe = array();
+        foreach ($trace as $frame) {
+            $safe[] = $this->redactConnectionValue(array_intersect_key($frame,
+                array_flip(array('file', 'line', 'class', 'type', 'function'))), $password);
+        }
+        $property = new \ReflectionProperty('Exception', 'trace');
+        $property->setAccessible(true);
+        $property->setValue($exception, $safe);
+    }
+
+    private function redactConnectionValue($value, $password)
+    {
+        if (is_array($value)) {
+            foreach ($value as $key => $item) {
+                $value[$key] = $this->redactConnectionValue($item, $password);
+            }
+            return $value;
+        }
+        return is_string($value) && '' !== $password ? str_replace($password, '***', $value) : $value;
     }
 
     /**
-     * 清理诊断值中的换行和制表符，并限制最大长度。
+     * 遮盖配置口令后清理换行和制表符，并限制最大长度。
      *
-     * @param mixed $value 原始诊断值
+     * @param mixed  $value    原始诊断值
+     * @param string $password 当前连接配置中的口令
      * @return string
      */
-    private function sanitizeDiagnosticValue($value)
+    private function sanitizeDiagnosticValue($value, $password)
     {
-        $value = trim(str_replace(array("\r", "\n", "\t"), ' ', (string) $value));
+        $value = (string) $value;
+        if ('' !== $password) {
+            $value = str_replace($password, '***', $value);
+        }
+        $value = trim(str_replace(array("\r", "\n", "\t"), ' ', $value));
         if (strlen($value) > 500) {
             return substr($value, 0, 497) . '...';
         }
@@ -784,38 +1001,15 @@ class Kingbase extends Driver
     }
 
     /**
-     * 为 Oracle INSERT 解析主键序列，并在缺少主键值时注入 NEXTVAL 表达式。
-     *
-     * @param array $data    待写入数据
-     * @param array $options TP3.2 查询选项
-     * @return array
+     * 本次写入内按需读取一次字段结构，供表达式处理和LOB检测共用。
+     * 快照由insert/insertAll/update各自创建，不保存到对象，不跨操作缓存。
      */
-    private function prepareOracleInsert($data, $options)
+    private function readWriteFields($tableName, array &$fieldInfo)
     {
-        if (empty($options['table'])) {
-            return $data;
+        if (!array_key_exists('fields', $fieldInfo)) {
+            $fieldInfo['fields'] = $this->getFields($tableName);
         }
-        $fields   = $this->getFields($options['table']);
-        $sequence = $this->configuredSequence($options['table']);
-        $primary  = null;
-        foreach ($fields as $field) {
-            if (!empty($field['primary'])) {
-                $primary = $field['name'];
-                if (empty($sequence) && !empty($field['sequence'])) {
-                    $sequence = $field['sequence'];
-                }
-                break;
-            }
-        }
-
-        if (empty($sequence)) {
-            $sequence = $this->conventionalSequence($options['table']);
-        }
-        if (!empty($sequence) && $primary && !array_key_exists($primary, $data)) {
-            $this->pendingSequence = $sequence;
-            $data[$primary] = array('exp', $this->quoteOracleObject($sequence) . '.NEXTVAL');
-        }
-        return $data;
+        return $fieldInfo['fields'];
     }
 
     /**
@@ -823,9 +1017,10 @@ class Kingbase extends Driver
      *
      * @param array $data    待写入数据
      * @param array $options TP3.2 查询选项
+     * @param array $fieldInfo 本次写入的字段结构快照
      * @return array
      */
-    private function prepareMysqlBinaryLiterals($data, $options)
+    private function prepareMysqlBinaryLiterals($data, $options, array &$fieldInfo)
     {
         $literalFields = array();
         foreach ($data as $field => $value) {
@@ -839,7 +1034,7 @@ class Kingbase extends Driver
             return $data;
         }
 
-        $fields = $this->getFields($options['table']);
+        $fields = array_change_key_case($this->readWriteFields($options['table'], $fieldInfo), CASE_LOWER);
         foreach ($literalFields as $field) {
             $key = strtolower($field);
             if (isset($fields[$key]) && false !== strpos(strtolower($fields[$key]['type']), 'blob')) {
@@ -850,21 +1045,23 @@ class Kingbase extends Driver
     }
 
     /**
-     * 识别需要通过 PDO::PARAM_LOB 绑定的二进制字段。
+     * 仅识别 MySQL 模式需要自动通过 PDO::PARAM_LOB 绑定的二进制字段。
      *
      * PDO_KDB 在部分 BLOB 路径中会把普通字符串绑定当作 NUL 结尾文本；将目标列为
      * blob、binary、bytea、raw 或 image 的字符串值标记为 LOB，确保零字节及大对象完整传输。
+     * Oracle、SQL Server 不自动改变原 Driver 的字符串绑定，也不为此额外查询字段结构。
      *
      * @param array $data    待绑定数据
      * @param array $options TP3.2 查询选项
+     * @param array $fieldInfo 本次写入的字段结构快照
      * @return array 字段名到启用状态的映射
      */
-    private function detectLobFields($data, $options)
+    private function detectLobFields($data, $options, array &$fieldInfo)
     {
-        if (empty($options['table']) || !is_array($data)) {
+        if ('mysql' !== $this->mode || empty($options['table']) || !is_array($data)) {
             return array();
         }
-        $fields = $this->getFields($options['table']);
+        $fields = array_change_key_case($this->readWriteFields($options['table'], $fieldInfo), CASE_LOWER);
         $lobFields = array();
         foreach ($data as $field => $value) {
             if (!is_string($value)) {
@@ -887,13 +1084,14 @@ class Kingbase extends Driver
      *
      * @param array $dataSet 多行数据
      * @param array $options TP3.2 查询选项
+     * @param array $fieldInfo 本次写入的字段结构快照
      * @return array
      */
-    private function detectDataSetLobFields($dataSet, $options)
+    private function detectDataSetLobFields($dataSet, $options, array &$fieldInfo)
     {
         $lobFields = array();
         foreach ($dataSet as $data) {
-            $lobFields = array_merge($lobFields, $this->detectLobFields($data, $options));
+            $lobFields = array_merge($lobFields, $this->detectLobFields($data, $options, $fieldInfo));
         }
         return $lobFields;
     }
@@ -907,258 +1105,16 @@ class Kingbase extends Driver
      */
     protected function bindParam($name, $value)
     {
-        foreach ($this->pendingLobFields as $field => $enabled) {
-            if ($name === $field || 0 === strpos($name, $field . '_')) {
+        foreach (array_keys($this->pendingLobFields) as $field) {
+            // 原 Driver 自动参数名为“字段名_数字序号”，不能只比较字段名前缀。
+            // 例如 payload_note_1 不属于二进制字段 payload。
+            if (0 === strcasecmp($name, $field)
+                || preg_match('/^' . preg_quote($field, '/') . '_[0-9]+$/iD', $name)) {
                 $this->bind[':' . $name] = array($value, PDO::PARAM_LOB);
                 return;
             }
         }
         parent::bindParam($name, $value);
-    }
-
-    /**
-     * 按当前兼容模式读取最近一次 INSERT 生成的自增、序列或 Identity 主键。
-     *
-     * @param string $sql 已执行的 INSERT SQL，用于识别 Oracle NEXTVAL
-     * @return void
-     */
-    private function captureLastInsertId($sql)
-    {
-        $this->lastInsID = null;
-        if (!$this->generatedKeyContextPrepared || !$this->generatedKeyExpected) {
-            $this->generatedKeyContextPrepared = false;
-            $this->generatedKeyExpected = false;
-            return;
-        }
-        if ('mysql' === $this->mode) {
-            // PDO_KDB当前未实现可靠的lastInsertId()，直接使用MySQL兼容函数，
-            // 并确保查询与INSERT位于同一个物理连接和会话中。
-            $this->lastInsID = $this->_linkID->query('SELECT LAST_INSERT_ID()')->fetchColumn();
-            $this->generatedKeyContextPrepared = false;
-            $this->generatedKeyExpected = false;
-            return;
-        }
-        if ('oracle' === $this->mode) {
-            $sequence = $this->pendingSequence;
-            if (empty($sequence)) {
-                $sequence = $this->oracleSequenceExpression($sql);
-            }
-            if (!empty($sequence)) {
-                $this->lastInsID = $this->_linkID->query(
-                    'SELECT ' . $this->quoteOracleObject($sequence) . '.CURRVAL FROM dual'
-                )->fetchColumn();
-            }
-            $this->generatedKeyContextPrepared = false;
-            $this->generatedKeyExpected = false;
-            return;
-        }
-
-        foreach (array('SELECT SCOPE_IDENTITY() AS id', 'SELECT @@IDENTITY AS id') as $identitySql) {
-            try {
-                $id = $this->_linkID->query($identitySql)->fetchColumn();
-                if (false !== $id && null !== $id && '' !== $id) {
-                    $this->lastInsID = $id;
-                    $this->generatedKeyContextPrepared = false;
-                    $this->generatedKeyExpected = false;
-                    return;
-                }
-            } catch (\PDOException $exception) {
-                // Try the documented fallback on the same connection.
-            }
-        }
-        $this->generatedKeyContextPrepared = false;
-        $this->generatedKeyExpected = false;
-    }
-
-    /**
-     * 清除本次 INSERT 的生成主键判断，防止历史会话值泄漏到后续写入。
-     *
-     * @return void
-     */
-    private function resetGeneratedKeyContext()
-    {
-        $this->generatedKeyContextPrepared = false;
-        $this->generatedKeyExpected = false;
-        $this->pendingSequence = null;
-        $this->lastInsID = null;
-    }
-
-    /**
-     * 根据字段元数据和本次写入数据判断数据库是否应生成单一主键。
-     *
-     * 只有单行 INSERT 经过本方法确认后，captureLastInsertId() 才允许读取
-     * LAST_INSERT_ID()、CURRVAL 或 Identity。显式普通主键、复合主键、批量
-     * 写入和原生 execute() 均不会建立该上下文。
-     *
-     * @param array $data    本次写入数据
-     * @param array $options TP3.2 查询选项
-     * @return void
-     */
-    private function prepareGeneratedKeyContext($data, $options)
-    {
-        $this->generatedKeyContextPrepared = true;
-        $this->generatedKeyExpected = false;
-        $this->lastInsID = null;
-
-        if ('oracle' === $this->mode) {
-            $this->generatedKeyExpected = !empty($this->pendingSequence)
-                || $this->dataUsesOracleNextval($data);
-            return;
-        }
-
-        if (empty($options['table'])) {
-            return;
-        }
-        $fields = $this->getFields($options['table']);
-        $primaryFields = array();
-        $generatedField = null;
-        foreach ($fields as $field) {
-            if (!empty($field['primary'])) {
-                $primaryFields[] = $field['name'];
-                if (!empty($field['autoinc'])) {
-                    $generatedField = $field['name'];
-                }
-            }
-        }
-        if (1 !== count($primaryFields) || empty($generatedField)) {
-            return;
-        }
-
-        list($exists, $value) = $this->findInsertField($data, $generatedField);
-        $this->generatedKeyExpected = !$exists || $this->isGeneratedFieldValue($value);
-    }
-
-    /**
-     * 以大小写不敏感方式在 INSERT 数据中查找字段。
-     *
-     * @param array  $data  写入数据
-     * @param string $field 字段名
-     * @return array [是否存在, 字段值]
-     */
-    private function findInsertField($data, $field)
-    {
-        foreach ((array) $data as $key => $value) {
-            $name = strtolower(str_replace(array('`', '"', '[', ']'), '', (string) $key));
-            if (false !== strpos($name, '.')) {
-                $parts = explode('.', $name);
-                $name = end($parts);
-            }
-            if (0 === strcasecmp($name, $field)) {
-                return array(true, $value);
-            }
-        }
-        return array(false, null);
-    }
-
-    /**
-     * 判断显式字段值是否仍要求数据库生成主键。
-     *
-     * @param mixed $value 字段值
-     * @return boolean
-     */
-    private function isGeneratedFieldValue($value)
-    {
-        if (null === $value) {
-            return true;
-        }
-        return is_array($value) && isset($value[0], $value[1])
-            && 'exp' === strtolower((string) $value[0])
-            && 'default' === strtolower(trim((string) $value[1]));
-    }
-
-    /**
-     * 判断显式 Oracle 表达式中是否使用了真实 NEXTVAL。
-     *
-     * @param array $data 写入数据
-     * @return boolean
-     */
-    private function dataUsesOracleNextval($data)
-    {
-        foreach ((array) $data as $value) {
-            if (is_array($value) && isset($value[0], $value[1])
-                && 'exp' === strtolower((string) $value[0])
-                && null !== $this->oracleSequenceExpression('SELECT ' . $value[1])) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * 从实际执行的 NEXTVAL 表达式提取序列名，支持带引号和 Schema 限定的对象。
-     *
-     * 忽略字符串及注释中的 NEXTVAL 文本；普通显式主键不触发 CURRVAL 回读。
-     *
-     * @param string $sql 实际执行的 INSERT SQL
-     * @return string|null
-     */
-    private function oracleSequenceExpression($sql)
-    {
-        $identifier = '(?:"[A-Za-z_][A-Za-z0-9_$#]*"|[A-Za-z_][A-Za-z0-9_$#]*)';
-        $code = $this->maskSqlQuotedText($sql, false);
-        if (preg_match('/(?<![A-Za-z0-9_$#"])((' . $identifier . ')(?:\s*\.\s*'
-            . $identifier . ')?)\s*\.\s*NEXTVAL\b/i', $code, $match)) {
-            return preg_replace('/["\s]/', '', $match[1]);
-        }
-        return null;
-    }
-
-    /**
-     * 从表级映射或全局配置中解析显式配置的 Oracle 序列名。
-     *
-     * @param string $tableName 表名
-     * @return string|null
-     */
-    private function configuredSequence($tableName)
-    {
-        $table = $this->unqualifiedName($tableName);
-        $map   = C('DB_KDB_SEQUENCES');
-        if (is_array($map)) {
-            foreach ($map as $mappedTable => $sequence) {
-                if (0 === strcasecmp($this->unqualifiedName($mappedTable), $table)) {
-                    return $this->validateQualifiedObjectName($sequence, 'sequence');
-                }
-            }
-        }
-        $sequence = C('DB_KDB_SEQUENCE');
-        return empty($sequence) ? null : $this->validateQualifiedObjectName($sequence, 'sequence');
-    }
-
-    /**
-     * 按 DB_SEQUENCE_PREFIX + 非限定表名约定查找现有 Oracle 序列。
-     *
-     * @param string $tableName 表名
-     * @return string|null
-     */
-    private function conventionalSequence($tableName)
-    {
-        $table  = $this->unqualifiedName($tableName);
-        $prefix = (string) C('DB_PREFIX');
-        if ('' !== $prefix && 0 === stripos($table, $prefix)) {
-            $table = substr($table, strlen($prefix));
-        }
-        $candidate = (string) C('DB_SEQUENCE_PREFIX') . $table;
-        if ('' !== $candidate && $this->metadata->sequenceExists($this, $candidate)) {
-            return $candidate;
-        }
-        return null;
-    }
-
-    /**
-     * 校验并逐段引用 Oracle 序列名，支持可选的 Schema 限定。
-     *
-     * @param string $name 序列名
-     * @return string
-     */
-    private function quoteOracleObject($name)
-    {
-        $name  = $this->validateQualifiedObjectName($name, 'sequence');
-        $parts = explode('.', $name);
-        foreach ($parts as &$part) {
-            $part = $this->dialect->quoteIdentifier($part);
-        }
-        unset($part);
-        return implode('.', $parts);
     }
 
     /**
@@ -1189,104 +1145,6 @@ class Kingbase extends Driver
             }
         }
         return strtr($sql, $replace);
-    }
-
-    /**
-     * 为 MySQL 兼容函数的命名占位符补充 TEXT 类型转换，避免 PDO_KDB 推断失败。
-     *
-     * @param string $sql 待执行 SQL
-     * @return string
-     */
-    private function normalizePreparedSql($sql)
-    {
-        if ('mysql' !== $this->mode || false === strpos($sql, ':')) {
-            return $sql;
-        }
-
-        // 等长屏蔽字面量、引用标识符与注释，匹配偏移仍对应原始 SQL。
-        $code = $this->maskSqlQuotedText($sql);
-        $placeholder = '(:[A-Za-z_][A-Za-z0-9_]*)';
-        $patterns = array(
-            '/\bFIND_IN_SET\s*\(\s*' . $placeholder . '/i',
-        );
-        $replacements = array();
-        foreach ($patterns as $pattern) {
-            preg_match_all($pattern, $code, $matches, PREG_OFFSET_CAPTURE);
-            foreach ($matches[1] as $match) {
-                $replacements[$match[1]] = $match[0];
-            }
-        }
-        krsort($replacements, SORT_NUMERIC);
-        foreach ($replacements as $offset => $value) {
-            $sql = substr_replace($sql, 'CAST(' . $value . ' AS TEXT)', $offset, strlen($value));
-        }
-        return $sql;
-    }
-
-    /**
-     * 等长屏蔽 SQL 的引号内容及注释，避免兼容性改写触碰用户字符串。
-     *
-     * 支持转义/双写引号、方括号标识符、美元引用、行注释与嵌套块注释。
-     * 此方法只用于定位 SQL 代码，不参与参数绑定或 SQL 安全校验。
-     *
-     * @param string $sql 原始 SQL
-     * @param boolean $maskIdentifiers 是否同时屏蔽引用标识符
-     * @return string 与原 SQL 字节长度一致的代码视图
-     */
-    private function maskSqlQuotedText($sql, $maskIdentifiers = true)
-    {
-        $masked = $sql;
-        $length = strlen($sql);
-        for ($i = 0; $i < $length;) {
-            $start = $i;
-            $char = $sql[$i];
-            $pair = substr($sql, $i, 2);
-            if ('--' === $pair || ('mysql' === $this->mode && '#' === $char)) {
-                while ($i < $length && "\n" !== $sql[$i] && "\r" !== $sql[$i]) {
-                    $i++;
-                }
-            } elseif ('/*' === $pair) {
-                $depth = 1;
-                $i += 2;
-                while ($i < $length && $depth > 0) {
-                    $pair = substr($sql, $i, 2);
-                    if ('/*' === $pair || '*/' === $pair) {
-                        $depth += '/*' === $pair ? 1 : -1;
-                        $i += 2;
-                    } else {
-                        $i++;
-                    }
-                }
-            } elseif ("'" === $char || '"' === $char || '`' === $char || '[' === $char) {
-                $end = '[' === $char ? ']' : $char;
-                $i++;
-                while ($i < $length) {
-                    if ('\\' === $sql[$i] && '[' !== $char) {
-                        $i = min($length, $i + 2);
-                    } elseif ($end === $sql[$i]) {
-                        $i++;
-                        if ($i < $length && $end === $sql[$i]) {
-                            $i++;
-                        } else {
-                            break;
-                        }
-                    } else {
-                        $i++;
-                    }
-                }
-            } elseif ('$' === $char && preg_match('/^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/', substr($sql, $i), $match)) {
-                $end = strpos($sql, $match[0], $i + strlen($match[0]));
-                $i = false === $end ? $length : $end + strlen($match[0]);
-            } else {
-                $i++;
-                continue;
-            }
-            if (!$maskIdentifiers && ('"' === $char || '`' === $char || '[' === $char)) {
-                continue;
-            }
-            $masked = substr_replace($masked, str_repeat(' ', $i - $start), $start, $i - $start);
-        }
-        return $masked;
     }
 
     /**
@@ -1321,42 +1179,9 @@ class Kingbase extends Driver
      */
     private function validateObjectName($name, $label)
     {
-        if (!is_string($name) || !preg_match('/^[A-Za-z_][A-Za-z0-9_$#]*$/', $name)) {
+        if (!is_string($name) || !preg_match(Metadata::SIMPLE_NAME_PATTERN, $name)) {
             throw new \InvalidArgumentException('Invalid KDB ' . $label . ': ' . $name);
         }
         return $name;
-    }
-
-    /**
-     * 校验最多包含 Schema 和对象名两段的限定对象名。
-     *
-     * @param mixed  $name  限定对象名
-     * @param string $label 诊断标签
-     * @return string
-     * @throws \InvalidArgumentException 对象名不符合安全规则时抛出
-     */
-    private function validateQualifiedObjectName($name, $label)
-    {
-        $parts = explode('.', str_replace(array('`', '"', '[', ']'), '', (string) $name));
-        if (count($parts) > 2) {
-            throw new \InvalidArgumentException('Invalid KDB ' . $label . ': ' . $name);
-        }
-        foreach ($parts as $part) {
-            $this->validateObjectName($part, $label);
-        }
-        return implode('.', $parts);
-    }
-
-    /**
-     * 从限定表名或带别名表名中提取不含引号的最后一段对象名。
-     *
-     * @param mixed $name 表名表达式
-     * @return string
-     */
-    private function unqualifiedName($name)
-    {
-        $name  = preg_split('/\s+/', trim((string) $name));
-        $parts = explode('.', str_replace(array('`', '"', '[', ']'), '', $name[0]));
-        return array_pop($parts);
     }
 }

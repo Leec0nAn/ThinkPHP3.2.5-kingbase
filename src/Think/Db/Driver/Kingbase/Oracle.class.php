@@ -2,7 +2,7 @@
 // +----------------------------------------------------------------------
 // | ThinkPHP [ WE CAN DO IT JUST THINK IT ]
 // +----------------------------------------------------------------------
-// | KingbaseES Oracle compatibility dialect
+// | KingbaseES Oracle 兼容模式方言
 // +----------------------------------------------------------------------
 
 namespace Think\Db\Driver\Kingbase;
@@ -39,17 +39,6 @@ class Oracle implements DialectInterface
     }
 
     /**
-     * 将未引用的 Oracle 对象名规范化为目录查询使用的大写形式。
-     *
-     * @param string $identifier 标识符
-     * @return string
-     */
-    public function normalizeIdentifier($identifier)
-    {
-        return strtoupper(trim($identifier, " \t\n\r\0\x0B`\"[]"));
-    }
-
-    /**
      * 按照 ThinkPHP 3.2.5 原 Oracle Driver 规则生成 ROWNUM 分页条件。
      *
      * @param mixed $limit 分页参数
@@ -70,25 +59,13 @@ class Oracle implements DialectInterface
     }
 
     /**
-     * 保持原Driver的锁定子句。
+     * 返回 Oracle 模式随机排序表达式,与原生 Driver\Oracle 保持一致。
      *
-     * @param boolean $lock 是否加锁
-     * @return string
-     */
-    public function parseLock($lock = false)
-    {
-        return $lock ? ' FOR UPDATE ' : '';
-    }
-
-    /**
-     * 返回 KingbaseES Oracle 模式可用的随机排序表达式。
      *
      * @return string
      */
     public function parseRand()
     {
-        // DBMS_RANDOM is not installed in a default KES Oracle instance.
-        return 'random()';
+        return 'DBMS_RANDOM.value';
     }
-
 }

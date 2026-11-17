@@ -2,13 +2,15 @@
 // +----------------------------------------------------------------------
 // | ThinkPHP [ WE CAN DO IT JUST THINK IT ]
 // +----------------------------------------------------------------------
-// | Schema-scoped KingbaseES metadata reader
+// | 复用原 Driver 查询流程的 KingbaseES 元数据读取器
 // +----------------------------------------------------------------------
 
 namespace Think\Db\Driver\Kingbase;
 
 class Metadata
 {
+    const SIMPLE_NAME_PATTERN = '/^[A-Za-z_][A-Za-z0-9_$#]*$/';
+
     private $mode;
     private $schema;
 
@@ -25,19 +27,29 @@ class Metadata
     }
 
     /**
-     * 读取当前 Schema 中的普通表，并排除视图及其他对象类型。
+     * 按各原生 Driver 的查询方式枚举表；MySQL 沿用 SHOW TABLES。
      *
      * @param object $driver Kingbase 驱动实例，用于执行查询和转义字符串
+     * @param string $dbName MySQL 原查询的可选范围参数
      * @return array
      */
-    public function getTables($driver)
+    public function getTables($driver, $dbName = '')
     {
-        $schema = $driver->escapeString($this->schema);
-        $sql    = "SELECT table_name FROM information_schema.tables "
-            . "WHERE lower(table_schema)=lower('" . $schema . "') "
-            // MySQL mode exposes table_type as an enum. Calling upper() on it
-            // is ambiguous in KES, while direct comparison works in all modes.
-            . "AND table_type='BASE TABLE' ORDER BY table_name";
+        if ('mysql' === $this->mode) {
+            $sql    = !empty($dbName) ? 'SHOW TABLES FROM ' . $dbName : 'SHOW TABLES ';
+            $result = $driver->query($sql);
+            $info   = array();
+            foreach ($result as $key => $val) {
+                $info[$key] = current($val);
+            }
+            return $info;
+        }
+
+        if ('oracle' === $this->mode) {
+            $sql = 'SELECT table_name FROM user_tables';
+        } else {
+            $sql = "SELECT table_name FROM information_schema.tables WHERE table_type='BASE TABLE'";
+        }
         $rows = $driver->query($sql);
         $info = array();
         if (is_array($rows)) {
@@ -49,7 +61,7 @@ class Metadata
     }
 
     /**
-     * 读取表字段并转换为 TP3.2 所需的字段、主键、自增及序列元数据结构。
+     * 读取表字段并转换为 TP3.2 所需的字段、主键及自增元数据结构。
      *
      * @param object $driver    Kingbase 驱动实例
      * @param string $tableName 表名或 Schema 限定表名
@@ -57,6 +69,32 @@ class Metadata
      */
     public function getFields($driver, $tableName)
     {
+        // 沿用原 Sqlsrv Driver 的完整字段查询和公开返回结构，不额外解析 Schema。
+        if ('sqlserver' === $this->mode) {
+            list($tableName) = explode(' ', $tableName);
+            $result          = $driver->query("SELECT   column_name,   data_type,   column_default,   is_nullable
+        FROM    information_schema.tables AS t
+        JOIN    information_schema.columns AS c
+        ON  t.table_catalog = c.table_catalog
+        AND t.table_schema  = c.table_schema
+        AND t.table_name    = c.table_name
+        WHERE   t.table_name = '$tableName'");
+            $info = array();
+            if ($result) {
+                foreach ($result as $key => $val) {
+                    $info[$val['column_name']] = array(
+                        'name'    => $val['column_name'],
+                        'type'    => $val['data_type'],
+                        'notnull' => (bool) ('' === $val['is_nullable']),
+                        'default' => $val['column_default'],
+                        'primary' => false,
+                        'autoinc' => false,
+                    );
+                }
+            }
+            return $info;
+        }
+
         list($schema, $table) = $this->splitTableName($tableName);
         $schema = $driver->escapeString($schema);
         $table  = $driver->escapeString($table);
@@ -86,16 +124,7 @@ class Metadata
                 . "WHERE lower(c.table_schema)=lower('" . $schema . "') "
                 . "AND lower(c.table_name)=lower('" . $table . "') ORDER BY c.ordinal_position";
         } else {
-            $identityExpression = 'c.is_identity';
-            if ('sqlserver' === $this->mode) {
-                $objectName = $driver->escapeString($schema . '.' . $table);
-                $identityExpression = "CASE WHEN EXISTS (SELECT 1 FROM sys.columns sc "
-                    . "WHERE sc.object_id=OBJECT_ID('" . $objectName . "') "
-                    . "AND lower(sc.name)=lower(c.column_name) AND sc.is_identity=1) "
-                    . "THEN 'YES' ELSE c.is_identity END";
-            }
             $sql = "SELECT c.column_name,c.data_type,c.is_nullable,c.column_default,"
-                . $identityExpression . " AS is_identity,"
                 . "CASE WHEN pk.column_name IS NULL THEN 0 ELSE 1 END AS is_primary "
                 . "FROM information_schema.columns c LEFT JOIN ("
                 . "SELECT kcu.table_schema,kcu.table_name,kcu.column_name "
@@ -121,14 +150,22 @@ class Metadata
 
         foreach ($rows as $row) {
             $row      = array_change_key_case($row, CASE_LOWER);
-            $name     = strtolower($row['column_name']);
+            // 原 Mysql Driver 保留目录中的字段名；原 Oracle Driver 才统一转小写。
+            $name     = 'mysql' === $this->mode ? $row['column_name'] : strtolower($row['column_name']);
             $default  = isset($row['column_default']) ? $row['column_default'] : null;
-            $primary  = 'mysql' === $this->mode
-                ? ('pri' === strtolower($row['column_key']) || !empty($row['is_primary']))
-                : !empty($row['is_primary']);
-            $autoinc  = 'mysql' === $this->mode
-                ? (false !== stripos($row['extra'], 'auto_increment'))
-                : ('yes' === strtolower($row['is_identity']) || null !== $this->extractSequence($default));
+            $primary  = !empty($row['is_primary']);
+            $autoinc  = false;
+
+            // 公开字段标记沿用对应原 Driver 的约定。
+            if ('mysql' === $this->mode) {
+                $primary = 'pri' === strtolower($row['column_key']) || $primary;
+                $autoinc = false !== stripos($row['extra'], 'auto_increment');
+                $default = $this->normalizeMysqlDefault($default);
+            } elseif ('oracle' === $this->mode) {
+                // 原 Oracle Driver 用主键标记同时表示 autoinc。
+                $autoinc = $primary;
+            }
+
             $type = 'mysql' === $this->mode && !empty($row['column_type'])
                 ? $row['column_type']
                 : $row['data_type'];
@@ -140,7 +177,6 @@ class Metadata
                 'default'  => $default,
                 'primary'  => (bool) $primary,
                 'autoinc'  => (bool) $autoinc,
-                'sequence' => $this->extractSequence($default),
                 'comment'  => isset($row['column_comment']) ? $row['column_comment'] : '',
             );
         }
@@ -148,22 +184,71 @@ class Metadata
     }
 
     /**
-     * 检查指定序列是否存在，未显式指定 Schema 时使用当前 Schema。
+     * 将目录中的纯常量默认值还原为原 Mysql Driver 返回的 PHP 值。
+     * 仅解析完整常量及已知无修饰符的类型后缀；函数、运算和未知语法原样保留。
+     * 不执行默认表达式，避免触发序列、函数或改变会话状态。
      *
-     * @param object $driver   Kingbase 驱动实例
-     * @param string $sequence 序列名或 Schema 限定序列名
-     * @return boolean
+     * @param mixed $default 目录中的 column_default
+     * @return mixed
      */
-    public function sequenceExists($driver, $sequence)
+    private function normalizeMysqlDefault($default)
     {
-        list($schema, $name) = $this->splitSequenceName($sequence);
-        $schema = $driver->escapeString($schema);
-        $name   = $driver->escapeString($name);
-        $sql    = "SELECT 1 FROM information_schema.sequences "
-            . "WHERE lower(sequence_schema)=lower('" . $schema . "') "
-            . "AND lower(sequence_name)=lower('" . $name . "')";
-        $rows = $driver->query($sql);
-        return !empty($rows);
+        if (!is_string($default)) {
+            return $default;
+        }
+        $source = trim($default);
+        $textType = '(?:(?:pg_catalog|sys_catalog)\\.)?(?:character\\s+varying|varchar|nvarchar|text)';
+        $numberType = '(?:(?:pg_catalog|sys_catalog)\\.)?(?:tinyint|smallint|integer|int[248]?|bigint|numeric|decimal)';
+        $constantType = '(?:' . $textType . '|' . $numberType . '|boolean|bool|date|timestamp|time|jsonb?|bytea|blob)';
+        if (preg_match('/^NULL(?:\\s*::\\s*' . $constantType . ')*$/iD', $source)) {
+            return null;
+        }
+        if (preg_match('/^([+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?)((?:\\s*::\\s*' . $numberType . ')*)$/iD', $source, $match)) {
+            if (preg_match('/(?:tinyint|smallint|integer|int[248]?|bigint)\\b/i', $match[2])
+                && !preg_match('/^[+-]?[0-9]+$/D', $match[1])) {
+                return $default;
+            }
+            return $match[1];
+        }
+
+        $escaped = 0 === strcasecmp(substr($source, 0, 2), "E'");
+        $pattern = $escaped ? "/^E'((?:''|\\\\.|[^'\\\\])*)'(.*)$/isD" : "/^'((?:''|[^'])*)'(.*)$/sD";
+        if (!preg_match($pattern, $source, $match)
+            || !preg_match('/^(?:\\s*::\\s*' . $textType . ')*\\s*$/iD', $match[2])) {
+            return $default;
+        }
+        $literal = str_replace("''", "'", $match[1]);
+        if (!$escaped) {
+            return $literal;
+        }
+        $value = '';
+        $escapes = array('b' => "\x08", 'f' => "\x0c", 'n' => "\n", 'r' => "\r", 't' => "\t", 'v' => "\x0b");
+        for ($i = 0, $length = strlen($literal); $i < $length; $i++) {
+            if ('\\' !== $literal[$i]) {
+                $value .= $literal[$i];
+                continue;
+            }
+            if (++$i >= $length) {
+                return $default;
+            }
+            $char = $literal[$i];
+            if (isset($escapes[$char])) {
+                $value .= $escapes[$char];
+            } elseif ('x' === $char && preg_match('/^[0-9a-fA-F]{1,2}/', substr($literal, $i + 1), $bytes)) {
+                $value .= chr(hexdec($bytes[0]));
+                $i += strlen($bytes[0]);
+            } elseif ($char >= '0' && $char <= '7') {
+                preg_match('/^[0-7]{1,3}/', substr($literal, $i), $bytes);
+                $value .= chr(octdec($bytes[0]) & 255);
+                $i += strlen($bytes[0]) - 1;
+            } elseif ('u' === $char || 'U' === $char) {
+                // Unicode 转义依赖数据库编码，不能按猜测解码。
+                return $default;
+            } else {
+                $value .= $char;
+            }
+        }
+        return $value;
     }
 
     /**
@@ -190,26 +275,6 @@ class Metadata
     }
 
     /**
-     * 拆分并校验序列名，未限定时补充当前 Schema。
-     *
-     * @param string $sequence 序列名或限定序列名
-     * @return array
-     */
-    private function splitSequenceName($sequence)
-    {
-        $sequence = str_replace(array('`', '"', '[', ']'), '', trim($sequence));
-        $parts    = explode('.', $sequence);
-        if (count($parts) > 1) {
-            $name   = array_pop($parts);
-            $schema = array_pop($parts);
-        } else {
-            $schema = $this->schema;
-            $name   = $parts[0];
-        }
-        return array($this->assertSimpleName($schema), $this->assertSimpleName($name));
-    }
-
-    /**
      * 校验单段数据库对象名，阻止将任意 SQL 片段拼入元数据语句。
      *
      * @param string $name 对象名
@@ -218,30 +283,9 @@ class Metadata
      */
     private function assertSimpleName($name)
     {
-        if (!preg_match('/^[A-Za-z_][A-Za-z0-9_$#]*$/', $name)) {
+        if (!preg_match(self::SIMPLE_NAME_PATTERN, $name)) {
             throw new \InvalidArgumentException('Unsupported database object name: ' . $name);
         }
         return $name;
-    }
-
-    /**
-     * 从字段默认值中提取 Oracle NEXTVAL 或 PostgreSQL 风格 nextval 序列名。
-     *
-     * @param mixed $default 字段默认值
-     * @return string|null
-     */
-    private function extractSequence($default)
-    {
-        if (!is_string($default) || '' === $default) {
-            return null;
-        }
-        if (preg_match('/([A-Za-z_][A-Za-z0-9_$#]*(?:\.[A-Za-z_][A-Za-z0-9_$#]*)?)\s*\.\s*NEXTVAL/i', $default, $match)) {
-            return $match[1];
-        }
-        if (preg_match('/nextval\(\s*[\'\"]([^\'\"]+)[\'\"]/i', $default, $match)) {
-            $sequence = preg_replace('/::.*$/', '', $match[1]);
-            return trim($sequence, '"');
-        }
-        return null;
     }
 }
