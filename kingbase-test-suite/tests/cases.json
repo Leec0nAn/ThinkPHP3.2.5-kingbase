@@ -5071,6 +5071,40 @@
       ]
     },
     {
+      "id": "coverage.basic-types.sqlserver.datetimeoffset@thinkphp3.2.5",
+      "logical_id": "coverage.basic-types.sqlserver.datetimeoffset",
+      "file": "tests/thinkphp3.2.5/transaction-data-types/SqlServerDateTimeTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\SqlServerDateTimeTest",
+      "method": "testDateTimeOffsetDeclarationPrecisions",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "SQL Server"
+      ],
+      "group": "framework-regression",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "DATETIMEOFFSET 不带精度及 0～7 位精度的建表检查",
+      "section": "事务与数据类型",
+      "sha256": "b2cf4e116d2d3394207bb4ef223a415720432daa1443457523e6c92e9c86d12e",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "kind": "边界",
+        "module_title": "事务与数据类型",
+        "requirement_id": "model_types",
+        "requirement_title": "日期时间类型",
+        "scenario": "使用 DATETIMEOFFSET 和 DATETIMEOFFSET(0)～(7) 分别建表，记录执行结果。",
+        "expected": "确认实际创建的表；未识别类型时记录驱动错误信息及可取得的 SQLSTATE，不计入通过。",
+        "apis": [
+          "Model::execute()"
+        ],
+        "backend_scope": "仅金仓 SQL Server 模式"
+      }
+    },
+    {
       "id": "coverage.basic-types.mysql.binary@thinkphp3.2.5",
       "logical_id": "coverage.basic-types.mysql.binary",
       "file": "tests/thinkphp3.2.5/transaction-data-types/MysqlBasicTypeRoundTripTest.php",
@@ -5495,7 +5529,7 @@
       "execution": "integration",
       "title": "DATE 日期写入与读回",
       "section": "事务与数据类型",
-      "sha256": "3efaa31f2170d7ea86b0cf78f6aad5638e43aa8079d61a7f5e0b874394413490",
+      "sha256": "b2cf4e116d2d3394207bb4ef223a415720432daa1443457523e6c92e9c86d12e",
       "original_id": null,
       "source_references": [],
       "catalog": {
@@ -5532,7 +5566,7 @@
       "execution": "integration",
       "title": "DATETIME2(3) 日期时间写入与读回",
       "section": "事务与数据类型",
-      "sha256": "3efaa31f2170d7ea86b0cf78f6aad5638e43aa8079d61a7f5e0b874394413490",
+      "sha256": "b2cf4e116d2d3394207bb4ef223a415720432daa1443457523e6c92e9c86d12e",
       "original_id": null,
       "source_references": [],
       "catalog": {
@@ -5942,6 +5976,6 @@
     "adapter-points": 36,
     "stored-programs": 38,
     "core": 113,
-    "framework-regression": 23
+    "framework-regression": 24
   }
 }
