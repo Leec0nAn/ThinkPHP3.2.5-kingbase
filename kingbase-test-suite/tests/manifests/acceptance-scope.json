@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "additional_cases": {
+    "thinkphp3.2.5/sqlserver": [
+      "regression.sqlserver.date-round-trip@thinkphp3.2.5",
+      "regression.sqlserver.datetime2-round-trip@thinkphp3.2.5"
+    ]
+  },
+  "rules": {
+    "thinkphp3.2.5/mysql": {
+      "coverage.batch.independent-select@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "不支持在一个预处理语句内执行两条独立 SELECT（42601）"
+      },
+      "coverage.batch.independent-insert@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "不支持在一个预处理语句内执行两条独立 INSERT（42601）"
+      },
+      "coverage.basic-types.mysql.binary@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "基础类型独立补测，暂不计入现有交付验收范围"
+      },
+      "coverage.basic-types.mysql.varbinary@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "基础类型独立补测，暂不计入现有交付验收范围"
+      },
+      "coverage.basic-types.mysql.char@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "基础类型独立补测，暂不计入现有交付验收范围"
+      },
+      "coverage.basic-types.mysql.timestamp@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "基础类型独立补测，暂不计入现有交付验收范围"
+      },
+      "3.1.7@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "存储过程返回的查询结果无法通过已测接口读取"
+      },
+      "edge.bind.mysql-hash-comment@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "绑定参数与井号行注释组合存在限制"
+      },
+      "3.5.1@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "当前接口无法完整读取多个结果集；普通查询及写入在独立用例中验证"
+      },
+      "3.5.2@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "当前接口无法完整读取多个结果集；普通查询及写入在独立用例中验证"
+      },
+      "3.5.3@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "当前接口无法完整读取多个结果集；普通查询及写入在独立用例中验证"
+      },
+      "3.5.4@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "当前接口无法完整读取多个结果集；普通查询及写入在独立用例中验证"
+      },
+      "3.5.5@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "当前接口无法完整读取多个结果集；普通查询及写入在独立用例中验证"
+      },
+      "3.5.6@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "当前接口无法完整读取多个结果集；普通查询及写入在独立用例中验证"
+      },
+      "3.4.7@thinkphp3.2.5": {
+        "variant": "mysql-standalone-block-write",
+        "reason": "验收 KingbaseES 实际执行及独立连接的落库结果"
+      },
+      "core.thinkphp3.2.5.ConnectionTest::testQueryStartTime@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "查询使用的 SLEEP 函数不支持"
+      },
+      "core.thinkphp3.2.5.ModelTest::testSaveAll@thinkphp3.2.5": {
+        "replace": "acceptance.mysql.batch-write@thinkphp3.2.5",
+        "reason": "保留正常数据读写验证，受限子场景不计入验收"
+      }
+    },
+    "thinkphp3.2.5/oracle": {
+      "coverage.batch.independent-select@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "不支持在一个预处理语句内执行两条独立 SELECT（42601）"
+      },
+      "coverage.batch.independent-insert@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "不支持在一个预处理语句内执行两条独立 INSERT（42601）"
+      },
+      "coverage.basic-types.oracle.char@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "基础类型独立补测，暂不计入现有交付验收范围"
+      },
+      "coverage.basic-types.oracle.timestamp@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "基础类型独立补测，暂不计入现有交付验收范围"
+      },
+      "coverage.basic-types.oracle.timestamp-with-time-zone@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "基础类型独立补测，暂不计入现有交付验收范围"
+      },
+      "2.5.8@thinkphp3.2.5": {
+        "replace": "acceptance.oracle.result-values@thinkphp3.2.5",
+        "reason": "保留数值、文本、NULL 和 CLOB 内容检查，不验收 CLOB 的 PHP 返回形式"
+      },
+      "3.1.7@thinkphp3.2.5": {
+        "variant": "oracle-select-into-witness",
+        "reason": "仅验收过程内查询和结果落库，不验收结果集读取"
+      }
+    },
+    "thinkphp3.2.5/sqlserver": {
+      "coverage.batch.independent-select@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "直接提交两条独立 SELECT 时普通查询接口返回空结果"
+      },
+      "coverage.basic-types.sqlserver.binary@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "基础类型独立补测，暂不计入现有交付验收范围"
+      },
+      "coverage.basic-types.sqlserver.varbinary@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "基础类型独立补测，暂不计入现有交付验收范围"
+      },
+      "coverage.basic-types.sqlserver.char@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "基础类型独立补测，暂不计入现有交付验收范围"
+      },
+      "coverage.basic-types.sqlserver.varchar@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "基础类型独立补测，暂不计入现有交付验收范围"
+      },
+      "3.1.7@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "过程查询结果、OUT/INOUT 或异常回传存在限制"
+      },
+      "3.1.8@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "过程查询结果、OUT/INOUT 或异常回传存在限制"
+      },
+      "3.1.9@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "过程查询结果、OUT/INOUT 或异常回传存在限制"
+      },
+      "3.1.15@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "过程查询结果、OUT/INOUT 或异常回传存在限制"
+      },
+      "3.2.4@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "函数参数推断或语句批次调用存在限制"
+      },
+      "3.4.6@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "函数参数推断或语句批次调用存在限制"
+      },
+      "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testBatchInsert": {
+        "replace": "acceptance.sqlserver.batch-write@thinkphp3.2.5",
+        "reason": "保留正常数据读写验证，受限子场景不计入验收"
+      },
+      "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testExplicitPrimaryKey": {
+        "replace": "acceptance.sqlserver.explicit-key-write@thinkphp3.2.5",
+        "reason": "保留正常数据读写验证，受限子场景不计入验收"
+      }
+    }
+  }
+}

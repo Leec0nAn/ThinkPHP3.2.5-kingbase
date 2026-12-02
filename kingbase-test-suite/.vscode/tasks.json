@@ -1,0 +1,76 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "金仓测试：运行全部交付用例",
+      "type": "process",
+      "command": "php",
+      "args": [
+        "runners/run_delivery_matrix.php"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "金仓测试：列出用例",
+      "type": "process",
+      "command": "php",
+      "args": [
+        "runners/run_phpunit.php",
+        "--list",
+        "--delivery",
+        "--framework",
+        "thinkphp3.2.5",
+        "--mode",
+        "${input:mode}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "金仓测试：运行指定测试类",
+      "type": "process",
+      "command": "php",
+      "args": [
+        "runners/run_phpunit.php",
+        "--run",
+        "--delivery",
+        "--framework",
+        "thinkphp3.2.5",
+        "--mode",
+        "${input:mode}",
+        "--class",
+        "${input:testClass}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "mode",
+      "type": "pickString",
+      "description": "选择金仓兼容模式",
+      "options": [
+        "mysql",
+        "oracle",
+        "sqlserver"
+      ],
+      "default": "sqlserver"
+    },
+    {
+      "id": "testClass",
+      "type": "promptString",
+      "description": "输入测试类名，不带 .php",
+      "default": "DriverLoadingTest"
+    }
+  ]
+}

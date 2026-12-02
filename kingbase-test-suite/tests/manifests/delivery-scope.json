@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "description": "交付范围只选择金仓三兼容模式。以下 ThinkORM 4 官方原样用例固定使用其它连接器或专测其配置，保留在原样套件中，不纳入交付运行。",
+  "official_core": {},
+  "official_core_replacements": {}
+}

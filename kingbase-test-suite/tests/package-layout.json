@@ -1,0 +1,567 @@
+{
+  "schema_version": 1,
+  "root": ".",
+  "applied": true,
+  "files": [
+    {
+      "old": "tests/adapter-points/thinkphp3.2.5/DriverLoadingTest.php",
+      "new": "tests/thinkphp3.2.5/framework-access/DriverLoadingTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "framework-access",
+      "role": "adapter-points",
+      "before_sha256": "2370807b9b59e71da96df0509d16d11dfde0fbb8c4c464287f808d8c87592352"
+    },
+    {
+      "old": "tests/adapter-points/thinkphp3.2.5/ConnectionLifecycleTest.php",
+      "new": "tests/thinkphp3.2.5/connection-session/ConnectionLifecycleTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "connection-session",
+      "role": "adapter-points",
+      "before_sha256": "353aa576b9ed870a7f0003a675fd8692791419d79d7dd9765d819d66567fc113"
+    },
+    {
+      "old": "tests/adapter-points/thinkphp3.2.5/ModeDetectionTest.php",
+      "new": "tests/thinkphp3.2.5/connection-session/ModeDetectionTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "connection-session",
+      "role": "adapter-points",
+      "before_sha256": "77a03109d98f9c2a59a00296613b512d58b498597fa4c90747fb72740ee72005"
+    },
+    {
+      "old": "tests/adapter-points/thinkphp3.2.5/SqlsrvPaginationTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/SqlsrvPaginationTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "adapter-points",
+      "before_sha256": "3ff7928a74206c43973cb9fbd1c448764c021ea57263f8796bfceab3a7a9528e"
+    },
+    {
+      "old": "tests/adapter-points/thinkphp3.2.5/MysqlMetadataTest.php",
+      "new": "tests/thinkphp3.2.5/metadata-primary-key/MysqlMetadataTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "metadata-primary-key",
+      "role": "adapter-points",
+      "before_sha256": "2a460f37032eae3f78edd86a2d21e751d551457044fad1ba47867b47c08a0fa8"
+    },
+    {
+      "old": "tests/adapter-points/thinkphp3.2.5/OracleMetadataTest.php",
+      "new": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "metadata-primary-key",
+      "role": "adapter-points",
+      "before_sha256": "b525bc3799feb05f1dc813b8393193f4bf821db5962ac1dd4b5e08ed2e4f66bf"
+    },
+    {
+      "old": "tests/adapter-points/thinkphp3.2.5/SqlsrvMetadataTest.php",
+      "new": "tests/thinkphp3.2.5/metadata-primary-key/SqlsrvMetadataTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "metadata-primary-key",
+      "role": "adapter-points",
+      "before_sha256": "78549b6d3a0c91493be85ee1d92a872021ab5b3b519705a3e60a6c2d3b78725e"
+    },
+    {
+      "old": "tests/adapter-points/thinkphp3.2.5/TransactionControlTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/TransactionControlTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "adapter-points",
+      "before_sha256": "c3d9fe182ddd1e7d2a62612de7a12fba60809ee764314da5600f8ec5e2419f23"
+    },
+    {
+      "old": "tests/adapter-points/thinkphp3.2.5/MysqlBinaryFieldTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/MysqlBinaryFieldTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "adapter-points",
+      "before_sha256": "763b0dd69f3f75b4bcf9ce9ee77e890ffcd86b62a476684d66589f6a0b6a9a3e"
+    },
+    {
+      "old": "tests/adapter-points/thinkphp3.2.5/ResultTypeCompatibilityTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/ResultTypeCompatibilityTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "adapter-points",
+      "before_sha256": "ca00e74be918e1bb4b38655627572704de46bc54700b2c115ca9181f86094044"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/CustomFunctionTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/CustomFunctionTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "68c8644b981aec5690ed4812da7d4693ec18819b020b7e7b9f105eca155f09da"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/MultiResultReadTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/MultiResultReadTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "238525660322450fcbe0e30b073abc13b0fc3d3a5210db84a40d07e65fcf0585"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/MysqlAnonymousBlockBoundaryTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/MysqlAnonymousBlockBoundaryTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "9028f34ab2bbf3a7e5b79d518bf3811a42b3d62136c4fafaede7091e4ceacfaf"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/MysqlJsonFunctionTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/MysqlJsonFunctionTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "85271e602eb40568ff5675b81f970a36bed02ebc7746e3c290d13b5508bdf816"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/OracleAnonymousBlockTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/OracleAnonymousBlockTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "f73b7a7b39b1be4e3914231db9daf10b3b593618775f76238c0cf3930927069c"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/ProcedureCallTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureCallTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "5210e2e5041931f34c4091c63502c4a589c0919ffaae7e5e49cf162a3e91004a"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/ProcedureDmlTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureDmlTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "a8d60d478df85376ea69da286e7f1654bdfc2cca64bb4091493e915a2bb0101b"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/ProcedureErrorTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureErrorTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "31858e7236c74a1c5a7292e0e9dd5d13a550889474d26b12a3457c0edbdf17ae"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/ProcedureNestedCallTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureNestedCallTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "a3baf1cf1c71f6e87c447c56e3d425738e38f2bd154e1ac8ed582c3670dfe54d"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/ProcedureParameterTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureParameterTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "b5cdc0f5ca0f5eb1fd9bbe334eb90f4041955451fb488c77352a7cbfa2ff4de0"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/ProcedureQueryTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureQueryTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "7e63044e367dabd12ea8404b0e1a300f29aba5bf9fc771c21233501f9152cc87"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/ProcedureTransactionTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureTransactionTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "e23ae84c475773562b8269d2fafb703c5662dc37ba93e950bd04ec97d58c0080"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/ResultSetBoundaryTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/ResultSetBoundaryTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "c04766ef0fb4cd3443871a868d3eb3ca905a866509225b11548e61e995b181d3"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/SqlServerJsonFunctionTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/SqlServerJsonFunctionTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "20cf6411197fe3eae6e04fb86ececf1921bb1acd052f3865369f9ba5c04e4251"
+    },
+    {
+      "old": "tests/stored-programs/thinkphp3.2.5/SqlServerStatementBatchTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/SqlServerStatementBatchTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs",
+      "before_sha256": "ecfb8a1878db9ac7e25f9fb63b0100a829aae2b1038c947c100d329d3939ddd2"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/ConnectionTest.php",
+      "new": "tests/thinkphp3.2.5/connection-session/ConnectionTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "connection-session",
+      "role": "core",
+      "before_sha256": "207225243bc52c89cc76ca6bce30bca7d2ff3bc2b5670192df3006150b69a849"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/DatabaseConnectorsTest.php",
+      "new": "tests/thinkphp3.2.5/connection-session/DatabaseConnectorsTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "connection-session",
+      "role": "core",
+      "before_sha256": "8ca40038bd3f51065913f765673beecf59ace906fda359fe455f1de0da6a3100"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/DbManagerTest.php",
+      "new": "tests/thinkphp3.2.5/connection-session/DbManagerTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "connection-session",
+      "role": "core",
+      "before_sha256": "a307c0a429e90fe6a4b51ddc1391b2b05fe008f1072289deb2ef979de39325da"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/DbTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/DbTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core",
+      "before_sha256": "dd81ebb0c83286971f99d1face3939cfd2cdb10cc2f777d082413ef917df783d"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/DbTransactionTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/DbTransactionTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "core",
+      "before_sha256": "9ad7edb48959e99d55be1305928f8e5da41d491ef6ced60897a7610e08371bbb"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/ModelAccessorTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/ModelAccessorTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "core",
+      "before_sha256": "1bbd45567a6292cc05c71a226b8b01ee5ba2d2703dba942094771e8966540255"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/ModelAutoFieldTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/ModelAutoFieldTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "core",
+      "before_sha256": "61e42cde5d18fb8a44e6014fec71ba8f08cde23acd9abf7afa4ba415088f982f"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/ModelEventTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/ModelEventTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core",
+      "before_sha256": "577f96997fb20426c5fe62f1cde77b711e189a750177cc7f785d5819c9dec51e"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/ModelFieldMappingTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/ModelFieldMappingTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "core",
+      "before_sha256": "2b4e15b758d22916bc19b41089f294c83f81a8a0ea973d6a23ce1e1c26147de3"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/ModelFieldTypeTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/ModelFieldTypeTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "core",
+      "before_sha256": "c3ce43c120a9ded4e520cc55f2524ccaa9efe55f7ec3588e2055aa86e6aa92a8"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/ModelManyToManyTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/ModelManyToManyTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core",
+      "before_sha256": "552f42fb6f064074ea97a889b07a280a6a3d3f2f8718272b96e6fb5d5b18b6f4"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/ModelOneToManyTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/ModelOneToManyTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core",
+      "before_sha256": "c8433356305e67d0f19e656ac755e30eeac7f9ff8a2d1911265a31552b2a7905"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/ModelOneToOneTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/ModelOneToOneTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core",
+      "before_sha256": "083af82a5b6ab205eb14036115ea009a31e5d1c08c6dbef9ba6d40fb5f67def4"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/ModelSelfRelationTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/ModelSelfRelationTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core",
+      "before_sha256": "d7f73eb9527ee3dd8b35cb626b4780244d0a8fc41d44e0ea5d58a26f82600960"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/ModelTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/ModelTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core",
+      "before_sha256": "a1c4762be6636697ed96eeb9960f52ec900806378c119c18da3a7607ef8667b8"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/PaginatorTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/PaginatorTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core",
+      "before_sha256": "775c6d87511eb49ec7efc45d3899790573ca9a08e55646b1ddb10d23f6117bbf"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/QueryBuilderAdvancedTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/QueryBuilderAdvancedTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core",
+      "before_sha256": "53d54bf5aabdcd3b6e2aab24d90145d6d2e60478330c721c9bce2b82cd7662d3"
+    },
+    {
+      "old": "tests/core/thinkphp3.2.5/TimeFieldTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/TimeFieldTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "core",
+      "before_sha256": "a8eb533c90ecbafc4149374bab5a152b1913778a1cca4a2ebc088e17d591baed"
+    },
+    {
+      "old": "tests/core-modes/thinkphp3.2.5/oracle/ConnectionMetadataTest.php",
+      "new": "tests/thinkphp3.2.5/metadata-primary-key/oracle/ConnectionMetadataTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "metadata-primary-key",
+      "role": "core-modes-reference",
+      "before_sha256": "a92bfb536243b2f9a89e6e09e10c9d6421b5ec2250ec2b6a0c4868a801adb07a"
+    },
+    {
+      "old": "tests/core-modes/thinkphp3.2.5/oracle/QueryExpressionTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/oracle/QueryExpressionTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core-modes-reference",
+      "before_sha256": "0473f8fd3dc33449189dcc0f5457ddcc1d98c4d868836a3fb5961e0b54019ae6"
+    },
+    {
+      "old": "tests/core-modes/thinkphp3.2.5/oracle/AggregateJoinTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/oracle/AggregateJoinTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core-modes-reference",
+      "before_sha256": "3fd174272163091e6dc0e9b602edcd39ea56bf4db863c1df0088816fac2bcbd9"
+    },
+    {
+      "old": "tests/core-modes/thinkphp3.2.5/oracle/PaginationTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/oracle/PaginationTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core-modes-reference",
+      "before_sha256": "3dcb16b4fba9afb3bee61eb2f551394fe7daf89df4c021eb2bab023663845243"
+    },
+    {
+      "old": "tests/core-modes/thinkphp3.2.5/oracle/WriteTransactionTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/oracle/WriteTransactionTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core-modes-reference",
+      "before_sha256": "124c96c00671f9db75b8624b5f81590518603bf67a09453657fb94ac3285a9c7"
+    },
+    {
+      "old": "tests/core-modes/thinkphp3.2.5/oracle/ModelBehaviorTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/oracle/ModelBehaviorTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core-modes-reference",
+      "before_sha256": "c315dd96b37550cddee8de923e08736e747ad32c78406146915878a2f32423ba"
+    },
+    {
+      "old": "tests/core-modes/thinkphp3.2.5/oracle/OracleRelationSupplementTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/oracle/OracleRelationSupplementTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core-modes-reference",
+      "before_sha256": "f643fc7da709b41ce1ad0af0f896c0feae12312b8ea83837c26aa0b6b2974bd6"
+    },
+    {
+      "old": "tests/core-modes/thinkphp3.2.5/sqlserver/SqlServerCoreTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerCoreTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core-modes-reference",
+      "before_sha256": "dae6b3918bd584205c0ba6a0e91eb8aafcb3e88ec28b2e533f944bd12b82224c"
+    },
+    {
+      "old": "tests/core-modes/thinkphp3.2.5/sqlserver/SqlServerRelationSupplementTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerRelationSupplementTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "core-modes-reference",
+      "before_sha256": "b124496db463ee62a09df001d3b3400e1634d401bbdd0189542a16f88c001ccf"
+    },
+    {
+      "old": "tests/thinkphp3.2.5/connection-session/ModeConfigurationPriorityTest.php",
+      "new": "tests/thinkphp3.2.5/connection-session/ModeConfigurationPriorityTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "connection-session",
+      "role": "adapter-points"
+    },
+    {
+      "old": "tests/thinkphp3.2.5/sql-generation-execution/ParameterBindingBoundaryTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/ParameterBindingBoundaryTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "framework-regression"
+    },
+    {
+      "old": "tests/thinkphp3.2.5/sql-generation-execution/MysqlAcceptedWritesTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/MysqlAcceptedWritesTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "framework-regression"
+    },
+    {
+      "old": "tests/thinkphp3.2.5/sql-generation-execution/MysqlDuplicateUpdateTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/MysqlDuplicateUpdateTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "adapter-points"
+    },
+    {
+      "old": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerAcceptedWritesTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerAcceptedWritesTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "sql-generation-execution",
+      "role": "framework-regression"
+    },
+    {
+      "old": "tests/thinkphp3.2.5/transaction-data-types/SqlServerDateTimeTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/SqlServerDateTimeTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "framework-regression"
+    },
+    {
+      "old": "tests/thinkphp3.2.5/transaction-data-types/MysqlBasicTypeRoundTripTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/MysqlBasicTypeRoundTripTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "framework-regression"
+    },
+    {
+      "old": "tests/thinkphp3.2.5/transaction-data-types/OracleBasicTypeRoundTripTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/OracleBasicTypeRoundTripTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "framework-regression"
+    },
+    {
+      "old": "tests/thinkphp3.2.5/transaction-data-types/SqlServerBasicTypeRoundTripTest.php",
+      "new": "tests/thinkphp3.2.5/transaction-data-types/SqlServerBasicTypeRoundTripTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "transaction-data-types",
+      "role": "framework-regression"
+    },
+    {
+      "old": "tests/thinkphp3.2.5/connection-session/KingbaseDsnGenerationTest.php",
+      "new": "tests/thinkphp3.2.5/connection-session/KingbaseDsnGenerationTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "connection-session",
+      "role": "adapter-points"
+    },
+    {
+      "old": "tests/thinkphp3.2.5/stored-programs-resultsets/IndependentSqlStatementsTest.php",
+      "new": "tests/thinkphp3.2.5/stored-programs-resultsets/IndependentSqlStatementsTest.php",
+      "framework": "thinkphp3.2.5",
+      "module": "stored-programs-resultsets",
+      "role": "stored-programs"
+    }
+  ],
+  "class_map": {
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\DriverLoadingTest": "tests/thinkphp3.2.5/framework-access/DriverLoadingTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionLifecycleTest": "tests/thinkphp3.2.5/connection-session/ConnectionLifecycleTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ModeDetectionTest": "tests/thinkphp3.2.5/connection-session/ModeDetectionTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlsrvPaginationTest": "tests/thinkphp3.2.5/sql-generation-execution/SqlsrvPaginationTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/MysqlMetadataTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlsrvMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/SqlsrvMetadataTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\TransactionControlTest": "tests/thinkphp3.2.5/transaction-data-types/TransactionControlTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlBinaryFieldTest": "tests/thinkphp3.2.5/transaction-data-types/MysqlBinaryFieldTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ResultTypeCompatibilityTest": "tests/thinkphp3.2.5/transaction-data-types/ResultTypeCompatibilityTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\CustomFunctionTest": "tests/thinkphp3.2.5/stored-programs-resultsets/CustomFunctionTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\MultiResultReadTest": "tests/thinkphp3.2.5/stored-programs-resultsets/MultiResultReadTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\MysqlAnonymousBlockBoundaryTest": "tests/thinkphp3.2.5/stored-programs-resultsets/MysqlAnonymousBlockBoundaryTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\MysqlJsonFunctionTest": "tests/thinkphp3.2.5/stored-programs-resultsets/MysqlJsonFunctionTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\OracleAnonymousBlockTest": "tests/thinkphp3.2.5/stored-programs-resultsets/OracleAnonymousBlockTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\ProcedureCallTest": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureCallTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\ProcedureDmlTest": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureDmlTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\ProcedureErrorTest": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureErrorTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\ProcedureNestedCallTest": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureNestedCallTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\ProcedureParameterTest": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureParameterTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\ProcedureQueryTest": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureQueryTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\ProcedureTransactionTest": "tests/thinkphp3.2.5/stored-programs-resultsets/ProcedureTransactionTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\ResultSetBoundaryTest": "tests/thinkphp3.2.5/stored-programs-resultsets/ResultSetBoundaryTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\SqlServerJsonFunctionTest": "tests/thinkphp3.2.5/stored-programs-resultsets/SqlServerJsonFunctionTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\SqlServerStatementBatchTest": "tests/thinkphp3.2.5/stored-programs-resultsets/SqlServerStatementBatchTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\ConnectionTest": "tests/thinkphp3.2.5/connection-session/ConnectionTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\DatabaseConnectorsTest": "tests/thinkphp3.2.5/connection-session/DatabaseConnectorsTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\DbManagerTest": "tests/thinkphp3.2.5/connection-session/DbManagerTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\DbTest": "tests/thinkphp3.2.5/sql-generation-execution/DbTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\DbTransactionTest": "tests/thinkphp3.2.5/transaction-data-types/DbTransactionTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\ModelAccessorTest": "tests/thinkphp3.2.5/transaction-data-types/ModelAccessorTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\ModelAutoFieldTest": "tests/thinkphp3.2.5/transaction-data-types/ModelAutoFieldTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\ModelEventTest": "tests/thinkphp3.2.5/sql-generation-execution/ModelEventTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\ModelFieldMappingTest": "tests/thinkphp3.2.5/transaction-data-types/ModelFieldMappingTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\ModelFieldTypeTest": "tests/thinkphp3.2.5/transaction-data-types/ModelFieldTypeTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\ModelManyToManyTest": "tests/thinkphp3.2.5/sql-generation-execution/ModelManyToManyTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\ModelOneToManyTest": "tests/thinkphp3.2.5/sql-generation-execution/ModelOneToManyTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\ModelOneToOneTest": "tests/thinkphp3.2.5/sql-generation-execution/ModelOneToOneTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\ModelSelfRelationTest": "tests/thinkphp3.2.5/sql-generation-execution/ModelSelfRelationTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\ModelTest": "tests/thinkphp3.2.5/sql-generation-execution/ModelTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\PaginatorTest": "tests/thinkphp3.2.5/sql-generation-execution/PaginatorTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\QueryBuilderAdvancedTest": "tests/thinkphp3.2.5/sql-generation-execution/QueryBuilderAdvancedTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\Core\\TimeFieldTest": "tests/thinkphp3.2.5/transaction-data-types/TimeFieldTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\ConnectionMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/oracle/ConnectionMetadataTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\QueryExpressionTest": "tests/thinkphp3.2.5/sql-generation-execution/oracle/QueryExpressionTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\AggregateJoinTest": "tests/thinkphp3.2.5/sql-generation-execution/oracle/AggregateJoinTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\PaginationTest": "tests/thinkphp3.2.5/sql-generation-execution/oracle/PaginationTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\WriteTransactionTest": "tests/thinkphp3.2.5/sql-generation-execution/oracle/WriteTransactionTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\ModelBehaviorTest": "tests/thinkphp3.2.5/sql-generation-execution/oracle/ModelBehaviorTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleRelationSupplementTest": "tests/thinkphp3.2.5/sql-generation-execution/oracle/OracleRelationSupplementTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleSupplementRelationModel": "tests/thinkphp3.2.5/sql-generation-execution/oracle/OracleRelationSupplementTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\SqlServer\\SqlServerCoreTest": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerCoreTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\SqlServer\\SqlServerRelationSupplementTest": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerRelationSupplementTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\SqlServer\\SupplementRelationModel": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerRelationSupplementTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ModeConfigurationPriorityTest": "tests/thinkphp3.2.5/connection-session/ModeConfigurationPriorityTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\ParameterBindingBoundaryTest": "tests/thinkphp3.2.5/sql-generation-execution/ParameterBindingBoundaryTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\MysqlAcceptedWritesTest": "tests/thinkphp3.2.5/sql-generation-execution/MysqlAcceptedWritesTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlDuplicateUpdateTest": "tests/thinkphp3.2.5/sql-generation-execution/MysqlDuplicateUpdateTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\SqlServerAcceptedWritesTest": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerAcceptedWritesTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\SqlServerDateTimeTest": "tests/thinkphp3.2.5/transaction-data-types/SqlServerDateTimeTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\MysqlBasicTypeRoundTripTest": "tests/thinkphp3.2.5/transaction-data-types/MysqlBasicTypeRoundTripTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\OracleBasicTypeRoundTripTest": "tests/thinkphp3.2.5/transaction-data-types/OracleBasicTypeRoundTripTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\SqlServerBasicTypeRoundTripTest": "tests/thinkphp3.2.5/transaction-data-types/SqlServerBasicTypeRoundTripTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\KingbaseDsnGenerationTest": "tests/thinkphp3.2.5/connection-session/KingbaseDsnGenerationTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\IndependentSqlStatementsTest": "tests/thinkphp3.2.5/stored-programs-resultsets/IndependentSqlStatementsTest.php"
+  }
+}
