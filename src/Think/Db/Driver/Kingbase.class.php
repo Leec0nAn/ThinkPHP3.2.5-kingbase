@@ -218,6 +218,25 @@ class Kingbase extends Driver
     }
 
     /**
+     * 使用独立绑定执行字段目录查询，不消耗调用方尚未执行的参数。
+     *
+     * @internal 供 Kingbase 元数据组件使用
+     * @param string $sql 带占位符的目录查询
+     * @param array $parameters 查询参数
+     * @return mixed
+     */
+    public function queryBoundMetadata($sql, array $parameters)
+    {
+        $saved = $this->bind;
+        try {
+            $this->bind = $parameters;
+            return $this->query($sql);
+        } finally {
+            $this->bind = $saved;
+        }
+    }
+
+    /**
      * 按当前兼容模式沿用相应原 Driver 的表枚举范围。
      *
      * @param string $dbName MySQL 原表列表查询参数；Oracle/Sqlsrv 不使用

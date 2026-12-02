@@ -69,30 +69,8 @@ class Metadata
      */
     public function getFields($driver, $tableName)
     {
-        // 沿用原 Sqlsrv Driver 的完整字段查询和公开返回结构，不额外解析 Schema。
         if ('sqlserver' === $this->mode) {
-            list($tableName) = explode(' ', $tableName);
-            $result          = $driver->query("SELECT   column_name,   data_type,   column_default,   is_nullable
-        FROM    information_schema.tables AS t
-        JOIN    information_schema.columns AS c
-        ON  t.table_catalog = c.table_catalog
-        AND t.table_schema  = c.table_schema
-        AND t.table_name    = c.table_name
-        WHERE   t.table_name = '$tableName'");
-            $info = array();
-            if ($result) {
-                foreach ($result as $key => $val) {
-                    $info[$val['column_name']] = array(
-                        'name'    => $val['column_name'],
-                        'type'    => $val['data_type'],
-                        'notnull' => (bool) ('' === $val['is_nullable']),
-                        'default' => $val['column_default'],
-                        'primary' => false,
-                        'autoinc' => false,
-                    );
-                }
-            }
-            return $info;
+            return $this->getSqlsrvFields($driver, $tableName);
         }
 
         list($schema, $table) = $this->splitTableName($tableName);
@@ -181,6 +159,65 @@ class Metadata
             );
         }
         return $info;
+    }
+
+    /** 按限定名或本次查询连接实际可见的目标表读取字段，保留原 Sqlsrv 返回结构。 */
+    private function getSqlsrvFields($driver, $tableName)
+    {
+        $identifier = '(?:\[(?:[^\]]|\]\])+\]|"(?:[^"]|"")+"|[\p{L}_#][\p{L}\p{N}_#$@]*)';
+        if (!preg_match('/^\s*(' . $identifier . ')(?:\s*\.\s*(' . $identifier . '))?'
+            . '(?:\s+(?:AS\s+)?' . $identifier . ')?\s*$/iuD', (string) $tableName, $matches)) {
+            return array();
+        }
+
+        $sql = 'SELECT c.column_name, c.data_type, c.column_default, c.is_nullable'
+            . ' FROM information_schema.tables AS t JOIN information_schema.columns AS c'
+            . ' ON t.table_catalog = c.table_catalog AND t.table_schema = c.table_schema'
+            . ' AND t.table_name = c.table_name';
+        if (isset($matches[2])) {
+            $sql .= ' WHERE t.table_schema = :schema_name AND t.table_name = :table_name';
+            $parameters = array(':schema_name' => $this->unquoteSqlsrvName($matches[1]),
+                ':table_name' => $this->unquoteSqlsrvName($matches[2]));
+        } else {
+            // 用同一条目录查询的连接解析 search_path，不能用 current_schema() 代替目标表。
+            $sql .= ' JOIN pg_catalog.pg_namespace AS ns ON ns.nspname = t.table_schema'
+                . ' JOIN pg_catalog.pg_class AS rel ON rel.relnamespace = ns.oid AND rel.relname = t.table_name'
+                . ' WHERE rel.oid = pg_catalog.to_regclass(:table_name)';
+            $name = $matches[1];
+            if ('[' === $name[0] || '"' === $name[0]) {
+                // to_regclass 的文本参数用双引号表示精确标识符；该值仍独立绑定。
+                $name = '"' . str_replace('"', '""', $this->unquoteSqlsrvName($name)) . '"';
+            }
+            $parameters = array(':table_name' => $name);
+        }
+
+        $rows = $driver->queryBoundMetadata($sql . ' ORDER BY c.ordinal_position', $parameters);
+        $info = array();
+        if (is_array($rows)) {
+            foreach ($rows as $row) {
+                $info[$row['column_name']] = array(
+                    'name'    => $row['column_name'],
+                    'type'    => $row['data_type'],
+                    'notnull' => (bool) ('' === $row['is_nullable']),
+                    'default' => $row['column_default'],
+                    'primary' => false,
+                    'autoinc' => false,
+                );
+            }
+        }
+        return $info;
+    }
+
+    /** 去掉 SQL Server 标识符引用，保留目录中的对象名称和大小写。 */
+    private function unquoteSqlsrvName($name)
+    {
+        if ('[' === $name[0]) {
+            return str_replace(']]', ']', substr($name, 1, -1));
+        }
+        if ('"' === $name[0]) {
+            return str_replace('""', '"', substr($name, 1, -1));
+        }
+        return $name;
     }
 
     /**
