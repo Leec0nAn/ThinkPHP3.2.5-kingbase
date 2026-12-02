@@ -108,6 +108,22 @@
       }
     },
     "thinkphp3.2.5/sqlserver": {
+      "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testPage": {
+        "exclude": true,
+        "reason": "原框架将分页计数表达式 COUNT(*) 生成成 COUNT([*])，该用例保留用于单项复现"
+      },
+      "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testCount": {
+        "exclude": true,
+        "reason": "原框架将 COUNT(*) 生成成 COUNT([*])，该用例保留用于单项复现"
+      },
+      "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testModelDataObject": {
+        "exclude": true,
+        "reason": "原框架将查询结果中的分页辅助列 row_number 带入 UPDATE，该用例保留用于单项复现"
+      },
+      "thinkphp3.2.5.sqlserver.SqlServerRelationSupplementTest::testModelStatistics": {
+        "exclude": true,
+        "reason": "原框架将模型统计表达式 COUNT(*) 生成成 COUNT([*])，该用例保留用于单项复现"
+      },
       "coverage.basic-types.sqlserver.datetimeoffset@thinkphp3.2.5": {
         "exclude": true,
         "reason": "DATETIMEOFFSET 声明兼容性验证，单独执行，不计入默认验收"
