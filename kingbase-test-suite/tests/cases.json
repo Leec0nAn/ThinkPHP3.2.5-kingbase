@@ -4,6 +4,30 @@
   "policy": "本分支的金仓 PHPUnit 测试用例。",
   "tests": [
     {
+      "id": "adapter.sql.fetch-write-sql@thinkphp3.2.5",
+      "logical_id": "adapter.sql.fetch-write-sql",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
+      "method": "testFetchSqlWriteDoesNotExecute",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL",
+        "Oracle",
+        "SQL Server"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "写入 SQL 预览不落库且不影响同一连接后续保存",
+      "section": "SQL生成与执行",
+      "sha256": "0382252f633e361ee3a6055961eb8a818ed3b510236b633c2e212d6ba7363436",
+      "original_id": null,
+      "source_references": []
+    },
+    {
       "id": "adapter.mysql.duplicate-update.single@thinkphp3.2.5",
       "logical_id": "adapter.mysql.duplicate-update.single",
       "file": "tests/thinkphp3.2.5/sql-generation-execution/MysqlDuplicateUpdateTest.php",
@@ -5973,7 +5997,7 @@
     }
   ],
   "counts": {
-    "adapter-points": 36,
+    "adapter-points": 37,
     "stored-programs": 38,
     "core": 113,
     "framework-regression": 24
