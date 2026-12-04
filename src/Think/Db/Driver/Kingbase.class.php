@@ -681,6 +681,8 @@ class Kingbase extends Driver
 
         $this->queryStr = $this->interpolateDebugSql($str, $this->bind);
         if ($fetchSql) {
+            // 预览不会经过实际执行的绑定清理流程，避免把本次参数留给下一条 SQL。
+            $this->bind = array();
             return $this->queryStr;
         }
         if (!empty($this->PDOStatement)) {
