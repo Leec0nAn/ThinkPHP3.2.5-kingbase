@@ -7,6 +7,11 @@ use KingbaseTestSuite\Support\ThinkPHP32TestCase;
 /** 只调用实际 Kingbase 驱动类的 DSN 生成方法，不建立数据库连接。 */
 class KingbaseDsnGenerationTest extends ThinkPHP32TestCase
 {
+    public function testMysqlDsnGeneration()
+    {
+        $this->assertDsnGeneration('mysql', '15421');
+    }
+
     public function testOracleDsnGeneration()
     {
         $this->assertDsnGeneration('oracle', '15422');

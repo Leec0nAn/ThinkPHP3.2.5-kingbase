@@ -177,6 +177,13 @@ function routine_cases_mysql($backend, $prefix)
         $cases[] = $c;
     }
 
+    list($c, $t, $p) = $base('select-into-write', 'procedure_query_dml', '存储过程查询已有记录，将查得的文本写入新记录', true);
+    $c['setup'][] = array('sql' => 'INSERT INTO `' . $t . '` VALUES (1,\'查询源\',NULL,NULL)');
+    $procedure($c, $p, '', 'DECLARE v_label VARCHAR(100); SELECT `label` INTO v_label FROM `' . $t . '` WHERE `id`=1; INSERT INTO `' . $t . '` VALUES (2,v_label,NULL,NULL);');
+    $c['steps'][] = $call($p, '', 'execute');
+    $c['expected_rows'] = array(array('1', '查询源', null, null), array('2', '查询源', null, null));
+    $cases[] = $c;
+
     list($c) = $base('anonymous-block-boundary', 'anonymous_block', '原生MySQL不提供Oracle式顶层匿名块接口，不强行新增该能力', false);
     $c['boundary'] = true;
     $c['reason'] = 'Original MySQL has no Oracle-style top-level BEGIN...END anonymous block; do not substitute a stored routine or multi-statement batch.';

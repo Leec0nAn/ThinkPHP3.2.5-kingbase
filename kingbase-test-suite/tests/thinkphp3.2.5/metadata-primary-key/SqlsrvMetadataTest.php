@@ -47,6 +47,21 @@ class SqlsrvMetadataTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
         }
     }
 
+    public function testQualifiedSchemaTableNameVariants()
+    {
+        list($defaultSchema, $otherSchema, $table) = $this->sameNameTableFixture();
+        $context = $this->context();
+        $cases = array($defaultSchema => array('id', 'default_label'), $otherSchema => array('id', 'other_score'));
+        foreach ($cases as $schema => $columns) {
+            $bracketed = $context->quoteIdentifier($schema . '.' . $table);
+            $doubleQuoted = '"' . $schema . '"."' . $table . '"';
+            foreach (array($bracketed, $doubleQuoted, $bracketed . ' AS [src_alias]',
+                $doubleQuoted . ' src_alias') as $name) {
+                $this->assertFieldsMatchCatalog($schema, $table, $columns, $this->readSchemaFields($name));
+            }
+        }
+    }
+
     public function testDefaultSchemaSameNameTable()
     {
         list($defaultSchema, $otherSchema, $table) = $this->sameNameTableFixture();

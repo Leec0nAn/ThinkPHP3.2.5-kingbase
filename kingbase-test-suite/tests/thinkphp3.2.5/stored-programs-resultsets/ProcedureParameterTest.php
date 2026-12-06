@@ -4,6 +4,22 @@ namespace KingbaseTestSuite\ThinkPHP32\StoredPrograms;
 /** ThinkPHP 3.2.5的独立测试类；仅复用SQL准备辅助，不继承共享测试方法。 */
 class ProcedureParameterTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
 {
+    public function testSqlServerOutputValueStored()
+    {
+        if ($this->mode() !== 'sqlserver') {
+            $this->notApplicable('本用例验证 SQL Server 语句批次。');
+        }
+        $this->runRoutineCase('basics', 'out-int-witness');
+    }
+
+    public function testSqlServerInOutValueStored()
+    {
+        if ($this->mode() !== 'sqlserver') {
+            $this->notApplicable('本用例验证 SQL Server 语句批次。');
+        }
+        $this->runRoutineCase('basics', 'inout-int-witness');
+    }
+
     public function testProcedureOutParameter()
     {
         $ids = array('mysql'=>array('out-integer','out-string','out-null'),

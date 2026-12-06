@@ -44,4 +44,22 @@ class SqlsrvPaginationTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
         $this->assertFalse((string) $rows[0]['id'] === (string) $rows[1]['id'], 'A page must not repeat the same record');
         foreach ($rows as $row) $this->assertTrue((int) $row['id'] >= 1 && (int) $row['id'] <= 5);
     }
+
+    public function testPaginationWithOrderExpression()
+    {
+        $context = $this->context();
+        $table = $this->fixture();
+        $order = 'CASE WHEN id IN (1, 4) THEN 0 ELSE 1 END ASC, id DESC';
+        $rows = $context->tableQuery($table)->order($order)->page(2, 2)->select();
+        $sql = $context->getLastSql();
+
+        $this->assertSame(1, preg_match('/\bROW_NUMBER\(\)\s+OVER\s*\(\s*ORDER\s+BY\s+'
+            . preg_quote($order, '/') . '\s*\)/i', $sql),
+            '分页窗口须保留完整的排序表达式和第二排序项。');
+        $this->assertCount(2, $rows);
+        $ids = array_map('intval', array_column($rows, 'id'));
+        sort($ids);
+        // ROW_NUMBER 选出正确页；外层未指定 ORDER BY，不断言该页的返回顺序。
+        $this->assertSame(array(3, 5), $ids);
+    }
 }

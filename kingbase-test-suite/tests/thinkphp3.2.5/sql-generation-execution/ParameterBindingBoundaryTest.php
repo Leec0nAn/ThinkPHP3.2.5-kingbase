@@ -22,6 +22,25 @@ class ParameterBindingBoundaryTest extends \KingbaseTestSuite\Support\ThinkPHP32
         $this->assertOnlyFirstRow($rows);
     }
 
+    public function testRejectMissingNamedBinding()
+    {
+        $condition = 'left_code = :left_code AND right_code = :right_code';
+        $complete = array('left_code' => 17, 'right_code' => 29);
+        $this->assertOnlyFirstRow($this->selectBinding($condition, $complete));
+
+        $diagnostic = '';
+        try {
+            $rows = $this->selectBinding($condition, array('left_code' => 17));
+            $this->assertSame(false, $rows, '少绑定一个命名参数时不能返回查询结果。');
+            $diagnostic = (string) $this->lastBindingError['driver'];
+        } catch (\PDOException $exception) {
+            $diagnostic = $exception->getMessage();
+        }
+        $this->assertTrue((bool) preg_match('/(?:HY093|08P01|\bparameter\b|绑定消息[^\n]*参数)/i', $diagnostic),
+            '诊断应指向参数绑定：' . $diagnostic);
+        $this->assertOnlyFirstRow($this->selectBinding($condition, $complete));
+    }
+
     public function testQuestionNamedAndDollarMarkersInString()
     {
         $rows = $this->selectBinding('left_code = :wanted AND right_code = 29', array('wanted' => 17),

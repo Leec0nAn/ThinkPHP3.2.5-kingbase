@@ -32,6 +32,32 @@ class ResultTypeCompatibilityTest extends \KingbaseTestSuite\Support\ThinkPHP32T
         $this->log('mysql_scalar_return_types', array('row' => $row, 'types' => array_map('gettype', $row)));
     }
 
+    public function testMysqlFloatPrecision()
+    {
+        $context = $this->context();
+        $table = $this->createTable('float_precision',
+            '`id` INT PRIMARY KEY, `ordinary` FLOAT, `fixed_scale` FLOAT(10,7), `double_value` DOUBLE');
+        $name = $context->quoteIdentifier($table);
+        $result = $context->execute('INSERT INTO ' . $name . ' VALUES (1, 1.2345678, 1.2345678, 1.2345678)');
+        $this->assertSame(1, (int) $result);
+
+        $sql = 'SELECT `ordinary`, `fixed_scale`, `double_value` FROM ' . $name . ' WHERE `id` = 1';
+        $this->assertSame(array(array(
+            'ordinary' => '1.23457',
+            'fixed_scale' => '1.2345678',
+            'double_value' => '1.2345678',
+        )), $context->query($sql));
+
+        // PDO_KDB 在 PHP 5.6 中不提供列来源。即使表达式结果是 FLOAT，也不按字段结果舍入。
+        $expression = 'SELECT COALESCE(`ordinary`, `ordinary`) AS `expr_value` FROM ' . $name . ' WHERE `id` = 1';
+        $raw = $context->observe($expression);
+        $this->assertCount(1, $raw);
+        $value = $raw[0]['expr_value'];
+        $this->assertTrue(is_string($value) && is_numeric($value));
+        $this->assertTrue(abs((float) $value - 1.2345678) < 0.00000005, '表达式应保留普通 FLOAT 的未舍入数值。');
+        $this->assertSame($raw, $context->query($expression));
+    }
+
     protected function checkOracleResultValues()
     {
         $context = $this->context();
@@ -79,6 +105,18 @@ class ResultTypeCompatibilityTest extends \KingbaseTestSuite\Support\ThinkPHP32T
         $expected = array('smallv' => '-7', 'intv' => '42', 'bigv' => '244791959321042944');
         foreach ($expected as $field => $value) $this->assertSame($value, $rows[0][$field], 'Default integer results must preserve native string types');
         $this->log('sqlserver_default_integer_types', array('values' => $rows[0], 'types' => array_map('gettype', $rows[0])));
+    }
+
+    public function testSqlsrvScalarReturnTypes()
+    {
+        $context = $this->context();
+        $table = $this->createTable('scalar_types', '[intv] INT NOT NULL,[textv] NVARCHAR(30) NOT NULL,[nullv] NVARCHAR(30) NULL');
+        $quotedTable = $context->quoteIdentifier($table);
+        $context->execute("INSERT INTO " . $quotedTable . " ([intv],[textv],[nullv]) VALUES (42,N'00123',NULL)");
+        $rows = $context->query('SELECT [intv],[textv],[nullv] FROM ' . $quotedTable);
+        $this->assertSame(array(
+            array('intv' => '42', 'textv' => '00123', 'nullv' => null),
+        ), $rows);
     }
 
 }

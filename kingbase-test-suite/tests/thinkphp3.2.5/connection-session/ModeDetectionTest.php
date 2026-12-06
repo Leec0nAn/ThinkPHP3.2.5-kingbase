@@ -28,9 +28,7 @@ class ModeDetectionTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
         $values = array_values($rows[0]);
         $this->assertSame($this->context()->mode(), strtolower((string) $values[0]));
         $driver = $context->driver();
-        if (method_exists($driver, 'getKingbaseMode')) {
-            $this->assertSame($this->context()->mode(), $driver->getKingbaseMode());
-        }
+        $this->assertSame($this->context()->mode(), $driver->getKdbMode());
         $this->log('selected_mode', array('mode' => $values[0], 'driver' => get_class($driver)));
     }
 
