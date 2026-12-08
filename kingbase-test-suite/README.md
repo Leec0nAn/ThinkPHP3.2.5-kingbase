@@ -10,17 +10,13 @@
 
 不要向业务数据库执行本工程用例。部分用例会创建、清空和删除测试表；完整执行由下述入口选择隔离测试范围。
 
-准备原版 ThinkPHP 3.2.5。将 `config/source-paths.example.json` 复制为 `config/source-paths.json`，把 `thinkphp_base` 指到原版 `ThinkPHP` 目录（包含 `Common/functions.php`）。本分支的适配源码默认从父仓库的 `src/` 读取。
+准备原版 ThinkPHP 3.2.5。直接编辑 `config/source-paths.json` 中的 `thinkphp_base`，使它指向原版 `ThinkPHP` 目录（包含 `Common/functions.php`）。源码放在 `baselines/upstream/tp32/ThinkPHP/` 时无需改动；适配源码从父仓库的 `src/` 读取。
 
 ## 本地配置
 
-在本目录执行：
+在 `config/local.json` 中填写要运行的模式所对应的测试库：`kingbase_mysql`、`kingbase_oracle`、`kingbase_sqlserver`。配置主机（`hostname`）、端口（`hostport`）、库名（`database`）、账号（`username`）及口令（`password`）。完整执行前应配齐三组专用测试库。
 
-```bash
-cp config/targets.example.json config/local.json
-```
-
-编辑 `config/local.json`，填写 `kingbase_mysql`、`kingbase_oracle`、`kingbase_sqlserver` 三组测试连接。每组的主机、端口、数据库、账号及口令须对应实际兼容实例；不要将真实连接配置提交到 Git。
+`source-paths.json` 支持绝对路径；相对路径从 `kingbase-test-suite/` 算起。要避免把本机路径和真实连接参数写入 Git，可在忽略的 `config/private/` 下保存同名文件：私有 `local.json` 替换整份数据库配置，私有 `source-paths.json` 只覆盖其中列出的路径项。
 
 默认使用本机 PHP 5.6 的 ini 配置。PHP 可执行文件不在默认命令 `php5.6` 时，通过 `KS_TEST_PHP56_BIN` 指定其路径。
 
@@ -76,4 +72,4 @@ php runners/run_phpunit.php --run --framework thinkphp3.2.5 --mode sqlserver --c
 
 本框架用例位于 `tests/thinkphp3.2.5/`；`tests/support/`、`fixtures/` 和清单提供运行辅助。正式源码来自父仓库，框架基础代码及依赖的路径按前文配置。
 
-本地 `config/local.json`、`config/source-paths.json`、`runtime/installed/` 和运行生成的 `results/` 不提交。不要将个人连接配置、历史日志、数据库数据目录或驱动安装包加入测试分支。
+Git 中的配置文件不填个人路径和真实连接信息。带口令的配置放在 `config/private/`；不要提交本地运行时、测试结果、数据库数据或驱动安装包。
