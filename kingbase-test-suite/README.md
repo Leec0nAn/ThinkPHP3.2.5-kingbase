@@ -4,7 +4,15 @@
 
 ## 运行环境
 
-本测试工程使用 **Linux x86_64 和 PHP 5.6 NTS**。以下命令用于准备测试所用的 PHP 命令行环境。
+本测试工程使用 **Linux x86_64 和 PHP 5.6 NTS**。使用 `test/kingbase-integration` 分支，在 VS Code 打开 `kingbase-test-suite/` 目录和集成终端。以下配置和执行命令都在该目录进行，不需要切换目录。
+
+准备以下版本的金仓专用测试库。数据库服务端在测试工程之外部署，服务端安装包不放进测试工程。
+
+| 兼容模式 | KingbaseES 服务端版本 |
+| --- | --- |
+| MySQL | `V009R003C018PS008` |
+| Oracle | `V009R002C016PS003` |
+| SQL Server | `V009R004C019` |
 
 ### 1. 安装 PHP 命令行环境
 
@@ -12,7 +20,7 @@
 
 ```bash
 sudo apt update
-sudo apt install php5.6-cli php5.6-xml php5.6-mbstring coreutils curl
+sudo apt install php5.6-cli php5.6-xml php5.6-mbstring coreutils curl unzip
 ```
 
 如软件源不提供该版本，请使用适合测试环境的软件源，或参考 [PHP 的 Linux 安装说明](https://www.php.net/manual/zh/install.unix.php)安装对应版本，不要改用其他 PHP 版本。将 `PHP_BIN` 设置为测试使用的 PHP 命令或可执行文件路径，后续安装和检查使用同一个终端：
@@ -29,27 +37,26 @@ PHP 主次版本应为 5.6，`Thread Safety` 应为 `disabled`（NTS），CPU �
 
 ### 2. 安装 PDO_KDB 扩展和客户端库
 
-从[电科金仓驱动下载中心](https://www.kingbase.com.cn/download.html#drive)获取与目标环境匹配的 PDO_KDB 驱动。交付用例会校验驱动和客户端库的文件指纹，使用 `KingbaseES_V9_X64_Linux_PHP_NTS_5.6.tar`，并确认解压后的文件与下列校验值一致。同名包若校验不符，需向驱动提供方获取匹配构建。
+使用 KingbaseES V9 Linux x86_64 PHP 5.6 NTS 驱动包 `KingbaseES_V9_X64_Linux_PHP_NTS_5.6.tar`。压缩包可放在任意位置，只需将解出的 `pdo_kdb.so` 和 `libkci.so.5` 一并放到测试工程的 `runtime/installed/php56/`。如果将 TAR 放在 `runtime/packages/`，可在创建好这两个目录后执行：
 
 ```bash
-tar -xf KingbaseES_V9_X64_Linux_PHP_NTS_5.6.tar
-cd KingbaseES_V9_X64_Linux_PHP_NTS_5.6
-sha256sum -c <<'CHECKSUMS'
-27d910e5e986befe1460751e6bc95a153f03ed7900fe69a5d3f94a0358f325b3  pdo_kdb.so
-0a242ddc4fe55728ddd5966d3d158aa9b1bc5db4d36a9ca651d13177e503a3ff  libkci.so.5
-CHECKSUMS
+tar -xf runtime/packages/KingbaseES_V9_X64_Linux_PHP_NTS_5.6.tar \
+  -C runtime/installed/php56/ --strip-components=1 \
+  KingbaseES_V9_X64_Linux_PHP_NTS_5.6/pdo_kdb.so \
+  KingbaseES_V9_X64_Linux_PHP_NTS_5.6/libkci.so.5
 ```
 
-将校验通过的两个文件放入测试工程的独立运行时，不替换系统 PHP 的扩展或客户端库。回到 `kingbase-test-suite/` 目录执行以下命令，将 `DRIVER_DIR` 换成驱动包解压后的绝对路径：
+核对解包后的两个文件，避免混用其他版本的驱动或客户端库：
 
 ```bash
-DRIVER_DIR='<驱动包解压后的目录>'
-install -d runtime/installed/php56
-install -m 0644 "$DRIVER_DIR/pdo_kdb.so" "$DRIVER_DIR/libkci.so.5" runtime/installed/php56/
+sha256sum -c <<'CHECKSUMS'
+27d910e5e986befe1460751e6bc95a153f03ed7900fe69a5d3f94a0358f325b3  runtime/installed/php56/pdo_kdb.so
+0a242ddc4fe55728ddd5966d3d158aa9b1bc5db4d36a9ca651d13177e503a3ff  runtime/installed/php56/libkci.so.5
+CHECKSUMS
 ldd runtime/installed/php56/pdo_kdb.so
 ```
 
-`ldd` 应将 `libkci.so.5` 解析到上面安装的同目录文件，且不应出现 `not found`。如果加载了其他客户端库，或找不到依赖，请先核对选用的 PHP、驱动包和动态库配置。
+两个文件的校验都应通过；同名包若校验不符，需向驱动提供方获取匹配版本。`ldd` 应显示同目录下的 `libkci.so.5`，且不应出现 `not found`。不需要替换系统的驱动或客户端库。
 
 ### 3. 启用扩展并检查
 
@@ -57,20 +64,19 @@ ldd runtime/installed/php56/pdo_kdb.so
 
 安装驱动后，`runners/php56` 和 VS Code 测试任务会自动读取 `config/php.ini`，并加载工程 `runtime/installed/php56/` 下的驱动和客户端库。如果使用的 PHP 命令名不是 `php5.6`，在启动 VS Code 或执行测试命令前设置 `KS_TEST_PHP56_BIN` 指向该可执行文件。
 
-在 `kingbase-test-suite/` 目录执行以下命令，确认测试入口使用的 PHP 版本、PDO_KDB 及客户端库。此检查不连接数据库：
+确认测试入口使用的 PHP 版本、配置文件和 PDO_KDB 加载状态。此检查不连接数据库：
 
 ```bash
 runners/php56 -v
 runners/php56 --ini
 runners/php56 --ri pdo_kdb
-runners/php56 -r 'require "tests/support/bootstrap.php"; \KingbaseTestSuite\Support\Bootstrap::driverGuard(); echo "驱动及客户端库校验通过\n";'
 ```
 
-`--ini` 应显示当前测试工程的 `config/php.ini`。
+`--ini` 应显示当前测试工程的 `config/php.ini`，`--ri pdo_kdb` 应显示 PDO_KDB 的信息。
 
 ## 准备 PHPUnit
 
-使用 PHPUnit 5.7.27。确认该 PHP 已启用 DOM、XML、XMLWriter、mbstring、Tokenizer 和 Phar 扩展。在 `kingbase-test-suite/` 目录执行以下命令；下载前先确认 `runtime/installed/phpunit/` 目录已存在，如未创建，可在 VS Code 文件树中新建该目录。
+使用 PHPUnit 5.7.27。确认该 PHP 已启用 DOM、XML、XMLWriter、mbstring、Tokenizer 和 Phar 扩展。在同一个终端把 PHPUnit 下载到测试工程自带的 `runtime/installed/phpunit/`：
 
 ```bash
 curl -fL https://phar.phpunit.de/phpunit-5.7.27.phar \
@@ -83,17 +89,21 @@ curl -fL https://phar.phpunit.de/phpunit-5.7.27.phar \
 
 ## 配置测试工程
 
-启用 PDO_KDB 后，从 [Composer 官网](https://getcomposer.org/download/#manual-download)获取 Composer 2.2 LTS 的 PHAR。在仓库根目录执行下面的命令，将 PHAR 路径换成实际路径。命令使用上面配置的 PHP 5.6 和 PDO_KDB，生成 `vendor/autoload.php`。适配代码已包含在仓库的 `src/`，不需要另行安装。
+启用 PDO_KDB 后，在同一个终端把 Composer 2.2.31 下载到测试工程自带的 `runtime/installed/composer/`，然后安装依赖：
 
 ```bash
-kingbase-test-suite/runners/php56 /path/to/composer-2.2.phar install
+curl -fL https://getcomposer.org/download/2.2.31/composer.phar \
+  -o runtime/installed/composer/composer-2.2.phar
+runners/php56 runtime/installed/composer/composer-2.2.phar --working-dir=.. install
 ```
+
+`--working-dir=..` 让 Composer 使用上一级的 `composer.json`，在上一级生成 `vendor/autoload.php`，不会改变终端目录。适配代码已包含在仓库的 `src/`，不需要另行安装。
 
 另外准备[官方 ThinkPHP v3.2.5 源码](https://github.com/top-think/thinkphp/tree/v3.2.5)。编辑测试工程的 `config/source-paths.json`，把 `thinkphp_base` 设置为原版源码中包含 `Common/functions.php` 的 `ThinkPHP/` 目录，不要填到源码仓库根目录。
 
 `config/source-paths.json` 支持绝对路径；相对路径以 `kingbase-test-suite/` 为起点。
 
-按 `config/local.jsonc` 中的行尾注释填写专用测试库的主机、端口、库名、账号和密码。直接编辑文件，不需要复制或改名。执行全部交付用例前，确认 `kingbase_mysql`、`kingbase_oracle` 和 `kingbase_sqlserver` 对应的三套金仓测试实例已启动，且各自的端口可连接。
+直接编辑 `config/local.jsonc`，不用复制或改名。在 `targets` 下分别为 `kingbase_mysql`、`kingbase_oracle`、`kingbase_sqlserver` 填写 `hostname`（主机）、`hostport`（端口）、`database`（库名）、`username`（账号）和 `password`（密码）。执行全部交付用例前，启动这三套测试实例并确认端口可连接。
 
 仅使用具有创建、读写和清理测试对象权限的专用测试库，勿连接业务数据库。
 
