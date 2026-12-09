@@ -13,29 +13,26 @@
 
 [电科金仓接口驱动下载中心](https://www.kingbase.com.cn/download.html#drive)
 
-本项目验证使用的驱动包为：
-
-```text
-KingbaseES_V009R001C010B0004_X64_Linux_PHP_NTS_5.6.tar
-```
+下文以 Linux 和 PHP 5.6 为例。请根据目标环境选择驱动包，不要把示例路径当作固定安装位置。
 
 ### 1.1 检查PHP运行环境
 
 安装驱动前，先确认ThinkPHP 3.2.5项目使用的PHP版本、CPU架构、线程安全模式和扩展目录。
 
-以下示例假设PHP 5.6的可执行文件位于`/usr/bin/php5.6`：
+先将 `PHP56_BIN` 设置为应用使用的 PHP 5.6 命令或可执行文件路径：
 
 ```
-/usr/bin/php5.6 -v
+PHP56_BIN=php5.6
+"$PHP56_BIN" -v
 uname -m
-/usr/bin/php5.6 -i | grep 'Thread Safety'
-/usr/bin/php5.6 -r 'echo ini_get("extension_dir"), PHP_EOL;'
+"$PHP56_BIN" -i | grep 'Thread Safety'
+"$PHP56_BIN" -r 'echo ini_get("extension_dir"), PHP_EOL;'
 ```
 
-如果PHP 5.6安装在其他位置，请将命令中的`/usr/bin/php5.6`替换为实际路径。可以使用以下命令查找：
+可用以下命令检查 `php5.6` 在 PATH 中的位置；如果 PHP 5.6 可执行文件使用其他名称，请直接填写其实际路径：
 
 ```
-which php5.6
+command -v php5.6
 ```
 
 各命令分别用于确认：
@@ -54,11 +51,11 @@ which php5.6
 
 ### 1.2 解压驱动包
 
-以本项目验证使用的驱动包为例：
+解压已下载的驱动包，并进入解压后的目录。将下列占位值替换成下载包的文件路径和解压后的目录：
 
 ```bash
-tar -xf KingbaseES_V009R001C010B0004_X64_Linux_PHP_NTS_5.6.tar
-cd KingbaseES_V9_X64_Linux_PHP_NTS_5.6
+tar -xf "<驱动包路径>"
+cd "<驱动包解压后的目录>"
 ```
 
 解压后的目录中应包含：
@@ -97,7 +94,6 @@ ldconfig -p | grep 'libkci.so.5'
 读取当前PHP的扩展目录，并将`pdo_kdb.so`安装到该目录：
 
 ```bash
-PHP56_BIN=/usr/bin/php5.6
 PHP_EXT_DIR="$("$PHP56_BIN" -r 'echo ini_get("extension_dir");')"
 printf 'PHP extension directory: %s\n' "$PHP_EXT_DIR"
 sudo install -m 0644 pdo_kdb.so "$PHP_EXT_DIR/pdo_kdb.so"
@@ -136,7 +132,6 @@ sudo systemctl restart apache2
 先检查扩展的动态库依赖：
 
 ```bash
-PHP56_BIN=/usr/bin/php5.6
 PHP_EXT_DIR="$("$PHP56_BIN" -r 'echo ini_get("extension_dir");')"
 ldd "$PHP_EXT_DIR/pdo_kdb.so" | grep -E 'libkci|not found'
 ```
@@ -144,7 +139,6 @@ ldd "$PHP_EXT_DIR/pdo_kdb.so" | grep -E 'libkci|not found'
 输出中不应出现`not found`。如果除`libkci.so.5`外仍有其他依赖缺失，应安装与当前驱动版本匹配的完整KingbaseES客户端库，不应混用其他KingbaseES版本的客户端文件。随后执行：
 
 ```bash
-PHP56_BIN=/usr/bin/php5.6
 "$PHP56_BIN" -m | grep -i pdo_kdb
 "$PHP56_BIN" --ri pdo_kdb
 "$PHP56_BIN" -r 'print_r(PDO::getAvailableDrivers());'
@@ -156,9 +150,11 @@ PDO驱动列表中应包含`kdb`。
 
 ### 从GitHub正式标签安装
 
-安装正式版本：
+在应用根目录使用与应用匹配的 PHP 5.6 和 Composer 2.2。先登记包所在的 GitHub 仓库，再安装已发布的版本：
 
 ```bash
+composer config repositories.thinkphp32-kingbase vcs \
+  https://github.com/Leec0nAn/ThinkPHP3.2.5-kingbase.git
 composer require kingbase/thinkphp32-kingbase:^1.0
 ```
 

@@ -9,6 +9,8 @@ ThinkPHP 3.2.5框架源码。
 KingbaseES兼容模式，并为MySQL、Oracle和SQL Server三种兼容模式选择相应的SQL方言、
 元数据处理逻辑。新增结果沿用原Driver和Model的返回流程。
 
+开始使用：[安装与连接配置](docs/Composer安装与配置指南.md) · [增删改查与事务示例](docs/KingbaseES访问示例.md)
+
 ## 主要功能
 
 - 通过`DB_TYPE=kingbase`接入ThinkPHP 3.2.5数据库工厂；
@@ -55,16 +57,13 @@ ThinkPHP3.2.5-kingbase/
 - `Mysql.class.php`：提供MySQL模式的查询模板、反引号引用、分页和随机排序表达式；
 - `Oracle.class.php`：提供Oracle模式的查询模板、标识符处理、分页和随机排序表达式；
 - `Sqlsrv.class.php`：提供SQL Server模式的查询模板、方括号引用、分页和随机排序表达式；
-- `Metadata.class.php`：复用MySQL原表名查询、SQL Server原字段查询；MySQL和Oracle字段读取对接KingbaseES目录；
+- `Metadata.class.php`：读取表和字段元数据，并按对应兼容模式返回原框架所需的字段结构；
 - `kingbase-doctor`：检查PHP、PDO_KDB和可选的KingbaseES连接环境；
 - `examples/config.php`：提供可直接合并到ThinkPHP应用中的配置示例。
 
-三种模式当前使用相同的锁定片段生成规则，直接继承原公共`Think\Db\Driver::parseLock()`，
-不在各方言中重复实现。`lock()`仍是原Model接口；锁定片段是否加入最终SQL，取决于原查询模板或语句构造路径。
+应用仍可调用原 Model 的 `lock()` 接口；锁定片段是否加入查询取决于该语句的构造方式。
 
-写入时的MySQL二进制表达式处理及自动LOB检测，在同一次
-`insert()`、`insertAll()`或`update()`中按需读取一次字段结构并复用；下一次操作重新读取，
-不增加跨操作的字段缓存。Oracle、SQL Server模式不再为自动LOB绑定查询字段结构；业务显式指定的绑定类型仍保留。
+MySQL 模式会根据字段类型为二进制值选择 LOB 绑定。Oracle 和 SQL Server 模式沿用原绑定规则；应用显式指定的绑定类型仍然生效。
 
 ## 环境要求
 
@@ -148,9 +147,7 @@ return array(
 三种兼容模式统一使用`DB_TYPE=kingbase`。`DB_KDB_MODE`仅用于自动识别或显式声明
 预期兼容模式，不用于切换数据库驱动类型。
 
-Schema以数据库会话的默认值为准，适配层不执行`SET search_path`。旧的`DB_SCHEMA`
-配置不再生效。原生SQL可使用`schema.table`限定对象，或由数据库端配置默认搜索路径。
-Model字段识别遵循相应Driver规则；SQL Server字段读取不再额外解析Schema限定或方括号表名。
+适配包不会主动改变数据库会话的搜索路径，`DB_SCHEMA` 不用于设置默认 Schema。需要访问指定 Schema 时，使用 `schema.table` 限定表名，或配置连接的默认搜索路径。SQL Server 模式读取字段时，限定名按指定 Schema 查找；未限定的表名按连接的搜索路径查找。
 
 | KingbaseES兼容模式 | `DB_KDB_MODE`值 | 部署Schema示例（不自动设置） | 示例端口 |
 | --- | --- | --- | --- |
@@ -186,11 +183,7 @@ $row = $user
     ->find();
 ```
 
-这里的`$id`是业务提供的主键，不是从`add()`返回值取得的编号。返回结果取决于所用
-PDO_KDB版本及表结构，不能继续按旧驱动假定`lastInsertId()`总是返回`false`、`add()`总是返回1。
-使用2026-11-04提供的新版驱动时，已测MySQL、SQL Server模式显式写入普通主键42后，
-`add()`返回字符串`"42"`；主键不在首列时仍可能取得首列文本而非主键值。
-本包不在适配层修正这些驱动返回差异，详见[新增返回值与主键](docs/KingbaseES访问示例.md#5-新增返回值与主键)。
+这里的 `$id` 是应用传入的主键，后续查询直接使用它。不要把 `add()` 的返回值一律当成主键或影响行数。数据库自动生成主键时，返回值受 PDO_KDB 和表结构影响；需要确认生成值时，可以按唯一业务键查询已写入的记录。详见[新增返回值与主键](docs/KingbaseES访问示例.md#5-新增返回值与主键)。
 
 如果应用已经定义`UserModel`，仍可使用：
 
@@ -202,11 +195,6 @@ $rows = $user->where(array('status' => 1))->select();
 直接通过`query()`或`execute()`提交的原生SQL必须符合当前KingbaseES兼容模式，本驱动
 不会在MySQL、Oracle和SQL Server语法之间自动翻译任意原生SQL或DDL。
 
-完整安装步骤和使用示例见：
-
-- [Composer安装与配置指南](docs/Composer安装与配置指南.md)
-- [KingbaseES访问示例](docs/KingbaseES访问示例.md)
-
 ## 环境诊断
 
 安装后可以执行：
@@ -215,7 +203,7 @@ $rows = $user->where(array('status' => 1))->select();
 vendor/bin/kingbase-doctor
 ```
 
-未配置连接环境变量时，该命令只检查PHP和PDO_KDB。需要检查真实连接时设置：
+未配置连接环境变量时，该命令只检查 PHP 和 PDO_KDB。需要检查数据库连接时，将下面的示例参数替换为目标库的连接信息：
 
 ```bash
 export KDB_HOST=127.0.0.1
