@@ -70,7 +70,7 @@
       "id": "testClass",
       "type": "promptString",
       "description": "输入测试类名，不带 .php",
-      "default": "DriverLoadingTest"
+      "default": "ConnectionLifecycleTest"
     }
   ]
 }
