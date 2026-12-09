@@ -2,29 +2,34 @@
 
 本目录为 ThinkPHP 3.2.5 的独立测试工程，测试代码不替换正式源码。默认加载上一级 Git 仓库中的适配源码，分别访问 KingbaseES 的 MySQL、Oracle、SQL Server 兼容实例。
 
-## 环境准备
+## 运行环境
 
-- Linux，PHP 5.6 NTS，以及本项目指定版本的 PDO_KDB 和匹配客户端库。
-- PHPUnit 5.7.27，以及对应 PHP 的 DOM、XML、XMLWriter、mbstring、Tokenizer、Phar 扩展。
-- GNU `timeout`，专用测试数据库及创建、读写、清理测试对象所需权限。
+本测试工程使用 Linux 和 PHP 5.6 NTS。按[正式分支的安装指南](https://github.com/Leec0nAn/ThinkPHP3.2.5-kingbase/blob/master/docs/Composer%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.md)准备匹配的 PDO_KDB 扩展及客户端库，并在所用 PHP 的配置中启用扩展。执行入口还需要 GNU `timeout`。
 
-不要向业务数据库执行本工程用例。部分用例会创建、清空和删除测试表；完整执行由下述入口选择隔离测试范围。
+## 准备 PHPUnit
+
+使用 PHPUnit 5.7.27。确认该 PHP 已启用 DOM、XML、XMLWriter、mbstring、Tokenizer 和 Phar 扩展。在 `kingbase-test-suite/` 目录执行以下命令；下载前先确认 `runtime/installed/phpunit/` 目录已存在，如未创建，可在 VS Code 文件树中新建该目录。
+
+```bash
+curl -fL https://phar.phpunit.de/phpunit-5.7.27.phar \
+  -o runtime/installed/phpunit/phpunit-5.7.27.phar
+```
+
+下载后，执行 `runners/php56 runtime/installed/phpunit/phpunit-5.7.27.phar --version`，确认 PHPUnit 版本。
+
+已有同版本的 PHAR 时，可以用 `KS_PHPUNIT5_PHAR` 指定文件路径。测试默认调用 `php5.6`；如需指定 PHP 的安装路径，设置 `KS_TEST_PHP56_BIN`。仅在需要单独指定 ini 和动态库时，设置 `KS_TEST_RUNTIME_PATH`，其下应包含 `ini/php56/` 与 `installed/php56/`。
+
+## 配置测试工程
 
 在仓库根目录使用 PHP 5.6 和 Composer 2.2 执行 `composer install`，生成 `vendor/autoload.php`。适配代码已包含在该仓库的 `src/`，不需要另行安装。
 
 另外准备[官方 ThinkPHP v3.2.5 源码](https://github.com/top-think/thinkphp/tree/v3.2.5)。编辑测试工程的 `config/source-paths.json`，把 `thinkphp_base` 设置为原版源码中包含 `Common/functions.php` 的 `ThinkPHP/` 目录，不要填到源码仓库根目录。
 
-## 配置测试环境
+`config/source-paths.json` 支持绝对路径；相对路径以 `kingbase-test-suite/` 为起点。
 
 按 `config/local.jsonc` 中的行尾注释填写专用测试库的主机、端口、库名、账号和密码。三组连接分别是 `kingbase_mysql`、`kingbase_oracle` 和 `kingbase_sqlserver`；执行全部交付用例前应配齐。直接编辑文件，不需要复制或改名。
 
-源码和依赖路径在 `config/source-paths.json` 中配置。支持绝对路径；相对路径以 `kingbase-test-suite/` 为起点。
-
-测试默认调用 `php5.6`，并使用该 PHP 的 ini 配置。如需指定其他安装路径，设置 `KS_TEST_PHP56_BIN`。
-
-PHPUnit 默认位置为 `runtime/installed/phpunit/phpunit-5.7.27.phar`；也可用 `KS_PHPUNIT5_PHAR` 指向已安装的 PHAR。
-
-如需使用单独的 ini 和驱动库目录，设置 `KS_TEST_RUNTIME_PATH`。其下应包含 `ini/php56/` 与 `installed/php56/`，分别存放 ini 和匹配 PHP 5.6 的 PDO_KDB、客户端库。
+仅使用具有创建、读写和清理测试对象权限的专用测试库，勿连接业务数据库。
 
 ## 执行测试
 
