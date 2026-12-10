@@ -6,13 +6,11 @@ namespace KingbaseTestSuite\ThinkPHP32\AdapterPoints;
  */
 class OracleMetadataTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
 {
+    use \KingbaseTestSuite\Support\ThinkPHP32MetadataFixtures;
+
     protected function fixture($suffix)
     {
-        $context = $this->context();
-        $table = $context->uniqueName($suffix);
-        $context->execute('CREATE TABLE ' . $context->quoteIdentifier($table) . ' ("id" NUMBER(10) PRIMARY KEY, "name" VARCHAR2(40) NULL)');
-        $context->trackObject('TABLE', $table);
-        return $table;
+        return $this->createMetadataTable($suffix, '"id" NUMBER(10) PRIMARY KEY, "name" VARCHAR2(40) NULL');
     }
 
     public function testNullableFlags()
@@ -41,11 +39,9 @@ class OracleMetadataTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
         }
 
         $context = $this->context();
-        $table = $context->uniqueName('explicit_defaults');
+        $table = $this->createMetadataTable('explicit_defaults',
+            '"id" NUMBER(10) PRIMARY KEY, "numv" NUMBER(10) DEFAULT 17, "textv" VARCHAR2(40) DEFAULT \'ready\'');
         $quoted = $context->quoteIdentifier($table);
-        $context->execute('CREATE TABLE ' . $quoted
-            . ' ("id" NUMBER(10) PRIMARY KEY, "numv" NUMBER(10) DEFAULT 17, "textv" VARCHAR2(40) DEFAULT \'ready\')');
-        $context->trackObject('TABLE', $table);
         $fields = array_change_key_case($context->driver()->getFields($table), CASE_LOWER);
         $catalog = $context->observe(
             'SELECT column_name, column_default FROM information_schema.columns'
@@ -82,13 +78,12 @@ class OracleMetadataTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
         }
         $table = $context->uniqueName('same_table');
         $schema = $context->uniqueName('other_schema');
-        $context->execute('CREATE TABLE ' . $context->quoteIdentifier($table) . ' ("id" INTEGER PRIMARY KEY, "name" VARCHAR2(30))');
-        $context->trackObject('TABLE', $table);
-        $context->execute('CREATE SCHEMA ' . $context->quoteIdentifier($schema));
-        $context->trackObject('SCHEMA', $schema);
+        $context->executeTrackedDdl('TABLE', $table,
+            'CREATE TABLE ' . $context->quoteIdentifier($table) . ' ("id" INTEGER PRIMARY KEY, "name" VARCHAR2(30))');
+        $context->executeTrackedDdl('SCHEMA', $schema, 'CREATE SCHEMA ' . $context->quoteIdentifier($schema));
         $qualified = $context->quoteIdentifier($schema) . '.' . $context->quoteIdentifier($table);
-        $context->execute('CREATE TABLE ' . $qualified . ' ("id" INTEGER PRIMARY KEY, "score" INTEGER)');
-        $context->trackObject('TABLE', $schema . '.' . $table);
+        $context->executeTrackedDdl('TABLE', $schema . '.' . $table,
+            'CREATE TABLE ' . $qualified . ' ("id" INTEGER PRIMARY KEY, "score" INTEGER)');
         $fields = $context->driver()->getFields($table);
         $this->log('default_schema_metadata', array('table' => $table, 'other_schema' => $schema, 'fields' => $fields));
         $this->assertSame(array('id', 'name'), array_keys($fields));

@@ -151,6 +151,18 @@ php runners/run_phpunit.php --run --framework thinkphp3.2.5 --mode sqlserver --c
 
 在 VS Code 中打开仓库下的 `kingbase-test-suite/`，确认集成终端中的 `php -v` 可运行，再选择「终端 → 运行任务」。初次配置后，可先用「金仓测试：运行指定测试类」选择模式，运行默认的 `ConnectionLifecycleTest` 检查连接。需要运行其他类时，填写类名，不带 `.php`。「金仓测试：运行全部交付用例」执行三种兼容模式。不需要启动 Web 服务。
 
+## 测试包分类
+
+- 五大适配包：`framework-access/`、`connection-session/`、`sql-generation-execution/`、`metadata-primary-key/`、`transaction-data-types/`，只包含适配专项。
+- 原框架功能回归：`framework-regression/{mysql,oracle,sqlserver,shared}/`。`shared`表示同一方法覆盖多个模式。
+- 非需求验证：`non-requirement/`，包括存储程序、结果集和数据库/PDO 兼容边界，不作为适配能力。
+
+可以用 `--group adapter-points`、`--group framework-regression` 和 `--group non-requirement` 分别筛选这三类测试；原有 `stored-programs` 参数仍可使用。
+
+自编测试的文件名与类名一致。单模式测试用 `MySql`、`Oracle` 或 `SqlServer` 作前缀，覆盖多种模式的共用测试按功能命名；仅在需要区分适配专项或边界时使用 `Adapter` 或 `Boundary`。查找测试时以 [用例索引](PLAN-INDEX.md) 中的现行名称为准，原有用例编号不变，改名前的类名和方法名仍可作为命令行筛选条件。
+
+新增场景时，在对应的测试类中直接定义公开的测试方法。多个模式重复的建表、清理登记和核对步骤可放进 `tests/support/` 的抽象基类或辅助类；不同模式的 SQL、所测框架接口和预期结果保留在对应测试中。辅助代码不登记为用例。
+
 ## 文件边界
 
 本框架用例位于 `tests/thinkphp3.2.5/`；`tests/support/`、`fixtures/` 和清单提供运行辅助。正式源码来自父仓库，框架基础代码及依赖的路径按前文配置。

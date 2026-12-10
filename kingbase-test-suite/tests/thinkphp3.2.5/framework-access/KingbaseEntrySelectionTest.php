@@ -7,6 +7,8 @@ use ReflectionProperty;
 
 class KingbaseEntrySelectionTest extends ThinkPHP32TestCase
 {
+    use \KingbaseTestSuite\Support\ThinkPHP32ModeProbe;
+
     public function testResolvesModeSpecificComponent()
     {
         if ($this->backend() !== 'kingbase') {
@@ -31,10 +33,7 @@ class KingbaseEntrySelectionTest extends ThinkPHP32TestCase
                 $this->assertSame('Think\\Db\\Driver\\Kingbase', get_class($driver));
                 $this->assertSame('kdb', $pdo->getAttribute(PDO::ATTR_DRIVER_NAME));
                 $this->assertSame($this->mode(), $driver->getKdbMode());
-                $rows = $context->query("SELECT current_setting('database_mode', true)");
-                $this->assertCount(1, $rows);
-                $values = array_values($rows[0]);
-                $this->assertSame($this->mode(), strtolower((string) $values[0]));
+                $this->assertSame($this->mode(), strtolower((string) $this->queryDatabaseMode($context)));
                 $dialect = new ReflectionProperty($driver, 'dialect');
                 $dialect->setAccessible(true);
                 $actual = $dialect->getValue($driver);

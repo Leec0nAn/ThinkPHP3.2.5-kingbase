@@ -23,7 +23,7 @@ class StatementGenerationTest extends \KingbaseTestSuite\Support\ThinkPHP32TestC
         }
     }
 
-    public function testSqlsrvUpdateOptions()
+    public function testSqlServerUpdateOptions()
     {
         $this->requireSqlsrv();
         $table = $this->fixture();
@@ -44,7 +44,7 @@ class StatementGenerationTest extends \KingbaseTestSuite\Support\ThinkPHP32TestC
         $this->assertSame($expected, $this->storedLabels($table));
     }
 
-    public function testSqlsrvDeleteOptions()
+    public function testSqlServerDeleteOptions()
     {
         $this->requireSqlsrv();
         $table = $this->fixture();

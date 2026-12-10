@@ -1,0 +1,80 @@
+<?php
+namespace KingbaseTestSuite\ThinkPHP32\FrameworkRegression;
+
+use KingbaseTestSuite\Support\TypeRoundTripTestCase;
+
+/** 验证金仓 MySQL 模式下模型接口的类型读写，独立连接核对落库值。 */
+abstract class MysqlBasicTypeRoundTripFixture26e0ea18 extends TypeRoundTripTestCase
+{
+
+
+
+
+
+
+
+
+    protected function assertBinaryRoundTrip($type, $input, $expectedHex, $expression)
+    {
+        $table = $this->writeFixture($type, $input);
+        $value = $this->readFrameworkValue($table);
+        $row = $this->readStoredValue($table, "encode(" . $expression . ", 'hex') AS `stored_hex`");
+        // 二进制列可通过 0x 前缀的十六进制文本显示；独立连接另取实际字节。
+        $isHex = preg_match('/\A0x(?:[0-9a-f]{2})+\z/i', $value) === 1;
+        $readHex = $isHex ? strtolower(substr($value, 2)) : bin2hex($value);
+        $this->log('BINARY_BYTES', array('type' => $type, 'input_hex' => bin2hex($input), 'framework_hex' => $readHex,
+            'stored_hex' => $row['stored_hex'], 'storage_bytes' => strlen($row['stored_hex']) / 2,
+            'framework_format' => $isHex ? '十六进制文本' : '字节字符串'));
+        $this->assertSame($expectedHex, $readHex, '模型返回值应包含完整字节及该类型约定的填充');
+        $this->assertSame($expectedHex, strtolower($row['stored_hex']), '独立连接核对实际字节及该类型约定的填充');
+    }
+
+    protected function writeFixture($type, $input)
+    {
+        if ($this->mode() !== 'mysql' || $this->backend() !== 'kingbase') {
+            $this->notApplicable('仅验证金仓 MySQL 兼容模式');
+        }
+        $context = $this->context();
+        list($table) = $this->createTypeRoundTripTable(
+            'mysql_type', '`id` INT NOT NULL PRIMARY KEY, `payload` ' . $type . ' NOT NULL'
+        );
+        $this->log('FRAMEWORK_INPUT', array('api' => 'Model::add()', 'sql_type' => $type, 'value' => $input,
+            'php_type' => gettype($input), 'hex' => bin2hex($input)));
+        $result = $context->tableQuery($table)->add(array('id' => 1, 'payload' => $input));
+        $this->log('FRAMEWORK_INSERT', array('sql' => $context->getLastSql(), 'return' => $result, 'php_type' => gettype($result)));
+        $this->assertTrue($result !== false && $result !== null, 'Model::add() 应写入记录');
+        return $table;
+    }
+
+    protected function readFrameworkValue($table)
+    {
+        $context = $this->context();
+        $row = $context->tableQuery($table)->find(1);
+        $value = is_array($row) && isset($row['payload']) ? $row['payload'] : null;
+        $this->log('FRAMEWORK_FIND', array('api' => 'Model::find()', 'sql' => $context->getLastSql(), 'row' => $row,
+            'payload_php_type' => gettype($value), 'payload_hex' => is_string($value) ? bin2hex($value) : null));
+        $this->assertTrue(is_array($row) && isset($row['id']), 'Model::find() 应返回目标记录');
+        $this->assertSame(1, (int) $row['id']);
+        $this->assertTrue(is_string($value), '框架接口应返回非空字符串值');
+        return $value;
+    }
+
+    protected function readStoredValue($table, $projection)
+    {
+        $context = $this->context();
+        $rows = $context->observe('SELECT `id`, ' . $projection . ' FROM ' . $context->quoteIdentifier($table) . ' WHERE `id`=1');
+        $this->assertCount(1, $rows, '独立连接应读到一条目标记录');
+        $this->assertSame(1, (int) $rows[0]['id']);
+        return $rows[0];
+    }
+
+    protected function readSqlMode(\PDO $pdo)
+    {
+        $statement = $pdo->query('SHOW sql_mode');
+        try {
+            return (string) $statement->fetchColumn();
+        } finally {
+            $statement->closeCursor();
+        }
+    }
+}

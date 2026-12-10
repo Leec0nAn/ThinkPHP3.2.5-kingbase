@@ -6,6 +6,8 @@ namespace KingbaseTestSuite\ThinkPHP32\AdapterPoints;
  */
 class ModeDetectionTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
 {
+    use \KingbaseTestSuite\Support\ThinkPHP32ModeProbe;
+
     protected function requireKingbase()
     {
         if ($this->context()->backend() !== 'kingbase') {
@@ -23,27 +25,29 @@ class ModeDetectionTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
     protected function assertMode($context)
     {
         $this->assertSame('kdb', $context->rawPDO()->getAttribute(\PDO::ATTR_DRIVER_NAME));
-        $rows = $context->query("SELECT current_setting('database_mode', true)");
-        $this->assertCount(1, $rows);
-        $values = array_values($rows[0]);
-        $this->assertSame($this->context()->mode(), strtolower((string) $values[0]));
+        $observed = $this->queryDatabaseMode($context);
+        $this->assertSame($this->context()->mode(), strtolower((string) $observed));
         $driver = $context->driver();
         $this->assertSame($this->context()->mode(), $driver->getKdbMode());
-        $this->log('selected_mode', array('mode' => $values[0], 'driver' => get_class($driver)));
+        $this->log('selected_mode', array('mode' => $observed, 'driver' => get_class($driver)));
     }
 
     public function testDetectModeAutomatically()
     {
-        if (!$this->requireKingbase()) return;
-        $probe = $this->context()->newContext($this->overrides('auto'));
-        $this->assertMode($probe);
-        $probe->close();
+        $this->assertAcceptedMode('auto');
     }
 
     public function testAcceptMatchingMode()
     {
+        $this->assertAcceptedMode();
+    }
+
+    private function assertAcceptedMode($configuredMode = null)
+    {
         if (!$this->requireKingbase()) return;
-        $probe = $this->context()->newContext($this->overrides($this->context()->mode()));
+        $context = $this->context();
+        $mode = $configuredMode === null ? $context->mode() : $configuredMode;
+        $probe = $context->newContext($this->overrides($mode));
         $this->assertMode($probe);
         $probe->close();
     }
