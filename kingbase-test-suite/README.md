@@ -99,9 +99,9 @@ runners/php56 runtime/installed/composer/composer-2.2.phar --working-dir=.. inst
 
 `--working-dir=..` 让 Composer 使用上一级的 `composer.json`，在上一级生成 `vendor/autoload.php`，不会改变终端目录。适配代码已包含在仓库的 `src/`，不需要另行安装。
 
-另外准备[官方 ThinkPHP v3.2.5 源码](https://github.com/top-think/thinkphp/tree/v3.2.5)。编辑测试工程的 `config/source-paths.json`，把 `thinkphp_base` 设置为原版源码中包含 `Common/functions.php` 的 `ThinkPHP/` 目录，不要填到源码仓库根目录。
+在已有 ThinkPHP 3.2.5 项目根目录创建独立测试工程时，默认使用该项目的 `ThinkPHP/`，无需修改 `config/source-paths.json`。未检测到上一级项目的源码时，仍可使用测试工程下 `baselines/upstream/tp32/ThinkPHP/` 中准备好的源码。
 
-`config/source-paths.json` 支持绝对路径；相对路径以 `kingbase-test-suite/` 为起点。
+若测试工程装在别处，或要指定另一份[官方 ThinkPHP v3.2.5 源码](https://github.com/top-think/thinkphp/tree/v3.2.5)，将 `config/source-paths.json` 中的 `thinkphp_base` 设为包含 `Common/functions.php` 的 `ThinkPHP/` 目录。手动路径优先；相对路径以 `kingbase-test-suite/` 为起点。
 
 直接编辑 `config/local.jsonc`，不用复制或改名。在 `targets` 下分别为 `kingbase_mysql`、`kingbase_oracle`、`kingbase_sqlserver` 填写 `hostname`（主机）、`hostport`（端口）、`database`（库名）、`username`（账号）和 `password`（密码）。执行全部交付用例前，启动这三套测试实例并确认端口可连接。
 

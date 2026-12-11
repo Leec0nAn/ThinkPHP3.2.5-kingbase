@@ -8,11 +8,11 @@
 
 ```bash
 composer create-project \
-  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.1/packages.json \
-  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.1
+  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.2/packages.json \
+  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.2
 ```
 
-Composer 会创建独立目录并安装正式适配包 `1.0.1`。在新目录按 README 配置原版框架路径、运行时和专用测试库，再执行 `composer test`。
+Composer 会创建独立目录并安装正式适配包 `1.0.1`。在已有 ThinkPHP 3.2.5 项目根目录创建测试工程时，无需手动配置原版框架路径。按新目录的 README 准备测试运行时和专用测试库后，执行 `composer test`。
 
 ## 构建
 

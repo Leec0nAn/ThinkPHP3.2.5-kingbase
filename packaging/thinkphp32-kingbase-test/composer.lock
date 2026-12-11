@@ -1,0 +1,70 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "f95cc6e16aa9da24cc954e9bc2d4b5c0",
+    "packages": [
+        {
+            "name": "kingbase/thinkphp32-kingbase",
+            "version": "v1.0.1",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:Leec0nAn/ThinkPHP3.2.5-kingbase.git",
+                "reference": "48b25e87e16e7ced6bb3535f0d2471497daf2503"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://codeload.github.com/Leec0nAn/ThinkPHP3.2.5-kingbase/zip/48b25e87e16e7ced6bb3535f0d2471497daf2503",
+                "reference": "48b25e87e16e7ced6bb3535f0d2471497daf2503",
+                "shasum": ""
+            },
+            "require": {
+                "ext-pdo": "*",
+                "ext-pdo_kdb": "*",
+                "php": ">=5.6 <7.0"
+            },
+            "suggest": {
+                "topthink/thinkphp": "ThinkPHP 3.2.5 is the supported framework version"
+            },
+            "bin": [
+                "bin/kingbase-doctor"
+            ],
+            "type": "library",
+            "autoload": {
+                "classmap": [
+                    "src/"
+                ]
+            },
+            "license": [
+                "Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "ThinkPHP KingbaseES Adapter Contributors"
+                }
+            ],
+            "description": "KingbaseES database driver for ThinkPHP 3.2.5 using PDO_KDB",
+            "keywords": [
+                "database",
+                "kes",
+                "kingbasees",
+                "pdo_kdb",
+                "thinkphp"
+            ],
+            "time": "2026-12-09T02:17:30+00:00"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": [],
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "php": "~5.6.0"
+    },
+    "platform-dev": [],
+    "plugin-api-version": "2.2.0"
+}

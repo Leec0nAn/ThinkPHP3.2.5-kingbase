@@ -4,21 +4,21 @@
 
 ## 创建测试工程
 
-使用已启用 PDO_KDB 的 PHP 5.6 NTS 和 Composer 2.2，执行以下命令：
+使用已启用 PDO_KDB 的 PHP 5.6 NTS 和 Composer 2.2。在已有 ThinkPHP 3.2.5 项目根目录执行以下命令：
 
 ```bash
 composer create-project \
-  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.1/packages.json \
-  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.1
+  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.2/packages.json \
+  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.2
 ```
 
 命令在新目录中生成测试工程，并安装正式适配包 `kingbase/thinkphp32-kingbase:1.0.1`。不会替换已有项目的依赖，也不需要在 Packagist 发布这两个包。
 
-本版将 SQL 生成与执行、元数据与主键的用例按 MySQL、Oracle、SQL Server 和跨模式分目录。各项的运行模式和具体路径见[用例索引](kingbase-test-suite/PLAN-INDEX.md)。
+测试工程会自动使用上一级项目的 `ThinkPHP/`，无需填写 `thinkphp_base`。如果安装在其他目录，可在 `kingbase-test-suite/config/source-paths.json` 手动指定原版源码路径。
 
 ## 配置并执行
 
-按 [测试环境配置](kingbase-test-suite/README.md) 准备测试运行时和 PHPUnit，填写 `kingbase-test-suite/config/source-paths.json`（原版 ThinkPHP 3.2.5 的 `ThinkPHP/` 目录）和 `kingbase-test-suite/config/local.jsonc`（三种兼容模式的专用测试库）。
+按[测试环境配置](kingbase-test-suite/README.md)准备驱动、客户端库和 PHPUnit，并在 `kingbase-test-suite/config/local.jsonc` 中填写三种兼容模式的专用测试库。用例名称和运行模式见[用例索引](kingbase-test-suite/PLAN-INDEX.md)。
 
 确认终端的 `php` 命令可用且启用了 JSON 扩展。它负责调度，实际用例由测试工程的 PHP 5.6 启动器执行。在新建测试工程的根目录执行：
 

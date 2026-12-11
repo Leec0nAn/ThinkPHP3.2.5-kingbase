@@ -100,6 +100,7 @@ class Bootstrap
             'thinkorm' => dirname(self::root()),
             'deps' => dirname(self::root()) . '/vendor',
         );
+        $autoThinkphpBase = true;
         $file = self::root() . '/config/source-paths.json';
         if (is_file($file) || is_link($file)) {
             if (!is_readable($file)) throw new EnvironmentException('Cannot read source paths: ' . $file);
@@ -109,7 +110,19 @@ class Bootstrap
                 if (!isset($paths[$key]) || !is_string($path) || $path === '') {
                     throw new EnvironmentException('Invalid source path: ' . $key);
                 }
+                if ($key === 'thinkphp_base') {
+                    if ($path === 'auto') continue;
+                    $autoThinkphpBase = false;
+                }
                 $paths[$key] = $path[0] === '/' ? $path : self::root() . '/' . $path;
+            }
+        }
+        if ($autoThinkphpBase) {
+            // create-project installs the test project directly under the existing application.
+            $parentSource = dirname(dirname(self::root())) . '/ThinkPHP';
+            if (is_file($parentSource . '/Common/functions.php')
+                && is_file($parentSource . '/Library/Think/Model.class.php')) {
+                $paths['thinkphp_base'] = $parentSource;
             }
         }
         // 三组对照的原框架分支只加载干净基线；默认测试仍使用正式适配工程。
@@ -138,7 +151,7 @@ class Bootstrap
                 if (is_file($file)) require_once $file;
             }, true, true);
             if (!is_file($paths['thinkphp_base'] . '/Common/functions.php')) {
-                throw new EnvironmentException('Set thinkphp_base in config/source-paths.json to the ThinkPHP 3.2.5 ThinkPHP directory');
+                throw new EnvironmentException('ThinkPHP 3.2.5 source not found. Create the test project inside an existing ThinkPHP project, or set thinkphp_base in config/source-paths.json to its ThinkPHP directory.');
             }
             require_once $paths['thinkphp_base'] . '/Common/functions.php';
             \C('DB_FIELDS_CACHE', false); \C('DB_BIND_PARAM', true); \C('DB_DEBUG', false);
