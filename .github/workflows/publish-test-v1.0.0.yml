@@ -1,0 +1,62 @@
+name: Publish ThinkPHP 3.2.5 test package v1.0.0
+
+on:
+  push:
+    tags:
+      - test-v1.0.0
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'Leec0nAn/ThinkPHP3.2.5-kingbase'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build test package from tagged sources
+        shell: bash
+        run: |
+          git init --quiet .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags origin "$GITHUB_REF" refs/tags/v1.0.1:refs/tags/v1.0.1
+          git checkout --detach "$GITHUB_SHA"
+          test_project="$RUNNER_TEMP/thinkphp32-kingbase-test"
+          test_archive="$RUNNER_TEMP/thinkphp32-kingbase-test-1.0.0.zip"
+          bash packaging/thinkphp32-kingbase-test/build.sh "$test_project" HEAD v1.0.1
+          python3 - "$test_project" <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          config = (root / "kingbase-test-suite/config/local.jsonc").read_text()
+          config = re.sub(r'("(?:\\.|[^"\\])*")|//[^\r\n]*|/\*[\s\S]*?\*/', lambda match: match[1] or "", config)
+          targets = json.loads(config)["targets"]
+          allowed = {"hostname", "hostport", "database", "username", "password"}
+          if set(targets) != {"kingbase_mysql", "kingbase_oracle", "kingbase_sqlserver"} or any(
+              set(target) != allowed or any(value not in (None, "") for value in target.values())
+              for target in targets.values()
+          ):
+              raise SystemExit("The test archive must contain only blank database connection templates.")
+          runtime = root / "kingbase-test-suite/runtime"
+          if any(path.name != ".gitkeep" for path in runtime.rglob("*") if path.is_file()):
+              raise SystemExit("Do not publish local drivers or test runtimes.")
+          PY
+          (cd "$test_project" && zip -qr "$test_archive" .)
+          unzip -tq "$test_archive"
+
+      - name: Publish the adapter release and attach the test archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view v1.0.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create v1.0.1 --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "ThinkPHP 3.2.5 KingbaseES 适配 v1.0.1" \
+              --notes "修复预览写入 SQL 后残留绑定参数，保留原有业务接口。"
+          fi
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/thinkphp32-kingbase-test-1.0.0.zip" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
+            --title "ThinkPHP 3.2.5 KingbaseES 独立测试包 v1.0.0" \
+            --notes "从测试分支构建，依赖正式适配包 1.0.1。安装命令见仓库该标签下的 packaging/thinkphp32-kingbase-test/README.md。"
