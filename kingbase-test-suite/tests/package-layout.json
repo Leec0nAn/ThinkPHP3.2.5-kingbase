@@ -29,7 +29,7 @@
     },
     {
       "old": "tests/adapter-points/thinkphp3.2.5/SqlsrvPaginationTest.php",
-      "new": "tests/thinkphp3.2.5/sql-generation-execution/SqlServerPaginationAdapterTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerPaginationAdapterTest.php",
       "framework": "thinkphp3.2.5",
       "module": "sql-generation-execution",
       "role": "adapter-points",
@@ -37,7 +37,7 @@
     },
     {
       "old": "tests/adapter-points/thinkphp3.2.5/MysqlMetadataTest.php",
-      "new": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "new": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "framework": "thinkphp3.2.5",
       "module": "metadata-primary-key",
       "role": "adapter-points",
@@ -45,7 +45,7 @@
     },
     {
       "old": "tests/adapter-points/thinkphp3.2.5/OracleMetadataTest.php",
-      "new": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "new": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "framework": "thinkphp3.2.5",
       "module": "metadata-primary-key",
       "role": "adapter-points",
@@ -53,7 +53,7 @@
     },
     {
       "old": "tests/adapter-points/thinkphp3.2.5/SqlsrvMetadataTest.php",
-      "new": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "new": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "framework": "thinkphp3.2.5",
       "module": "metadata-primary-key",
       "role": "adapter-points",
@@ -442,7 +442,7 @@
     },
     {
       "old": "tests/thinkphp3.2.5/sql-generation-execution/MysqlDuplicateUpdateTest.php",
-      "new": "tests/thinkphp3.2.5/sql-generation-execution/MySqlDuplicateKeyUpdateTest.php",
+      "new": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php",
       "framework": "thinkphp3.2.5",
       "module": "sql-generation-execution",
       "role": "adapter-points"
@@ -501,10 +501,10 @@
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\DriverLoadingTest": "tests/thinkphp3.2.5/framework-access/DriverLoadingTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionLifecycleTest": "tests/thinkphp3.2.5/connection-session/ConnectionLifecycleTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ModeDetectionTest": "tests/thinkphp3.2.5/connection-session/ModeDetectionTest.php",
-    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest": "tests/thinkphp3.2.5/sql-generation-execution/SqlServerPaginationAdapterTest.php",
-    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
-    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
-    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerPaginationAdapterTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\TransactionControlTest": "tests/thinkphp3.2.5/framework-regression/shared/TransactionControlTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlBlobTest": "tests/thinkphp3.2.5/transaction-data-types/MySqlBlobTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ResultTypeCompatibilityTest": "tests/thinkphp3.2.5/transaction-data-types/ResultTypeCompatibilityTest.php",
@@ -555,7 +555,7 @@
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ModeConfigurationPriorityTest": "tests/thinkphp3.2.5/connection-session/ModeConfigurationPriorityTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\ParameterBindingTest": "tests/thinkphp3.2.5/framework-regression/shared/ParameterBindingTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\MySqlBatchInsertTest": "tests/thinkphp3.2.5/framework-regression/mysql/MySqlBatchInsertTest.php",
-    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest": "tests/thinkphp3.2.5/sql-generation-execution/MySqlDuplicateKeyUpdateTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\SqlServerBatchAndExplicitKeyInsertTest": "tests/thinkphp3.2.5/framework-regression/sqlserver/SqlServerBatchAndExplicitKeyInsertTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\SqlServerDateTimeTest": "tests/thinkphp3.2.5/framework-regression/sqlserver/SqlServerDateTimeTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\MySqlCharAndTimestampRoundTripTest": "tests/thinkphp3.2.5/framework-regression/mysql/MySqlCharAndTimestampRoundTripTest.php",
@@ -566,8 +566,8 @@
     "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\MySqlBuiltinFunctionTest": "tests/thinkphp3.2.5/non-requirement/MySqlBuiltinFunctionTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\OracleResultValuesTest": "tests/thinkphp3.2.5/framework-regression/oracle/OracleResultValuesTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleClobReturnTypeBoundaryTest": "tests/thinkphp3.2.5/non-requirement/OracleClobReturnTypeBoundaryTest.php",
-    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
-    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlReplaceWriteTest": "tests/thinkphp3.2.5/sql-generation-execution/MySqlReplaceWriteTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlReplaceWriteTest": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlReplaceWriteTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\ConnectionLifecycleRegressionTest": "tests/thinkphp3.2.5/framework-regression/shared/ConnectionLifecycleRegressionTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\OracleAndSqlServerBuiltinFunctionTest": "tests/thinkphp3.2.5/non-requirement/OracleAndSqlServerBuiltinFunctionTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\NonRequirement\\SqlServerDateTimeOffsetDeclarationBoundaryTest": "tests/thinkphp3.2.5/non-requirement/SqlServerDateTimeOffsetDeclarationBoundaryTest.php",
@@ -576,7 +576,7 @@
     "KingbaseTestSuite\\ThinkPHP32\\NonRequirement\\MySqlHashCommentBindingBoundaryTest": "tests/thinkphp3.2.5/non-requirement/MySqlHashCommentBindingBoundaryTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\KingbaseEntrySelectionTest": "tests/thinkphp3.2.5/framework-access/KingbaseEntrySelectionTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\KingbaseConnectionFailureTest": "tests/thinkphp3.2.5/connection-session/KingbaseConnectionFailureTest.php",
-    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/SchemaMetadataTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/shared/SchemaMetadataTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleUnionBuilderTest": "tests/thinkphp3.2.5/framework-regression/oracle/OracleUnionBuilderTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleFieldListAdapterTest": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleFieldListAdapterTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleBatchInsertAdapterTest": "tests/thinkphp3.2.5/sql-generation-execution/oracle/OracleBatchInsertAdapterTest.php",
@@ -593,25 +593,25 @@
   },
   "method_map": {
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest::testQualifiedSchemaTableNameVariants": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest::testOriginalFieldStructure": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest::testQualifiedSchemaSameNameTables": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest::testDefaultSchemaSameNameTable": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
@@ -791,43 +791,43 @@
       "package_role": "non-requirement"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest::testFullFieldTypesAndColumnComment": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest::testQuotedAndExpressionDefaults": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest::testReadTableNamesInSpecifiedSchema": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest::testFieldNamesAndTypes": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest::testNullableFlags": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest::testDefaultValues": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest::testPrimaryAndAutoIncrementFlags": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
@@ -869,25 +869,25 @@
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest::testForceIndexFollowsDialect": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest::testSqlsrvUpdateOptions": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest::testSqlsrvDeleteOptions": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest::testFetchSqlWriteDoesNotExecute": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
@@ -923,19 +923,19 @@
       "package_role": "framework-regression"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlReplaceWriteTest::testSingleAndBatchReplaceWrites": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/MySqlReplaceWriteTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlReplaceWriteTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlReplaceWriteTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlDuplicateUpdateTest::testSingleDuplicateUpdatesOnlySelectedFields": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/MySqlDuplicateKeyUpdateTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlDuplicateUpdateTest::testBatchDuplicateUpdatesOnlySelectedFieldsAndInsertsNewRow": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/MySqlDuplicateKeyUpdateTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
@@ -995,43 +995,43 @@
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest::testPaginationWithOrder": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/SqlServerPaginationAdapterTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerPaginationAdapterTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest::testPaginationWithoutOrder": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/SqlServerPaginationAdapterTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerPaginationAdapterTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest::testPaginationWithOrderExpression": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/SqlServerPaginationAdapterTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerPaginationAdapterTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest::testNullableFlags": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest::testPrimaryKeyFlags": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest::testDefaultSchemaSameNameTable": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest::testExplicitDefaultMetadata": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
@@ -2243,13 +2243,13 @@
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest::testQualifiedSchemaSameNameTables": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SchemaMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/shared/SchemaMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest::testDefaultSchemaSameNameTable": {
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SchemaMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/shared/SchemaMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest",
       "group": "adapter-points",
       "package_role": "adapter-points"

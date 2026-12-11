@@ -154,6 +154,7 @@ php runners/run_phpunit.php --run --framework thinkphp3.2.5 --mode sqlserver --c
 ## 测试包分类
 
 - 五大适配包：`framework-access/`、`connection-session/`、`sql-generation-execution/`、`metadata-primary-key/`、`transaction-data-types/`，只包含适配专项。
+- `sql-generation-execution/` 和 `metadata-primary-key/` 下按模式分目录：单模式文件放入 `mysql/`、`oracle/` 或 `sqlserver/`，同一文件覆盖多个模式时放入 `shared/`；实际运行模式见用例索引。
 - 原框架功能回归：`framework-regression/{mysql,oracle,sqlserver,shared}/`。`shared`表示同一方法覆盖多个模式。
 - 非需求验证：`non-requirement/`，包括存储程序、结果集和数据库/PDO 兼容边界，不作为适配能力。
 

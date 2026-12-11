@@ -6,7 +6,7 @@
     {
       "id": "adapter.metadata.sqlsrv.qualified-table-name-variants@thinkphp3.2.5",
       "logical_id": "adapter.metadata.sqlsrv.qualified-table-name-variants",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "method": "testQualifiedSchemaTableNameVariants",
       "framework": "thinkphp3.2.5",
@@ -628,7 +628,7 @@
     {
       "id": "adapter.metadata.mysql.full-field-structure@thinkphp3.2.5",
       "logical_id": "adapter.metadata.mysql.full-field-structure",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "method": "testFullFieldTypesAndColumnComment",
       "framework": "thinkphp3.2.5",
@@ -652,7 +652,7 @@
     {
       "id": "adapter.metadata.mysql.default-expressions@thinkphp3.2.5",
       "logical_id": "adapter.metadata.mysql.default-expressions",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "method": "testQuotedAndExpressionDefaults",
       "framework": "thinkphp3.2.5",
@@ -700,7 +700,7 @@
     {
       "id": "adapter.metadata.mysql.specified-schema-tables@thinkphp3.2.5",
       "logical_id": "adapter.metadata.mysql.specified-schema-tables",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "method": "testReadTableNamesInSpecifiedSchema",
       "framework": "thinkphp3.2.5",
@@ -724,7 +724,7 @@
     {
       "id": "adapter.sql.force-index-by-mode@thinkphp3.2.5",
       "logical_id": "adapter.sql.force-index-by-mode",
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "method": "testForceIndexFollowsDialect",
       "framework": "thinkphp3.2.5",
@@ -749,7 +749,7 @@
     {
       "id": "adapter.sqlsrv.update-options@thinkphp3.2.5",
       "logical_id": "adapter.sqlsrv.update-options",
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "method": "testSqlServerUpdateOptions",
       "framework": "thinkphp3.2.5",
@@ -773,7 +773,7 @@
     {
       "id": "adapter.sqlsrv.delete-options@thinkphp3.2.5",
       "logical_id": "adapter.sqlsrv.delete-options",
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "method": "testSqlServerDeleteOptions",
       "framework": "thinkphp3.2.5",
@@ -797,7 +797,7 @@
     {
       "id": "adapter.sql.fetch-write-sql@thinkphp3.2.5",
       "logical_id": "adapter.sql.fetch-write-sql",
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "method": "testFetchSqlWriteDoesNotExecute",
       "framework": "thinkphp3.2.5",
@@ -898,7 +898,7 @@
     {
       "id": "adapter.sql.mysql.replace-write@thinkphp3.2.5",
       "logical_id": "adapter.sql.mysql.replace-write",
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/MySqlReplaceWriteTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlReplaceWriteTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlReplaceWriteTest",
       "method": "testSingleAndBatchReplaceWrites",
       "framework": "thinkphp3.2.5",
@@ -922,7 +922,7 @@
     {
       "id": "adapter.mysql.duplicate-update.single@thinkphp3.2.5",
       "logical_id": "adapter.mysql.duplicate-update.single",
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/MySqlDuplicateKeyUpdateTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest",
       "method": "testSingleDuplicateUpdatesOnlySelectedFields",
       "framework": "thinkphp3.2.5",
@@ -960,7 +960,7 @@
     {
       "id": "adapter.mysql.duplicate-update.batch@thinkphp3.2.5",
       "logical_id": "adapter.mysql.duplicate-update.batch",
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/MySqlDuplicateKeyUpdateTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest",
       "method": "testBatchDuplicateUpdatesOnlySelectedFieldsAndInsertsNewRow",
       "framework": "thinkphp3.2.5",
@@ -1199,7 +1199,7 @@
     {
       "id": "2.3.4@thinkphp3.2.5",
       "logical_id": "2.3.4",
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/SqlServerPaginationAdapterTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerPaginationAdapterTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest",
       "method": "testPaginationWithOrder",
       "framework": "thinkphp3.2.5",
@@ -1222,7 +1222,7 @@
     {
       "id": "2.3.5@thinkphp3.2.5",
       "logical_id": "2.3.5",
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/SqlServerPaginationAdapterTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerPaginationAdapterTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest",
       "method": "testPaginationWithoutOrder",
       "framework": "thinkphp3.2.5",
@@ -1245,7 +1245,7 @@
     {
       "id": "2.4.1@thinkphp3.2.5",
       "logical_id": "2.4.1",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "method": "testFieldNamesAndTypes",
       "framework": "thinkphp3.2.5",
@@ -1269,7 +1269,7 @@
     {
       "id": "2.4.2@thinkphp3.2.5",
       "logical_id": "2.4.2",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "method": "testNullableFlags",
       "framework": "thinkphp3.2.5",
@@ -1293,7 +1293,7 @@
     {
       "id": "2.4.3@thinkphp3.2.5",
       "logical_id": "2.4.3",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "method": "testDefaultValues",
       "framework": "thinkphp3.2.5",
@@ -1317,7 +1317,7 @@
     {
       "id": "2.4.4@thinkphp3.2.5",
       "logical_id": "2.4.4",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "method": "testPrimaryAndAutoIncrementFlags",
       "framework": "thinkphp3.2.5",
@@ -1341,7 +1341,7 @@
     {
       "id": "2.4.5@thinkphp3.2.5",
       "logical_id": "2.4.5",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "method": "testNullableFlags",
       "framework": "thinkphp3.2.5",
@@ -1364,7 +1364,7 @@
     {
       "id": "2.4.6@thinkphp3.2.5",
       "logical_id": "2.4.6",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "method": "testPrimaryKeyFlags",
       "framework": "thinkphp3.2.5",
@@ -1387,7 +1387,7 @@
     {
       "id": "2.4.7@thinkphp3.2.5",
       "logical_id": "2.4.7",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "method": "testDefaultSchemaSameNameTable",
       "framework": "thinkphp3.2.5",
@@ -1410,7 +1410,7 @@
     {
       "id": "2.4.9@thinkphp3.2.5",
       "logical_id": "2.4.9",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "method": "testOriginalFieldStructure",
       "framework": "thinkphp3.2.5",
@@ -1644,7 +1644,7 @@
     {
       "id": "2.4.10@thinkphp3.2.5",
       "logical_id": "2.4.10",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "method": "testQualifiedSchemaSameNameTables",
       "framework": "thinkphp3.2.5",
@@ -1675,7 +1675,7 @@
     {
       "id": "2.4.11@thinkphp3.2.5",
       "logical_id": "2.4.11",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "method": "testDefaultSchemaSameNameTable",
       "framework": "thinkphp3.2.5",
@@ -7850,7 +7850,7 @@
     {
       "id": "adapter.metadata.qualified-schema@thinkphp3.2.5",
       "logical_id": "adapter.metadata.qualified-schema",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SchemaMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/shared/SchemaMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest",
       "method": "testQualifiedSchemaSameNameTables",
       "framework": "thinkphp3.2.5",
@@ -7874,7 +7874,7 @@
     {
       "id": "adapter.metadata.current-schema@thinkphp3.2.5",
       "logical_id": "adapter.metadata.current-schema",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/SchemaMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/shared/SchemaMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest",
       "method": "testDefaultSchemaSameNameTable",
       "framework": "thinkphp3.2.5",
@@ -7898,7 +7898,7 @@
     {
       "id": "adapter.sqlsrv.order-expression-pagination@thinkphp3.2.5",
       "logical_id": "adapter.sqlsrv.order-expression-pagination",
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/SqlServerPaginationAdapterTest.php",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerPaginationAdapterTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest",
       "method": "testPaginationWithOrderExpression",
       "framework": "thinkphp3.2.5",
@@ -7921,7 +7921,7 @@
     {
       "id": "adapter.metadata.oracle-explicit-default@thinkphp3.2.5",
       "logical_id": "adapter.metadata.oracle-explicit-default",
-      "file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "method": "testExplicitDefaultMetadata",
       "framework": "thinkphp3.2.5",

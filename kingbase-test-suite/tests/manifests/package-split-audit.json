@@ -6,7 +6,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/SqlsrvMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlsrvMetadataTest",
       "method": "testQualifiedSchemaTableNameVariants",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "body_sha256": "506de839f179ebba3ff03fe9e00d8f197f3e0e851529c4b5e33cf3e336fa7078"
     },
@@ -15,7 +15,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/SqlsrvMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlsrvMetadataTest",
       "method": "testOriginalFieldStructure",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "body_sha256": "84cb2930fe23f7c55c2cc6d3b42db5f6dd1a90e557b55466007fd718f3cc244d"
     },
@@ -24,7 +24,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/SqlsrvMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlsrvMetadataTest",
       "method": "testQualifiedSchemaSameNameTables",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "body_sha256": "f4b5374687e76d9fbeee058c42252ca6a6d46b81c16a31d386759596fada2628"
     },
@@ -33,7 +33,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/SqlsrvMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlsrvMetadataTest",
       "method": "testDefaultSchemaSameNameTable",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/SqlServerMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
       "body_sha256": "d4a9170ddef79b7056ae4cebb92c2dc27d05f0c2968a8fae704bfd30364c7678"
     },
@@ -303,7 +303,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/MysqlMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest",
       "method": "testFullFieldTypesAndColumnComment",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "body_sha256": "cd7f1078f1188e8f3c907f965d36a10b97bb1391d7e2cd6fd6b68a4a22f055a1"
     },
@@ -312,7 +312,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/MysqlMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest",
       "method": "testQuotedAndExpressionDefaults",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "body_sha256": "bccba2470d2c5fdffd54c9637afbf339f0c26bf15130d0b1c6d9b8639244f0ed"
     },
@@ -321,7 +321,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/MysqlMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest",
       "method": "testReadTableNamesInSpecifiedSchema",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "body_sha256": "e7f271b5ae82c3d035bb2172d91f4e2925efb25dd3e4a58f79004dfaabc3e92e"
     },
@@ -330,7 +330,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/MysqlMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest",
       "method": "testFieldNamesAndTypes",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "body_sha256": "d1c2df414af54856610dd44d4b172ba0daf7ef110f98ee13570fd9fdb8152817"
     },
@@ -339,7 +339,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/MysqlMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest",
       "method": "testNullableFlags",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "body_sha256": "64ea0375fbd096e84530b68172b909219432f348627d95d8687ccc3b1d794281"
     },
@@ -348,7 +348,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/MysqlMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest",
       "method": "testDefaultValues",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "body_sha256": "7cf199dbf1b5a9a9148bd9122a7012fb27b05e284b236e41b7c4c13bba34b376"
     },
@@ -357,7 +357,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/MysqlMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlMetadataTest",
       "method": "testPrimaryAndAutoIncrementFlags",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/MySqlMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/mysql/MySqlMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlMetadataTest",
       "body_sha256": "62211883f81c3bad96fd460e4e238a9669a0ea0e1f35d359d5cc382fd63ba757"
     },
@@ -424,7 +424,7 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "method": "testForceIndexFollowsDialect",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "body_sha256": "98f19fe073052ee60d33034e69cbaec6e828fad28455ae2c6df873914898967e"
     },
@@ -433,7 +433,7 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "method": "testSqlsrvUpdateOptions",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "body_sha256": "1c0fd0be0e2584274f561acbfebf76342c6c7cfd52ae1bbb11d1d38ba94d6752",
       "new_method": "testSqlServerUpdateOptions"
@@ -443,7 +443,7 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "method": "testSqlsrvDeleteOptions",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "body_sha256": "de6b1490274f2ade96dd905c7167816f47fb900601ce51817c1e89922875428a",
       "new_method": "testSqlServerDeleteOptions"
@@ -453,7 +453,7 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "method": "testFetchSqlWriteDoesNotExecute",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "body_sha256": "ba34c5ef28d11c936f471671a4a015db59c2936ff6d13684485d03afe6202ee6"
     },
@@ -508,7 +508,7 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/MysqlReplaceWriteTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlReplaceWriteTest",
       "method": "testSingleAndBatchReplaceWrites",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/MySqlReplaceWriteTest.php",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlReplaceWriteTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlReplaceWriteTest",
       "body_sha256": "9eae32386e9c5c3c95be581c9be22194db6cb77ec0a06c7d14a2310bf43668eb"
     },
@@ -517,7 +517,7 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/MysqlDuplicateUpdateTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlDuplicateUpdateTest",
       "method": "testSingleDuplicateUpdatesOnlySelectedFields",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/MySqlDuplicateKeyUpdateTest.php",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest",
       "body_sha256": "87a0cb57cf5f1f3935d7ab90a510c26f7ae50581650c677779eabda050a965d6"
     },
@@ -526,7 +526,7 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/MysqlDuplicateUpdateTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MysqlDuplicateUpdateTest",
       "method": "testBatchDuplicateUpdatesOnlySelectedFieldsAndInsertsNewRow",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/MySqlDuplicateKeyUpdateTest.php",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest",
       "body_sha256": "828ecbd3ce8d2c14d338fdc21c2a8bfe942b911be102d10197f4d4bc12f1508d"
     },
@@ -616,7 +616,7 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/SqlsrvPaginationTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlsrvPaginationTest",
       "method": "testPaginationWithOrder",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/SqlServerPaginationAdapterTest.php",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerPaginationAdapterTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest",
       "body_sha256": "0584b28903bede8088fa2324d725248f5b1a2091a6c62806982cb120cfa7919c"
     },
@@ -625,7 +625,7 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/SqlsrvPaginationTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlsrvPaginationTest",
       "method": "testPaginationWithoutOrder",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/SqlServerPaginationAdapterTest.php",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerPaginationAdapterTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest",
       "body_sha256": "723d869331c85a9e83717b357f84b1807bfb6c78d801c9ae9a848fa3a8e24b20"
     },
@@ -634,7 +634,7 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/SqlsrvPaginationTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlsrvPaginationTest",
       "method": "testPaginationWithOrderExpression",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/SqlServerPaginationAdapterTest.php",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerPaginationAdapterTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerPaginationAdapterTest",
       "body_sha256": "c04ca7bf9e367f60508df9b9566ae6dc9d7606f133c563e9cc57ed11533848dc"
     },
@@ -643,7 +643,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "method": "testNullableFlags",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "body_sha256": "d4d00ec140503d333a94b3d7b14693dfad9e64ef48f38b5981448bde0f3b5483"
     },
@@ -652,7 +652,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "method": "testPrimaryKeyFlags",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "body_sha256": "b994ed271d266c6059b0c240ec9aedc1a56435c5bad118838e3de41a85423b4b"
     },
@@ -661,7 +661,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "method": "testDefaultSchemaSameNameTable",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "body_sha256": "3feed499f46332e0d5a2500584d12ba1a75f26fce5249c91e7e071ce667c1698"
     },
@@ -670,7 +670,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "method": "testExplicitDefaultMetadata",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/OracleMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest",
       "body_sha256": "2c765b754e0e393d3725d6efcfcf5f0dc2c14659eb00e75ce20d27121005a24e"
     },
@@ -2495,7 +2495,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/SchemaMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest",
       "method": "testQualifiedSchemaSameNameTables",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/SchemaMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/shared/SchemaMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest",
       "body_sha256": "1c8cd402e20c0246905ae72494407e901d3293d4f464af85f2911de18890a5b2"
     },
@@ -2504,7 +2504,7 @@
       "old_file": "tests/thinkphp3.2.5/metadata-primary-key/SchemaMetadataTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest",
       "method": "testDefaultSchemaSameNameTable",
-      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/SchemaMetadataTest.php",
+      "new_file": "tests/thinkphp3.2.5/metadata-primary-key/shared/SchemaMetadataTest.php",
       "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SchemaMetadataTest",
       "body_sha256": "45d2ac37a25cf9b0815b7d76f39ce880f3b469c1d3db4296be5a85d3806854b5"
     },
