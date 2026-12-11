@@ -22,6 +22,7 @@ git -C "$project_root" archive "$test_revision" kingbase-test-suite | tar -xf - 
 git -C "$project_root" archive "$adapter_revision" LICENSE | tar -xf - -C "$output_root"
 
 cp -- "$package_files/composer.json" "$output_root/composer.json"
+cp -- "$package_files/packages.json" "$output_root/packages.json"
 cp -- "$package_files/PROJECT-README.md" "$output_root/README.md"
 cp -- "$package_files/project.gitignore" "$output_root/.gitignore"
 cd -- "$output_root"

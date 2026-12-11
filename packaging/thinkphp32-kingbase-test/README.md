@@ -8,8 +8,8 @@
 
 ```bash
 composer create-project \
-  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.0/packaging/thinkphp32-kingbase-test/packages.json \
-  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.0
+  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.1/packages.json \
+  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.1
 ```
 
 Composer 会创建独立目录并安装正式适配包 `1.0.1`。在新目录按 README 配置原版框架路径、运行时和专用测试库，再执行 `composer test`。
@@ -20,7 +20,7 @@ Composer 会创建独立目录并安装正式适配包 `1.0.1`。在新目录按
 
 ```bash
 bash packaging/thinkphp32-kingbase-test/build.sh \
-  /path/to/thinkphp32-kingbase-test test-v1.0.0 v1.0.1
+  /path/to/thinkphp32-kingbase-test test/kingbase-integration v1.0.1
 ```
 
-第二、三个参数分别指定测试套件和正式适配源码的 Git 提交。两边的适配源码和清单必须一致；构建会拒绝不匹配的提交。测试包 ZIP 发布为同一仓库的 Release 附件，由 `packages.json` 指向附件地址。生成目录和 ZIP 不提交到分支。
+第二、三个参数分别指定测试分支上的源码提交和正式适配源码的 Git 提交。两边的适配源码和 Composer 清单必须一致；构建会拒绝不匹配的提交。从 1.0.1 起，导出目录作为独立的发布提交，不合入测试开发分支；测试标签标记该发布提交，`packages.json` 指向同一仓库的 GitHub 标签归档，不需要上传 Release 附件。

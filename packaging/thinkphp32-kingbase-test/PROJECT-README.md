@@ -8,11 +8,13 @@
 
 ```bash
 composer create-project \
-  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.0/packaging/thinkphp32-kingbase-test/packages.json \
-  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.0
+  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.1/packages.json \
+  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.1
 ```
 
-命令在新目录中生成测试工程，并安装它要求的 `kingbase/thinkphp32-kingbase` 正式适配版本。不会替换已有项目的依赖。不需要 Packagist 收录这两个包。
+命令在新目录中生成测试工程，并安装正式适配包 `kingbase/thinkphp32-kingbase:1.0.1`。不会替换已有项目的依赖，也不需要在 Packagist 发布这两个包。
+
+本版将 SQL 生成与执行、元数据与主键的用例按 MySQL、Oracle、SQL Server 和跨模式分目录。各项的运行模式和具体路径见[用例索引](kingbase-test-suite/PLAN-INDEX.md)。
 
 ## 配置并执行
 
