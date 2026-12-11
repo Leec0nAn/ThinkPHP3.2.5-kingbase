@@ -1,10 +1,10 @@
 # ThinkPHP 3.2.5 KingbaseES 测试
 
-本目录为 ThinkPHP 3.2.5 的独立测试工程，测试代码不替换正式源码。默认加载上一级 Git 仓库中的适配源码，分别访问 KingbaseES 的 MySQL、Oracle、SQL Server 兼容实例。
+本目录包含 ThinkPHP 3.2.5 的兼容性测试用例。测试时从独立测试工程的 Composer 依赖中加载正式适配包，分别访问 KingbaseES 的 MySQL、Oracle、SQL Server 兼容实例。
 
 ## 运行环境
 
-本测试工程使用 **Linux x86_64 和 PHP 5.6 NTS**。使用 `test/kingbase-integration` 分支，在 VS Code 打开 `kingbase-test-suite/` 目录和集成终端。以下配置和执行命令都在该目录进行，不需要切换目录。
+本测试工程使用 **Linux x86_64 和 PHP 5.6 NTS**。按[工程说明](../README.md)创建独立测试工程后，在 VS Code 打开 `kingbase-test-suite/` 目录和集成终端。以下配置和执行命令都在该目录进行。
 
 准备以下版本的金仓专用测试库。数据库服务端在测试工程之外部署，服务端安装包不放进测试工程。
 
@@ -89,15 +89,7 @@ curl -fL https://phar.phpunit.de/phpunit-5.7.27.phar \
 
 ## 配置测试工程
 
-启用 PDO_KDB 后，在同一个终端把 Composer 2.2.31 下载到测试工程自带的 `runtime/installed/composer/`，然后安装依赖：
-
-```bash
-curl -fL https://getcomposer.org/download/2.2.31/composer.phar \
-  -o runtime/installed/composer/composer-2.2.phar
-runners/php56 runtime/installed/composer/composer-2.2.phar --working-dir=.. install
-```
-
-`--working-dir=..` 让 Composer 使用上一级的 `composer.json`，在上一级生成 `vendor/autoload.php`，不会改变终端目录。适配代码已包含在仓库的 `src/`，不需要另行安装。
+创建工程时 Composer 已安装正式适配包。不需要另外拉取适配源码或修改适配包的路径。
 
 在已有 ThinkPHP 3.2.5 项目根目录创建独立测试工程时，默认使用该项目的 `ThinkPHP/`，无需修改 `config/source-paths.json`。未检测到上一级项目的源码时，仍可使用测试工程下 `baselines/upstream/tp32/ThinkPHP/` 中准备好的源码。
 
@@ -166,6 +158,6 @@ php runners/run_phpunit.php --run --framework thinkphp3.2.5 --mode sqlserver --c
 
 ## 文件边界
 
-本框架用例位于 `tests/thinkphp3.2.5/`；`tests/support/`、`fixtures/` 和清单提供运行辅助。正式源码来自父仓库，框架基础代码及依赖的路径按前文配置。
+本框架用例位于 `tests/thinkphp3.2.5/`；`tests/support/`、`fixtures/` 和清单提供运行辅助。正式适配代码安装在工程根目录的 `vendor/`，原版框架路径按前文自动识别或手动指定。
 
 不要将填写后的数据库连接信息、个人绝对路径、运行时文件、测试结果、数据库数据或驱动安装包提交到 Git。
