@@ -27,8 +27,8 @@ tar -xf "/驱动包目录/KingbaseES_V9_X64_Linux_PHP_NTS_5.6.tar" \
 
 php5.6 -d "extension=$kingbase_driver_dir/pdo_kdb.so" \
   /tmp/kingbase-composer-2.2.31.phar create-project \
-  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.2/packages.json \
-  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.2
+  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.3/packages.json \
+  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.3
 
 cd thinkphp32-kingbase-test
 mkdir -p kingbase-test-suite/runtime/installed/php56

@@ -1,6 +1,18 @@
 {
     "packages": {
         "kingbase/thinkphp32-kingbase-test": {
+            "1.0.3": {
+                "name": "kingbase/thinkphp32-kingbase-test",
+                "version": "1.0.3",
+                "type": "project",
+                "require": {
+                    "php": "~5.6.0"
+                },
+                "dist": {
+                    "type": "zip",
+                    "url": "https://codeload.github.com/Leec0nAn/ThinkPHP3.2.5-kingbase/zip/refs/tags/test-v1.0.3"
+                }
+            },
             "1.0.2": {
                 "name": "kingbase/thinkphp32-kingbase-test",
                 "version": "1.0.2",
