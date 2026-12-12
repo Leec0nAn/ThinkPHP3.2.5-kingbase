@@ -1,30 +1,59 @@
-# ThinkPHP 3.2.5 金仓独立测试工程
+# ThinkPHP 3.2.5 金仓测试工程
 
-本工程用于执行 ThinkPHP 3.2.5 的 KingbaseES 兼容性测试，覆盖 MySQL、Oracle、SQL Server 三种模式。测试用例随本工程交付，正式适配代码由 Composer 从适配仓库安装，不需要把测试代码装进业务项目。
+## 准备环境
 
-## 创建测试工程
+启动 MySQL、Oracle、SQL Server 三种兼容模式的金仓专用测试库。测试账号需能创建、读写和清理测试对象。
 
-使用已启用 PDO_KDB 的 PHP 5.6 NTS 和 Composer 2.2。在已有 ThinkPHP 3.2.5 项目根目录执行以下命令：
+在 Ubuntu 22.04 上安装 PHP 5.6 NTS 和测试工具。软件源未提供该版本时，先按 [PHP 软件源配置说明](https://packages.sury.org/php/README.txt) 添加软件源。
 
 ```bash
-composer create-project \
+sudo apt update
+sudo apt install php5.6-cli php5.6-xml php5.6-mbstring coreutils curl unzip
+```
+
+## 创建并配置测试工程
+
+在已有 ThinkPHP 3.2.5 项目根目录（包含 `ThinkPHP/` 的目录）执行以下命令。将 `/驱动包目录/` 换成实际目录。
+
+```bash
+curl -fL https://getcomposer.org/download/2.2.31/composer.phar \
+  -o /tmp/kingbase-composer-2.2.31.phar
+
+kingbase_driver_dir="$(mktemp -d)"
+tar -xf "/驱动包目录/KingbaseES_V9_X64_Linux_PHP_NTS_5.6.tar" \
+  -C "$kingbase_driver_dir" --strip-components=1 \
+  KingbaseES_V9_X64_Linux_PHP_NTS_5.6/pdo_kdb.so \
+  KingbaseES_V9_X64_Linux_PHP_NTS_5.6/libkci.so.5
+
+php5.6 -d "extension=$kingbase_driver_dir/pdo_kdb.so" \
+  /tmp/kingbase-composer-2.2.31.phar create-project \
   --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.2/packages.json \
   kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.2
+
+cd thinkphp32-kingbase-test
+mkdir -p kingbase-test-suite/runtime/installed/php56
+cp "$kingbase_driver_dir/pdo_kdb.so" "$kingbase_driver_dir/libkci.so.5" \
+  kingbase-test-suite/runtime/installed/php56/
+
+curl -fL https://phar.phpunit.de/phpunit-5.7.27.phar \
+  -o kingbase-test-suite/runtime/installed/phpunit/phpunit-5.7.27.phar
 ```
 
-命令在新目录中生成测试工程，并安装正式适配包 `kingbase/thinkphp32-kingbase:1.0.1`。不会替换已有项目的依赖，也不需要在 Packagist 发布这两个包。
+编辑 `kingbase-test-suite/config/local.jsonc`，在 `kingbase_mysql`、`kingbase_oracle` 和 `kingbase_sqlserver` 中填写对应的主机、端口、数据库名、账号和密码。
 
-测试工程会自动使用上一级项目的 `ThinkPHP/`，无需填写 `thinkphp_base`。如果安装在其他目录，可在 `kingbase-test-suite/config/source-paths.json` 手动指定原版源码路径。
+## 运行测试
 
-## 配置并执行
-
-按[测试环境配置](kingbase-test-suite/README.md)准备驱动、客户端库和 PHPUnit，并在 `kingbase-test-suite/config/local.jsonc` 中填写三种兼容模式的专用测试库。用例名称和运行模式见[用例索引](kingbase-test-suite/PLAN-INDEX.md)。
-
-确认终端的 `php` 命令可用且启用了 JSON 扩展。它负责调度，实际用例由测试工程的 PHP 5.6 启动器执行。在新建测试工程的根目录执行：
+在测试工程根目录运行全部用例：
 
 ```bash
-composer list-cases
-composer test
+kingbase-test-suite/runners/php56 /tmp/kingbase-composer-2.2.31.phar test
 ```
 
-`list-cases` 不连接数据库；`test` 会创建、读写并清理测试对象，不能指向业务数据库。结果写入 `kingbase-test-suite/results/`。单独运行某种模式或用例的方法见测试环境配置。
+运行指定用例，例如验证 MySQL 模式的连接。兼容模式和用例编号见[用例索引](kingbase-test-suite/PLAN-INDEX.md)。
+
+```bash
+php5.6 kingbase-test-suite/runners/run_phpunit.php --run --delivery \
+  --framework thinkphp3.2.5 --mode mysql --case '2.2.1@thinkphp3.2.5'
+```
+
+结果保存在 `kingbase-test-suite/results/`。

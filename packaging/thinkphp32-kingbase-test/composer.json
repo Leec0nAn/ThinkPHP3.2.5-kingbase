@@ -15,14 +15,12 @@
         "kingbase/thinkphp32-kingbase": "1.0.1"
     },
     "scripts": {
-        "list-cases": "php kingbase-test-suite/runners/run_phpunit.php --list --delivery --framework thinkphp3.2.5",
         "test": [
             "Composer\\Config::disableProcessTimeout",
             "php kingbase-test-suite/runners/run_delivery_matrix.php"
         ]
     },
     "scripts-descriptions": {
-        "list-cases": "List delivery cases without connecting to a database.",
         "test": "Run the three-mode KingbaseES delivery suite against dedicated test databases."
     }
 }

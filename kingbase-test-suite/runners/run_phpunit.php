@@ -11,7 +11,7 @@ use KingbaseTestSuite\Support\TestLayout;
 
 function suiteUsage()
 {
-    echo "用法：php runners/run_phpunit.php (--list|--run)\n";
+    echo "用法：php runners/run_phpunit.php --run\n";
     echo "  --framework thinkphp3.2.5|thinkorm4 --mode mysql|oracle|sqlserver\n";
     echo "  [--group all|core|supplemental|adapter-points|framework-regression|non-requirement|stored-programs|core-modes-reference]\n";
     echo "  [--class 类名] [--method 方法名] [--case 用例编号] [--backend kingbase|native]\n";
@@ -23,7 +23,7 @@ function suiteUsage()
 
 function suiteOptions(array $arguments)
 {
-    $flags = array('list', 'run', 'help', 'create-database', 'offline', 'keep-objects', 'delivery');
+    $flags = array('run', 'help', 'create-database', 'offline', 'keep-objects', 'delivery');
     $values = array('framework', 'mode', 'group', 'class', 'method', 'case', 'backend',
         'isolated-database', 'timeout');
     $options = array();
@@ -404,8 +404,8 @@ function suiteMain(array $argv)
         suiteUsage();
         return 0;
     }
-    if (isset($options['list']) === isset($options['run'])) {
-        throw new InvalidArgumentException('请明确指定 --list 或 --run，二选一');
+    if (!isset($options['run'])) {
+        throw new InvalidArgumentException('请指定 --run 运行用例');
     }
     $modes = array('mysql' => 'MySQL', 'oracle' => 'Oracle', 'sqlserver' => 'SQL Server', 'pg' => 'PostgreSQL');
     $frameworks = array('thinkphp3.2.5' => 'ThinkPHP 3.2.5', 'thinkorm4' => 'ThinkORM 4');
@@ -451,14 +451,6 @@ function suiteMain(array $argv)
         return suiteMatches($row, $options, $modes);
     }));
     if (!$rows) throw new InvalidArgumentException('未找到匹配的用例');
-    if (isset($options['list'])) {
-        foreach ($rows as $row) {
-            echo $row['id'], "\t", basename($row['file']), '::', $row['method'], "\t",
-                implode(' / ', $row['frameworks']), "\t", implode(', ', $row['modes']), PHP_EOL;
-        }
-        echo '用例方法数：', count($rows), '（仅列清单，未访问数据库）', PHP_EOL;
-        return 0;
-    }
     if (isset($options['create-database'])) {
         $official = array_filter($rows, function ($row) { return $row['execution'] === 'phpunit_source'; });
         if (!$official) throw new InvalidArgumentException('当前筛选不包含需要隔离库的原样核心用例');

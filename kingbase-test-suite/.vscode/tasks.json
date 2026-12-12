@@ -15,24 +15,6 @@
       "problemMatcher": []
     },
     {
-      "label": "金仓测试：列出用例",
-      "type": "process",
-      "command": "php",
-      "args": [
-        "runners/run_phpunit.php",
-        "--list",
-        "--delivery",
-        "--framework",
-        "thinkphp3.2.5",
-        "--mode",
-        "${input:mode}"
-      ],
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "problemMatcher": []
-    },
-    {
       "label": "金仓测试：运行指定测试类",
       "type": "process",
       "command": "php",
