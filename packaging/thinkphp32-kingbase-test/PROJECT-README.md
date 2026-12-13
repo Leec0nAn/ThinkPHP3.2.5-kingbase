@@ -13,28 +13,23 @@ sudo apt install php5.6-cli php5.6-xml php5.6-mbstring coreutils curl unzip
 
 ## 创建并配置测试工程
 
-在已有 ThinkPHP 3.2.5 项目根目录（包含 `ThinkPHP/` 的目录）执行以下命令。将 `/驱动包目录/` 换成实际目录。
+在已有 ThinkPHP 3.2.5 项目根目录（包含 `ThinkPHP/` 的目录）创建 `kingbase-driver/`。解压 `KingbaseES_V9_X64_Linux_PHP_NTS_5.6.tar`，将 `pdo_kdb.so` 和 `libkci.so.5` 放入该目录。
+
+在原项目根目录打开终端，创建测试工程：
 
 ```bash
 curl -fL https://getcomposer.org/download/2.2.31/composer.phar \
   -o /tmp/kingbase-composer-2.2.31.phar
 
-kingbase_driver_dir="$(mktemp -d)"
-tar -xf "/驱动包目录/KingbaseES_V9_X64_Linux_PHP_NTS_5.6.tar" \
-  -C "$kingbase_driver_dir" --strip-components=1 \
-  KingbaseES_V9_X64_Linux_PHP_NTS_5.6/pdo_kdb.so \
-  KingbaseES_V9_X64_Linux_PHP_NTS_5.6/libkci.so.5
-
-php5.6 -d "extension=$kingbase_driver_dir/pdo_kdb.so" \
+php5.6 -d "extension=./kingbase-driver/pdo_kdb.so" \
   /tmp/kingbase-composer-2.2.31.phar create-project \
-  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.3/packages.json \
-  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.3
+  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.4/packages.json \
+  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.4
+```
 
-cd thinkphp32-kingbase-test
-mkdir -p kingbase-test-suite/runtime/installed/php56
-cp "$kingbase_driver_dir/pdo_kdb.so" "$kingbase_driver_dir/libkci.so.5" \
-  kingbase-test-suite/runtime/installed/php56/
+在新建的 `thinkphp32-kingbase-test/` 目录打开终端，下载 PHPUnit：
 
+```bash
 curl -fL https://phar.phpunit.de/phpunit-5.7.27.phar \
   -o kingbase-test-suite/runtime/installed/phpunit/phpunit-5.7.27.phar
 ```
@@ -43,7 +38,7 @@ curl -fL https://phar.phpunit.de/phpunit-5.7.27.phar \
 
 ## 运行测试
 
-在测试工程根目录运行全部用例：
+在测试工程根目录运行全部用例。启动器直接使用原项目 `kingbase-driver/` 中的驱动：
 
 ```bash
 kingbase-test-suite/runners/php56 /tmp/kingbase-composer-2.2.31.phar test
