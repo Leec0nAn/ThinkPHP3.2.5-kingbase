@@ -1,37 +1,26 @@
 {
-    "name": "kingbase/thinkphp32-kingbase",
-    "description": "KingbaseES database driver for ThinkPHP 3.2.5 using PDO_KDB",
-    "type": "library",
-    "keywords": [
-        "thinkphp",
-        "kingbasees",
-        "kes",
-        "pdo_kdb",
-        "database"
-    ],
+    "name": "kingbase/thinkphp32-kingbase-test",
+    "description": "KingbaseES integration test project for ThinkPHP 3.2.5",
+    "type": "project",
     "license": "Apache-2.0",
-    "authors": [
-        {
-            "name": "ThinkPHP KingbaseES Adapter Contributors"
-        }
-    ],
+    "repositories": {
+        "thinkphp32-kingbase": {
+            "type": "vcs",
+            "url": "https://github.com/Leec0nAn/ThinkPHP3.2.5-kingbase.git"
+        },
+        "packagist.org": false
+    },
     "require": {
-        "php": ">=5.6 <7.0",
-        "ext-pdo": "*",
-        "ext-pdo_kdb": "*"
+        "php": "~5.6.0",
+        "kingbase/thinkphp32-kingbase": "1.0.1"
     },
-    "suggest": {
-        "topthink/thinkphp": "ThinkPHP 3.2.5 is the supported framework version"
-    },
-    "autoload": {
-        "classmap": [
-            "src/"
+    "scripts": {
+        "test": [
+            "Composer\\Config::disableProcessTimeout",
+            "php kingbase-test-suite/runners/run_delivery_matrix.php"
         ]
     },
-    "bin": [
-        "bin/kingbase-doctor"
-    ],
-    "config": {
-        "sort-packages": true
+    "scripts-descriptions": {
+        "test": "Run the three-mode KingbaseES delivery suite against dedicated test databases."
     }
 }
