@@ -433,8 +433,8 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "method": "testSqlsrvUpdateOptions",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
-      "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerWriteOptionsTest.php",
+      "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerWriteOptionsTest",
       "body_sha256": "1c0fd0be0e2584274f561acbfebf76342c6c7cfd52ae1bbb11d1d38ba94d6752",
       "new_method": "testSqlServerUpdateOptions"
     },
@@ -443,8 +443,8 @@
       "old_file": "tests/thinkphp3.2.5/sql-generation-execution/StatementGenerationTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
       "method": "testSqlsrvDeleteOptions",
-      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
-      "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
+      "new_file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerWriteOptionsTest.php",
+      "new_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerWriteOptionsTest",
       "body_sha256": "de6b1490274f2ade96dd905c7167816f47fb900601ce51817c1e89922875428a",
       "new_method": "testSqlServerDeleteOptions"
     },
@@ -462,8 +462,8 @@
       "old_file": "tests/thinkphp3.2.5/transaction-data-types/TransactionControlTest.php",
       "old_class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\TransactionControlTest",
       "method": "testMysqlFailedWriteRollback",
-      "new_file": "tests/thinkphp3.2.5/framework-regression/shared/TransactionControlTest.php",
-      "new_class": "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\TransactionControlTest",
+      "new_file": "tests/thinkphp3.2.5/framework-regression/mysql/MySqlFailedWriteRollbackTest.php",
+      "new_class": "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\MySqlFailedWriteRollbackTest",
       "body_sha256": "8110925338bd67a0d40b8cf14e96cfac2d15a9c670559d53c1cc719c78ff8c03",
       "new_method": "testMySqlFailedWriteRollback"
     },

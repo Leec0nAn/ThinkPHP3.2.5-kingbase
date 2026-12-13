@@ -23,8 +23,8 @@ curl -fL https://getcomposer.org/download/2.2.31/composer.phar \
 
 php5.6 -d "extension=./kingbase-driver/pdo_kdb.so" \
   /tmp/kingbase-composer-2.2.31.phar create-project \
-  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.4/packages.json \
-  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.4
+  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.5/packages.json \
+  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.5
 ```
 
 在新建的 `thinkphp32-kingbase-test/` 目录打开终端，下载 PHPUnit：

@@ -45,4 +45,14 @@ trait TransactionWriteScenario
         $this->assertEquals($expectedId, $values[0]);
         $this->assertSame($expectedLabel, $values[1]);
     }
+
+    private function labelsById(array $rows)
+    {
+        $labels = array();
+        foreach ($rows as $row) {
+            $row = array_change_key_case($row, CASE_LOWER);
+            $labels[(int) $row['id']] = $row['label'];
+        }
+        return $labels;
+    }
 }

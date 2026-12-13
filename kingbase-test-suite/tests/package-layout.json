@@ -506,6 +506,7 @@
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/oracle/OracleMetadataTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\TransactionControlTest": "tests/thinkphp3.2.5/framework-regression/shared/TransactionControlTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\MySqlFailedWriteRollbackTest": "tests/thinkphp3.2.5/framework-regression/mysql/MySqlFailedWriteRollbackTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlBlobTest": "tests/thinkphp3.2.5/transaction-data-types/MySqlBlobTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ResultTypeCompatibilityTest": "tests/thinkphp3.2.5/transaction-data-types/ResultTypeCompatibilityTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\CustomFunctionTest": "tests/thinkphp3.2.5/non-requirement/CustomFunctionTest.php",
@@ -567,6 +568,7 @@
     "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\OracleResultValuesTest": "tests/thinkphp3.2.5/framework-regression/oracle/OracleResultValuesTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\OracleClobReturnTypeBoundaryTest": "tests/thinkphp3.2.5/non-requirement/OracleClobReturnTypeBoundaryTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerWriteOptionsTest": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerWriteOptionsTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlReplaceWriteTest": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlReplaceWriteTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\ConnectionLifecycleRegressionTest": "tests/thinkphp3.2.5/framework-regression/shared/ConnectionLifecycleRegressionTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\OracleAndSqlServerBuiltinFunctionTest": "tests/thinkphp3.2.5/non-requirement/OracleAndSqlServerBuiltinFunctionTest.php",
@@ -875,14 +877,14 @@
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest::testSqlsrvUpdateOptions": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
-      "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerWriteOptionsTest.php",
+      "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerWriteOptionsTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest::testSqlsrvDeleteOptions": {
-      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementGenerationTest.php",
-      "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementGenerationTest",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/sqlserver/SqlServerWriteOptionsTest.php",
+      "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerWriteOptionsTest",
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
@@ -893,8 +895,8 @@
       "package_role": "adapter-points"
     },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\TransactionControlTest::testMysqlFailedWriteRollback": {
-      "file": "tests/thinkphp3.2.5/framework-regression/shared/TransactionControlTest.php",
-      "class": "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\TransactionControlTest",
+      "file": "tests/thinkphp3.2.5/framework-regression/mysql/MySqlFailedWriteRollbackTest.php",
+      "class": "KingbaseTestSuite\\ThinkPHP32\\FrameworkRegression\\MySqlFailedWriteRollbackTest",
       "group": "framework-regression",
       "package_role": "framework-regression"
     },

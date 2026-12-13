@@ -94,7 +94,8 @@ function suiteMatches(array $row, array $options, array $modes)
         && (!isset($row['replaces_official']) || ($options['case'] !== $row['replaces_official']
             && $options['case'] . '@' . $row['framework'] !== $row['replaces_official']))) return false;
     if (isset($options['class']) && $options['class'] !== pathinfo($row['file'], PATHINFO_FILENAME)
-        && ltrim($options['class'], '\\') !== $row['klass']) {
+        && ltrim($options['class'], '\\') !== $row['klass']
+        && (!isset($row['legacy_class']) || ltrim($options['class'], '\\') !== $row['legacy_class'])) {
         $previousClass = isset($row['previous_class']) ? $row['previous_class'] : '';
         $previousName = substr(strrchr('\\' . $previousClass, '\\'), 1);
         if (ltrim($options['class'], '\\') !== $previousClass && $options['class'] !== $previousName) return false;
