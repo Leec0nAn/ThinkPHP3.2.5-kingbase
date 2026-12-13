@@ -130,10 +130,10 @@
           "relationship": "PARTIAL_REFERENCE"
         }
       ],
-      "title": "读取Oracle字段名及类型",
+      "title": "读取 Oracle 大写列的字段名、类型、可空及主键标记",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.ConnectionMetadataTest::testReadFieldNames",
-      "sha256": "164432bed27d081b09523ec99524b4974435c29179850b57d78104b6f717eb0e",
+      "sha256": "925e15005489d677b8ec1ab1b628dfbdcad47dcad45f5d7c1b88635d0cd4e695",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleFieldListAdapterTest",
       "group": "adapter-points",
       "package_role": "adapter-points",
@@ -225,7 +225,7 @@
       "title": "按主键读取记录",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testFindByPrimaryKey",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -248,7 +248,7 @@
       "title": "仅查询指定字段",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testSelectProjection",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -271,7 +271,7 @@
       "title": "查询字段使用显式别名",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testFieldAlias",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -294,7 +294,7 @@
       "title": "等值条件查询",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testWhereEqual",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -317,7 +317,7 @@
       "title": "年龄范围条件",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testWhereGreaterThan",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -340,7 +340,7 @@
       "title": "IN列表条件",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testWhereIn",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -363,7 +363,7 @@
       "title": "NOT IN列表条件",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testWhereNotIn",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -386,7 +386,7 @@
       "title": "BETWEEN区间条件",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testWhereBetween",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -409,7 +409,7 @@
       "title": "LIKE匹配姓名",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testWhereLike",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -432,7 +432,7 @@
       "title": "IS NULL条件查询",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testWhereNull",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -455,7 +455,7 @@
       "title": "IS NOT NULL条件查询",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testWhereNotNull",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -478,7 +478,7 @@
       "title": "AND组合条件",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testWhereAnd",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -501,7 +501,7 @@
       "title": "OR组合条件",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testWhereOr",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -524,7 +524,7 @@
       "title": "查询数值计算表达式",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testRawExpression",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -547,7 +547,7 @@
       "title": "无匹配记录返回",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.QueryExpressionTest::testNoMatchingRows",
-      "sha256": "e8c24989fb9196790b8e679562079c32e1e709c88eeb718698cfdab664fb19c0",
+      "sha256": "de38a7914eadc45101b99b423332b56d20c1e463416f0cff03e37d2bb814bef8",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleQueryExpressionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -570,7 +570,7 @@
       "title": "统计记录数",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testCount",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -593,7 +593,7 @@
       "title": "统计年龄总和",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testSum",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -616,7 +616,7 @@
       "title": "统计平均年龄",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testAverage",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -639,7 +639,7 @@
       "title": "统计最小年龄",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testMinimum",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -662,7 +662,7 @@
       "title": "统计最大年龄",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testMaximum",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -685,7 +685,7 @@
       "title": "分组聚合及HAVING过滤",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testGroupHaving",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -708,7 +708,7 @@
       "title": "去重查询分组编号",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testDistinct",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -731,7 +731,7 @@
       "title": "内连接读取分组名称",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testInnerJoin",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -754,7 +754,7 @@
       "title": "左连接保留无匹配分组",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testLeftJoin",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -777,7 +777,7 @@
       "title": "同时关联分组表与成绩表",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testMultipleJoins",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -800,7 +800,7 @@
       "title": "生成并执行Oracle子查询",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testSubQuery",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -823,7 +823,7 @@
       "title": "执行Oracle UNION ALL查询",
       "scope_note": "原Oracle模板未消费union选项；本方法只验证公开query执行Oracle UNION ALL，不宣称构造器union支持。",
       "id": "thinkphp3.2.5.oracle.AggregateJoinTest::testUnionAll",
-      "sha256": "c8981625dfd45699897c2602686c6979d9544d72bf39115d737bf38512f35631",
+      "sha256": "89ad3d8ffb953fce7b3d244c549cb7966a4b77fa24fcdd5bd58aed76336c17d3",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleAggregateJoinTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -938,7 +938,7 @@
       "title": "显式主键新增记录",
       "scope_note": "Oracle新增后主键读取异常由modeCall原样保留，失败时runner仍独立核查是否已落库。",
       "id": "thinkphp3.2.5.oracle.WriteTransactionTest::testInsertExplicitPrimaryKey",
-      "sha256": "f2fc422c347cb10a88b7033690f67b8571a003796b2ca76dd6f350b588fe6bc2",
+      "sha256": "6580e79dfce95a1ef77f9df5901e5c37aa71f39f664832e10392b0395a77061d",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleWriteTransactionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -961,7 +961,7 @@
       "title": "按主键条件修改姓名",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.WriteTransactionTest::testUpdateByCondition",
-      "sha256": "f2fc422c347cb10a88b7033690f67b8571a003796b2ca76dd6f350b588fe6bc2",
+      "sha256": "6580e79dfce95a1ef77f9df5901e5c37aa71f39f664832e10392b0395a77061d",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleWriteTransactionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -984,7 +984,7 @@
       "title": "删除指定主键记录",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.WriteTransactionTest::testDeleteByPrimaryKey",
-      "sha256": "f2fc422c347cb10a88b7033690f67b8571a003796b2ca76dd6f350b588fe6bc2",
+      "sha256": "6580e79dfce95a1ef77f9df5901e5c37aa71f39f664832e10392b0395a77061d",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleWriteTransactionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1030,7 +1030,7 @@
       "title": "使用原表达式规则修改数值",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.WriteTransactionTest::testExpressionUpdate",
-      "sha256": "f2fc422c347cb10a88b7033690f67b8571a003796b2ca76dd6f350b588fe6bc2",
+      "sha256": "6580e79dfce95a1ef77f9df5901e5c37aa71f39f664832e10392b0395a77061d",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleWriteTransactionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1053,7 +1053,7 @@
       "title": "事务提交保留修改",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.WriteTransactionTest::testCommit",
-      "sha256": "f2fc422c347cb10a88b7033690f67b8571a003796b2ca76dd6f350b588fe6bc2",
+      "sha256": "6580e79dfce95a1ef77f9df5901e5c37aa71f39f664832e10392b0395a77061d",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleWriteTransactionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1076,7 +1076,7 @@
       "title": "事务回滚撤销修改",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.WriteTransactionTest::testRollback",
-      "sha256": "f2fc422c347cb10a88b7033690f67b8571a003796b2ca76dd6f350b588fe6bc2",
+      "sha256": "6580e79dfce95a1ef77f9df5901e5c37aa71f39f664832e10392b0395a77061d",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleWriteTransactionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1099,7 +1099,7 @@
       "title": "事务内重复主键失败后回滚",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.WriteTransactionTest::testRollbackOnDuplicateKey",
-      "sha256": "f2fc422c347cb10a88b7033690f67b8571a003796b2ca76dd6f350b588fe6bc2",
+      "sha256": "6580e79dfce95a1ef77f9df5901e5c37aa71f39f664832e10392b0395a77061d",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleWriteTransactionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1122,7 +1122,7 @@
       "title": "执行失败后继续有效查询",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.WriteTransactionTest::testFailureRecovery",
-      "sha256": "f2fc422c347cb10a88b7033690f67b8571a003796b2ca76dd6f350b588fe6bc2",
+      "sha256": "6580e79dfce95a1ef77f9df5901e5c37aa71f39f664832e10392b0395a77061d",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleWriteTransactionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1145,7 +1145,7 @@
       "title": "查询不存在字段时报告失败",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.WriteTransactionTest::testInvalidQuery",
-      "sha256": "f2fc422c347cb10a88b7033690f67b8571a003796b2ca76dd6f350b588fe6bc2",
+      "sha256": "6580e79dfce95a1ef77f9df5901e5c37aa71f39f664832e10392b0395a77061d",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleWriteTransactionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1168,7 +1168,7 @@
       "title": "命名参数查询",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.WriteTransactionTest::testParameterBinding",
-      "sha256": "f2fc422c347cb10a88b7033690f67b8571a003796b2ca76dd6f350b588fe6bc2",
+      "sha256": "6580e79dfce95a1ef77f9df5901e5c37aa71f39f664832e10392b0395a77061d",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleWriteTransactionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1191,7 +1191,7 @@
       "title": "缺少占位符绑定时报告失败",
       "scope_note": "Oracle语法迁移，保留框架原始接口返回并单独断言业务值；结果以实际三组执行报告为准。",
       "id": "thinkphp3.2.5.oracle.WriteTransactionTest::testBindingFailure",
-      "sha256": "f2fc422c347cb10a88b7033690f67b8571a003796b2ca76dd6f350b588fe6bc2",
+      "sha256": "6580e79dfce95a1ef77f9df5901e5c37aa71f39f664832e10392b0395a77061d",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleWriteTransactionTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1398,7 +1398,7 @@
       ],
       "scope_note": "只使用本框架原有公开能力，原始返回由modeCall/modeRecord保留，业务断言与三组强类型比较分开。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testManyToManyByParent",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1421,7 +1421,7 @@
       ],
       "scope_note": "使用原RelationModel condition，不宣称wherePivot同名方法。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testManyToManyPivotCondition",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1444,7 +1444,7 @@
       ],
       "scope_note": "只使用本框架原有公开能力，原始返回由modeCall/modeRecord保留，业务断言与三组强类型比较分开。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testHasManyIncludingEmpty",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1467,7 +1467,7 @@
       ],
       "scope_note": "通过原as_fields展开，不引入ThinkORM bindAttr接口。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testBindRelatedName",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1490,7 +1490,7 @@
       ],
       "scope_note": "只使用本框架原有公开能力，原始返回由modeCall/modeRecord保留，业务断言与三组强类型比较分开。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testOneToOneRelation",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1513,7 +1513,7 @@
       ],
       "scope_note": "只比较一层关联结果，不声称with批量预加载或N+1优化。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testMultipleParentsWithOneLevelRelation",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1536,7 +1536,7 @@
       ],
       "scope_note": "只使用本框架原有公开能力，原始返回由modeCall/modeRecord保留，业务断言与三组强类型比较分开。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testSelfChildren",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1559,7 +1559,7 @@
       ],
       "scope_note": "只使用本框架原有公开能力，原始返回由modeCall/modeRecord保留，业务断言与三组强类型比较分开。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testSelfParent",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1582,7 +1582,7 @@
       ],
       "scope_note": "不把一层关联扩展成任意深度递归加载。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testRootWithOneLevelChildren",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1605,7 +1605,7 @@
       ],
       "scope_note": "只使用本框架原有公开能力，原始返回由modeCall/modeRecord保留，业务断言与三组强类型比较分开。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testModelAggregate",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1628,7 +1628,7 @@
       ],
       "scope_note": "只使用本框架原有公开能力，原始返回由modeCall/modeRecord保留，业务断言与三组强类型比较分开。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testRightJoin",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1651,7 +1651,7 @@
       ],
       "scope_note": "只使用本框架原有公开能力，原始返回由modeCall/modeRecord保留，业务断言与三组强类型比较分开。",
       "id": "thinkphp3.2.5.oracle.OracleRelationSupplementTest::testJoinOnAndWhere",
-      "sha256": "df310961dc1f762ca8bf16ed0c540baff3adb51a2df60b6f6048620775ce28c1",
+      "sha256": "2b3220ec263ec03c2875585005f6dc31655e9aac6087eae8b15357b5b195b3ea",
       "klass": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\Oracle\\OracleModelRelationTest",
       "group": "framework-regression",
       "package_role": "framework-regression",
@@ -1682,7 +1682,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testConnectionReuse",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -1710,7 +1710,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testCloseReconnect",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -1738,7 +1738,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testGetTables",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -1766,7 +1766,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testGetFields",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -1794,7 +1794,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testDefaultMetadata",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -1880,7 +1880,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testInvalidQuery",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -1908,7 +1908,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testSelectAll",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -1936,7 +1936,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testFindByPrimaryKey",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -1964,7 +1964,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testEqualCondition",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -1992,7 +1992,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testGreaterCondition",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2020,7 +2020,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testInCondition",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2048,7 +2048,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testNotInCondition",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2076,7 +2076,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testBetweenCondition",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2104,7 +2104,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testLikeCondition",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2132,7 +2132,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testNullCondition",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2160,7 +2160,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testNotNullCondition",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2188,7 +2188,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testOrCondition",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2216,7 +2216,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testFieldProjection",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2244,7 +2244,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testFieldAlias",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2272,7 +2272,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testDistinctField",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2300,7 +2300,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testBoundCondition",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2328,7 +2328,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testOrderAscending",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2356,7 +2356,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testOrderDescending",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2384,7 +2384,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testLimitOffset",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2412,7 +2412,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testPage",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2440,7 +2440,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testCount",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2468,7 +2468,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testSum",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2496,7 +2496,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testAverage",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2524,7 +2524,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testMinimum",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2552,7 +2552,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testMaximum",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2580,7 +2580,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testGroupCount",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2608,7 +2608,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testHaving",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2636,7 +2636,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testInnerJoin",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2664,7 +2664,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testLeftJoin",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2692,7 +2692,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testSubQuery",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2720,7 +2720,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testUnion",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2748,7 +2748,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testMultipleJoins",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2776,7 +2776,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testInsert",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2804,7 +2804,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testBatchInsert",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2832,7 +2832,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testUpdate",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2860,7 +2860,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testDelete",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2888,7 +2888,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testExplicitPrimaryKey",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2916,7 +2916,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testIdentityReturn",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2944,7 +2944,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testIncrement",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -2972,7 +2972,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testDecrement",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3000,7 +3000,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testDuplicateFailure",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3028,7 +3028,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testCommit",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3056,7 +3056,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testRollback",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3084,7 +3084,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testFailedWriteRollback",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3112,7 +3112,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testRecoveryAfterRollback",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3140,7 +3140,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testModelCreate",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3168,7 +3168,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testModelUpdate",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3196,7 +3196,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testModelDelete",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3224,7 +3224,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testModelDataObject",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3252,7 +3252,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testModelFieldAllowList",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3280,7 +3280,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testModelInsertEvents",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3308,7 +3308,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testModelUpdateEvents",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {
@@ -3336,7 +3336,7 @@
       "state": "NOT_RUN",
       "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testModelRelation",
-      "sha256": "42b0ab86af3d9625947391493dde0cd900df2172898ca4a92c0614ffce4a0fb6",
+      "sha256": "93e05f686a268dfcf6a5dabb619a7aef4b07adec080057233875a3f3f668a957",
       "package_role": "framework-regression"
     },
     {

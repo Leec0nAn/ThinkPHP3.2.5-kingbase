@@ -13,19 +13,6 @@ abstract class ConnectionLifecycleFixture29755d00 extends \KingbaseTestSuite\Sup
         return $values[0];
     }
 
-    protected function scalarSql($context)
-    {
-        return $context->mode() === 'oracle' ? 'SELECT 1 FROM dual' : 'SELECT 1';
-    }
-
-
-
-
-
-
-
-
-
     protected function readServerMode(\PDO $pdo)
     {
         $statement = $pdo->query("SELECT current_setting('database_mode', true)");

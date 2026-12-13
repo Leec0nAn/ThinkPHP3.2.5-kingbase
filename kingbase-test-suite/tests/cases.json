@@ -1068,7 +1068,7 @@
       "execution": "integration",
       "title": "复用数据库连接",
       "section": "连接与会话",
-      "sha256": "a8d16810098a5b1644aeb4ad5b181178f24e3578d256cdaab4f3c85bfb14bb6f",
+      "sha256": "b0618bcc90ee410657f1aefbf975100f61071dcc6d5d1a2abde6252b01451398",
       "original_id": "2.2.2",
       "source_references": [],
       "package_role": "framework-regression",
@@ -1359,7 +1359,7 @@
       "execution": "integration",
       "title": "Oracle非空标记读取",
       "section": "元数据与主键",
-      "sha256": "4780e1e2f62157fc7019744d943e56eceb5e55450c22a6012100a259e8aa9960",
+      "sha256": "b1a9726711db3f1ba0594b09b44d20c08fdec45eafbea7acdfc62f6fe4d43dea",
       "original_id": "2.4.5",
       "source_references": [],
       "package_role": "adapter-points"
@@ -1380,9 +1380,9 @@
       "group": "adapter-points",
       "kind": "supplemental",
       "execution": "integration",
-      "title": "Oracle主键标记读取",
+      "title": "Oracle 带引号的小写列字段名、类型、可空及主键标记读取",
       "section": "元数据与主键",
-      "sha256": "4780e1e2f62157fc7019744d943e56eceb5e55450c22a6012100a259e8aa9960",
+      "sha256": "b1a9726711db3f1ba0594b09b44d20c08fdec45eafbea7acdfc62f6fe4d43dea",
       "original_id": "2.4.6",
       "source_references": [],
       "package_role": "adapter-points"
@@ -1405,7 +1405,7 @@
       "execution": "integration",
       "title": "默认Schema同名表字段隔离",
       "section": "元数据与主键",
-      "sha256": "4780e1e2f62157fc7019744d943e56eceb5e55450c22a6012100a259e8aa9960",
+      "sha256": "b1a9726711db3f1ba0594b09b44d20c08fdec45eafbea7acdfc62f6fe4d43dea",
       "original_id": "2.4.7",
       "source_references": [],
       "package_role": "adapter-points"
@@ -4642,7 +4642,7 @@
       "execution": "integration",
       "title": "数据库查询与新增、修改、删除：testColumn",
       "section": "数据库管理与查询",
-      "sha256": "3ca67d2edd9ff3baf1e7ad7b4eb68ff403430c2e3900d0fb23a9520b566d92c8",
+      "sha256": "ea19a53919b3c4cea35f83bc7f1886a15a6bd9301f116914a58805593898242d",
       "original_id": null,
       "source_references": [
         {
@@ -4672,7 +4672,7 @@
       "execution": "integration",
       "title": "数据库查询与新增、修改、删除：testWhereIn",
       "section": "数据库管理与查询",
-      "sha256": "3ca67d2edd9ff3baf1e7ad7b4eb68ff403430c2e3900d0fb23a9520b566d92c8",
+      "sha256": "ea19a53919b3c4cea35f83bc7f1886a15a6bd9301f116914a58805593898242d",
       "original_id": null,
       "source_references": [
         {
@@ -4702,7 +4702,7 @@
       "execution": "integration",
       "title": "数据库查询与新增、修改、删除：testException",
       "section": "数据库管理与查询",
-      "sha256": "3ca67d2edd9ff3baf1e7ad7b4eb68ff403430c2e3900d0fb23a9520b566d92c8",
+      "sha256": "ea19a53919b3c4cea35f83bc7f1886a15a6bd9301f116914a58805593898242d",
       "original_id": null,
       "source_references": [
         {
@@ -4732,7 +4732,7 @@
       "execution": "integration",
       "title": "数据库查询与新增、修改、删除：testPaginate",
       "section": "数据库管理与查询",
-      "sha256": "3ca67d2edd9ff3baf1e7ad7b4eb68ff403430c2e3900d0fb23a9520b566d92c8",
+      "sha256": "ea19a53919b3c4cea35f83bc7f1886a15a6bd9301f116914a58805593898242d",
       "original_id": null,
       "source_references": [
         {
@@ -4762,7 +4762,7 @@
       "execution": "integration",
       "title": "数据库查询与新增、修改、删除：testAggregate",
       "section": "数据库管理与查询",
-      "sha256": "3ca67d2edd9ff3baf1e7ad7b4eb68ff403430c2e3900d0fb23a9520b566d92c8",
+      "sha256": "ea19a53919b3c4cea35f83bc7f1886a15a6bd9301f116914a58805593898242d",
       "original_id": null,
       "source_references": [
         {
@@ -6112,7 +6112,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testSimpleJoin",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6142,7 +6142,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testLeftJoin",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6172,7 +6172,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testRightJoin",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6202,7 +6202,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testMultipleJoins",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6232,7 +6232,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testSubQuery",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6262,7 +6262,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testComplexWhere",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6292,7 +6292,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testAggregateQueries",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6322,7 +6322,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testWindowFunctions",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6352,7 +6352,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testUnionQueries",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6382,7 +6382,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testRawExpressions",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6412,7 +6412,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testComplexJoinWithConditions",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6442,7 +6442,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testLimitWithOffset",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6472,7 +6472,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testDistinctQuery",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6502,7 +6502,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testFieldAlias",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6532,7 +6532,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testBuildSqlMethod",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -6562,7 +6562,7 @@
       "execution": "integration",
       "title": "查询条件、表达式与高级查询构造：testTransactionWithQueryBuilder",
       "section": "数据库管理与查询",
-      "sha256": "da1e4615608b6ffa921d7d45124656717462cbf9de57b09fd53b3e2ec81187b0",
+      "sha256": "f0756e04bb1c4b67975a46240a8aef9a62112b35907d3b02aa3b176386a85550",
       "original_id": null,
       "source_references": [
         {
@@ -7939,7 +7939,7 @@
       "execution": "integration",
       "title": "Oracle 字段显式数值与字符默认值",
       "section": "元数据与主键",
-      "sha256": "4780e1e2f62157fc7019744d943e56eceb5e55450c22a6012100a259e8aa9960",
+      "sha256": "b1a9726711db3f1ba0594b09b44d20c08fdec45eafbea7acdfc62f6fe4d43dea",
       "original_id": null,
       "source_references": [],
       "package_role": "adapter-points"

@@ -8,6 +8,10 @@
   },
   "rules": {
     "thinkphp3.2.5/mysql": {
+      "core.thinkphp3.2.5.ConnectionTest::testConnectionReuse@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "共用连接复用用例已通过连续查询核对实际 PDO 和服务端会话。"
+      },
       "2.1.1@thinkphp3.2.5": {
         "exclude": true,
         "reason": "统一入口装载和物理连接用例已覆盖组件选择及 PDO_KDB 驱动检查。"
@@ -118,6 +122,18 @@
       }
     },
     "thinkphp3.2.5/oracle": {
+      "thinkphp3.2.5.oracle.ConnectionMetadataTest::testConnectionCreation": {
+        "exclude": true,
+        "reason": "物理连接用例已检查 PDO 驱动、实际数据库和兼容模式。"
+      },
+      "thinkphp3.2.5.oracle.ConnectionMetadataTest::testConnectionReuse": {
+        "exclude": true,
+        "reason": "共用连接复用用例已通过连续查询核对实际 PDO 和服务端会话。"
+      },
+      "thinkphp3.2.5.oracle.ConnectionMetadataTest::testReconnectAfterClose": {
+        "exclude": true,
+        "reason": "关闭重连用例已验证再次查询时自动建立新连接和服务端会话。"
+      },
       "2.1.1@thinkphp3.2.5": {
         "exclude": true,
         "reason": "统一入口装载和物理连接用例已覆盖组件选择及 PDO_KDB 驱动检查。"
@@ -137,6 +153,18 @@
       "adapter.connection.unreachable@thinkphp3.2.5": {
         "exclude": true,
         "reason": "测试使用本地不监听的端口，连接失败发生在模式识别前；同一路径只运行一次。"
+      },
+      "2.4.5@thinkphp3.2.5": {
+        "exclude": true,
+        "reason": "2.4.6 对同一带引号的小写列结构一次读取并核对列名、类型、可空及主键标记；本用例保留用于单项回归。"
+      },
+      "thinkphp3.2.5.oracle.ConnectionMetadataTest::testReadNullableFlags": {
+        "exclude": true,
+        "reason": "testReadFieldNames 已在同一大写列结构中核对非空列和可空列；本用例保留用于单项回归。"
+      },
+      "thinkphp3.2.5.oracle.ConnectionMetadataTest::testReadPrimaryKey": {
+        "exclude": true,
+        "reason": "testReadFieldNames 已在同一大写列结构中核对主键列和普通列；本用例保留用于单项回归。"
       },
       "regression.oracle.union-both-queries@thinkphp3.2.5": {
         "exclude": true,
@@ -172,6 +200,18 @@
       }
     },
     "thinkphp3.2.5/sqlserver": {
+      "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testFailedWriteRollback": {
+        "exclude": true,
+        "reason": "testRecoveryAfterRollback 已在恢复写入前独立核对未提交记录被撤销，保留相同的写入失败和回滚验证。"
+      },
+      "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testConnectionReuse": {
+        "exclude": true,
+        "reason": "共用连接复用用例已通过连续查询核对实际 PDO 和服务端会话。"
+      },
+      "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testCloseReconnect": {
+        "exclude": true,
+        "reason": "关闭重连用例已验证再次查询时自动建立新连接和服务端会话。"
+      },
       "2.1.1@thinkphp3.2.5": {
         "exclude": true,
         "reason": "统一入口装载和物理连接用例已覆盖组件选择及 PDO_KDB 驱动检查。"

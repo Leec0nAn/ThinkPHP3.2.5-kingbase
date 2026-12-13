@@ -152,8 +152,9 @@ class OracleModelRelationTest extends \KingbaseTestSuite\Support\ThinkPHP32TestC
     public function testRightJoin()
     {
         $groups=$this->groupTable(); $q=$this->modeTable($this->table);
-        $rows=$this->rowsCall('right_join',function() use($q,$groups) { return $q->alias('U')->join($groups.' G ON U.GROUP_ID=G.ID','RIGHT')->field('G.ID,U.NAME')->order('G.ID ASC,U.ID ASC')->select(); });
-        $this->assertCount(4,$rows); $this->assertSame(3,(int)$rows[3]['id']); $this->assertSame(null,$rows[3]['name']);
+        $rows=$this->rowsCall('right_join',function() use($q,$groups) { return $q->alias('U')->join($groups.' G ON U.GROUP_ID=G.ID','RIGHT')->field('G.ID AS "GROUP_KEY",U.ID AS "USER_ID",U.NAME')->order('G.ID ASC,U.ID ASC')->select(); });
+        $this->assertCount(4,$rows); $this->assertSame(3,(int)$rows[3]['group_key']);
+        $this->assertSame(null,$rows[3]['user_id']); $this->assertSame(null,$rows[3]['name']);
     }
 
     /** 联表ON和WHERE条件组合。 */

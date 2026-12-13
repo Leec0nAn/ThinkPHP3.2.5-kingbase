@@ -62,7 +62,9 @@ class OracleWriteTransactionTest extends WriteTransactionFixturee165e188
                 $this->modeCall('transaction_rollback',function() use($c) { return $c->rollback(); });
             }
         } catch(\Exception $error) { $c->rollback(); throw $error; }
-        $rows=$this->modeStored($this->table); $this->assertSame($expectedAge,(int)$rows[0]['age']);
+        $this->modeVerifyFinalRows($this->table, function ($rows) use ($expectedAge) {
+            $this->assertSame($expectedAge, (int) $rows[0]['age']);
+        });
     }
 
     /** 事务内重复主键失败后回滚。 */
@@ -76,7 +78,10 @@ class OracleWriteTransactionTest extends WriteTransactionFixturee165e188
             $q=$this->modeTable($this->table); $data=$this->fieldData(array('id'=>1,'name'=>'duplicate'));
             $this->assertOperationFails('duplicate_in_transaction',function() use($q,$data) { return $q->add($data); });
         } finally { $this->modeCall('rollback_after_failure',function() use($c) { return $c->rollback(); }); }
-        $rows=$this->modeStored($this->table); $this->assertSame(21,(int)$rows[0]['age']); $this->assertCount(3,$rows);
+        $this->modeVerifyFinalRows($this->table, function ($rows) {
+            $this->assertSame(21, (int) $rows[0]['age']);
+            $this->assertCount(3, $rows);
+        });
     }
 
     /** 执行失败后继续有效查询。 */

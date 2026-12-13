@@ -143,19 +143,16 @@ class SqlServerCoreTest extends SqlServerCoreFixturefe0d11e5
     /** 指定投影列不混入其他字段。 */
     public function testFieldProjection()
     {
-        $this->assertSqlServerOrderedRows('field_projection', 'id ASC', array(1, 2, 3), function ($query) {
-            return $query->field('id,name');
-        }, null, function ($rows) {
-            $this->assertSame('alice', $rows[0]['name']);
-            foreach ($rows as $row) {
-                $this->assertTrue(array_key_exists('id', $row));
-                $this->assertTrue(array_key_exists('name', $row));
-                foreach (array('age','score','status','group_id','payload','created_at') as $field) {
-                    $this->assertFalse(array_key_exists($field, $row));
-                }
-            }
-        });
+        $namesById = array(1 => 'alice', 2 => 'bob', 3 => 'carol');
         // 原Sqlsrv分页模板会公开ROW_NUMBER，原始结果仍完整记录；不将其当作未指定业务字段。
+        $this->assertQueryProjection(function () {
+            return $this->rows('field_projection', function () {
+                return $this->selectQueryRows($this->modeTable($this->table)->field('id,name'), 'id ASC');
+            });
+        }, $namesById, array('row_number'));
+        $this->assertModelGetField(function () {
+            return $this->modeTable($this->table);
+        }, $namesById, 2);
     }
 
     /** 字段别名返回。 */
@@ -167,7 +164,7 @@ class SqlServerCoreTest extends SqlServerCoreFixturefe0d11e5
                 return $this->selectQueryRows($query, 'number ASC');
             });
             return $rows[0];
-        }, 'number', 2, 'display_name', 'bob', array('name'));
+        }, 'number', 2, 'display_name', 'bob', array('id', 'name'));
     }
 
     /** DISTINCT去重。 */
@@ -296,6 +293,7 @@ class SqlServerCoreTest extends SqlServerCoreFixturefe0d11e5
         $self=$this; $g=$this->groups();
         $rows=$this->rows('join_left',function() use($self,$g) { return $self->modeTable($g)->alias('g')->join($self->qt($self->table).' u ON g.id=u.group_id','LEFT')->field('g.id AS group_key,u.id AS user_id,u.name')->order('group_key ASC,user_id ASC')->select(); });
         $this->assertCount(4,$rows); $this->assertSame(3,(int)$rows[3]['group_key']); $this->assertSame(null,$rows[3]['user_id']);
+        $this->assertSame(null,$rows[3]['name']);
     }
 
     /** 派生表子查询。 */
@@ -428,7 +426,10 @@ class SqlServerCoreTest extends SqlServerCoreFixturefe0d11e5
             $this->recordTransactionWrite('transaction_insert', $sql);
             $this->modeCall('commit',function() use($self) { return $self->context()->commit(); });
         } catch(\Exception $error) { $this->context()->rollback(); throw $error; }
-        $rows=$this->modeStored($this->table); $this->assertSame(array(1,2,3,4),$this->ids($rows)); $this->assertSame('committed',$rows[3]['name']);
+        $this->modeVerifyFinalRows($this->table, function ($rows) {
+            $this->assertSame(array(1,2,3,4), $this->ids($rows));
+            $this->assertSame('committed', $rows[3]['name']);
+        });
     }
 
     /** 事务回滚撤销新增记录。 */
@@ -438,7 +439,9 @@ class SqlServerCoreTest extends SqlServerCoreFixturefe0d11e5
         $this->withRolledBackTransaction(function () use ($sql) {
             $this->recordTransactionWrite('transaction_insert', $sql);
         });
-        $this->assertSame(array(1,2,3),$this->ids($this->modeStored($this->table)));
+        $this->modeVerifyFinalRows($this->table, function ($rows) {
+            $this->assertSame(array(1,2,3), $this->ids($rows));
+        });
     }
 
     /** 事务内写入失败后回滚全部未提交写入。 */
@@ -463,8 +466,14 @@ class SqlServerCoreTest extends SqlServerCoreFixturefe0d11e5
             $this->recordTransactionWrite('pending_insert', $pending);
             $this->expectFailure('transaction_duplicate',function() use($self,$bad) { return $self->context()->execute($bad); });
         });
+        // 先独立确认未提交的记录已撤销，再复用同一连接写入相同主键。
+        $this->assertSame(array(1,2,3), $this->ids($this->modeStored($this->table)));
         $result=$this->recordTransactionWrite('recovered_insert', $good);
-        $rows=$this->modeStored($this->table); $this->assertSame(array(1,2,3,4),$this->ids($rows)); $this->assertSame('recovered',$rows[3]['name']); $this->assertSame(1,$result);
+        $this->modeVerifyFinalRows($this->table, function ($rows) use ($result) {
+            $this->assertSame(array(1,2,3,4), $this->ids($rows));
+            $this->assertSame('recovered', $rows[3]['name']);
+            $this->assertSame(1, $result);
+        });
     }
 
     private function withRolledBackTransaction(callable $exercise)

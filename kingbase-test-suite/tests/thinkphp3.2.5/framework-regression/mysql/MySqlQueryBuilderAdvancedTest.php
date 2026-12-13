@@ -22,14 +22,16 @@ class MySqlQueryBuilderAdvancedTest extends \KingbaseTestSuite\Support\ThinkPHP3
     public function testLeftJoin()
     {
         $rows=$this->model($this->groups)->alias('g')->join($this->context()->quoteIdentifier($this->table).' u ON g.id=u.group_id','LEFT')
-            ->field('g.id,u.name')->order('g.id ASC,u.id ASC')->select();
-        $this->assertCount(4,$rows); $this->assertSame(3,(int)$rows[3]['id']); $this->assertSame(null,$rows[3]['name']);
+            ->field('g.id AS group_key,u.id AS user_id,u.name')->order('g.id ASC,u.id ASC')->select();
+        $this->assertCount(4,$rows); $this->assertSame(3,(int)$rows[3]['group_key']);
+        $this->assertSame(null,$rows[3]['user_id']); $this->assertSame(null,$rows[3]['name']);
     }
     public function testRightJoin()
     {
         $rows=$this->model()->alias('u')->join($this->context()->quoteIdentifier($this->groups).' g ON u.group_id=g.id','RIGHT')
-            ->field('g.id,u.name')->order('g.id ASC,u.id ASC')->select();
-        $this->assertCount(4,$rows); $this->assertSame(3,(int)$rows[3]['id']); $this->assertSame(null,$rows[3]['name']);
+            ->field('g.id AS group_key,u.id AS user_id,u.name')->order('g.id ASC,u.id ASC')->select();
+        $this->assertCount(4,$rows); $this->assertSame(3,(int)$rows[3]['group_key']);
+        $this->assertSame(null,$rows[3]['user_id']); $this->assertSame(null,$rows[3]['name']);
     }
     public function testMultipleJoins()
     {
@@ -87,7 +89,8 @@ class MySqlQueryBuilderAdvancedTest extends \KingbaseTestSuite\Support\ThinkPHP3
     {
         $rows=$this->model()->alias('u')->join($this->context()->quoteIdentifier($this->groups).' g ON u.group_id=g.id AND g.id=1')
             ->where(array('u.age'=>array('egt',25)))->field('u.id,u.name,g.label')->select();
-        $this->assertSame(array(2),$this->coreIds($rows)); $this->assertSame('first',$rows[0]['label']);
+        $this->assertSame(array(2),$this->coreIds($rows));
+        $this->assertSame('bob',$rows[0]['name']); $this->assertSame('first',$rows[0]['label']);
     }
     public function testLimitWithOffset()
     {
@@ -113,7 +116,7 @@ class MySqlQueryBuilderAdvancedTest extends \KingbaseTestSuite\Support\ThinkPHP3
         $this->assertQueryAliases(function () {
             return $this->model()->field(array('id' => 'number', 'name' => 'display_name'))
                 ->where(array('id' => 2))->find();
-        }, 'number', 2, 'display_name', 'bob', array('name'));
+        }, 'number', 2, 'display_name', 'bob', array('id', 'name'));
     }
     public function testBuildSqlMethod()
     {

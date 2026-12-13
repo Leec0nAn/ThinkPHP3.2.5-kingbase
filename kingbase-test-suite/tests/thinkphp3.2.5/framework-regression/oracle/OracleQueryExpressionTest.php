@@ -21,14 +21,17 @@ class OracleQueryExpressionTest extends \KingbaseTestSuite\Support\ThinkPHP32Tes
     /** 仅查询指定字段。 */
     public function testSelectProjection()
     {
+        $namesById = array(1 => 'alice', 2 => 'bob', 3 => 'carol');
         $q=$this->modeTable($this->table);
-        $this->assertQueryIds(function () use ($q) {
+        // 原 Oracle SELECT 模板额外返回分页用的 numrow，不视为业务字段。
+        $this->assertQueryProjection(function () use ($q) {
             return $this->rowsCall('testSelectProjection', function () use ($q) {
                 return $this->selectQueryRows($q->field('ID,NAME'), 'ID ASC');
             });
-        }, array(1, 2, 3), function ($rows) {
-            $this->assertFalse(array_key_exists('age', $rows[0]));
-        });
+        }, $namesById, array('numrow'));
+        $this->assertModelGetField(function () {
+            return $this->modeTable($this->table);
+        }, $namesById, 2, 'ID', 'NAME');
     }
 
     /** 查询字段使用显式别名。 */
@@ -40,7 +43,7 @@ class OracleQueryExpressionTest extends \KingbaseTestSuite\Support\ThinkPHP32Tes
                 return $this->selectQueryRows($q->field('ID AS "PUBLIC_ID",NAME AS "DISPLAY_NAME"'), 'ID ASC');
             });
             return $rows[0];
-        }, 'public_id', 1, 'display_name', 'alice');
+        }, 'public_id', 1, 'display_name', 'alice', array('id', 'name'));
     }
 
     /** 等值条件查询。 */

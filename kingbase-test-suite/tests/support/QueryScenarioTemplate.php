@@ -38,8 +38,28 @@ trait QueryScenarioTemplate
         $this->assertSame($id, (int) $row[$idAlias]);
         $this->assertSame($name, $row[$nameAlias]);
         foreach ($unselected as $field) {
-            $this->assertFalse(isset($row[$field]));
+            $this->assertFalse(array_key_exists($field, $row));
         }
+    }
+
+    protected function assertQueryProjection(callable $readRows, array $namesById, array $extraFields = array())
+    {
+        $this->assertQueryIds($readRows, array_keys($namesById), function ($rows) use ($namesById, $extraFields) {
+            foreach ($rows as $row) {
+                $fields = array_diff(array_keys($row), $extraFields);
+                sort($fields, SORT_STRING);
+                $this->assertSame(array('id', 'name'), $fields, '只返回指定的业务字段。');
+                $this->assertSame($namesById[(int) $row['id']], $row['name']);
+            }
+        });
+    }
+
+    protected function assertModelGetField(callable $newModel, array $namesById, $sampleId, $idField = 'id', $nameField = 'name')
+    {
+        $this->assertSame($namesById[$sampleId], $newModel()->where(array($idField => $sampleId))->getField($nameField));
+        // SQL Server 的外层窗口排序只能引用单列查询中选出的列。
+        $this->assertSame(array_values($namesById), $newModel()->order($nameField . ' ASC')->getField($nameField, true));
+        $this->assertSame($namesById, $newModel()->order($idField . ' ASC')->getField($idField . ',' . $nameField));
     }
 
     protected function assertQueryGroups(callable $readRows, array $expectedGroups)

@@ -84,8 +84,9 @@ class OracleAggregateJoinTest extends \KingbaseTestSuite\Support\ThinkPHP32TestC
     public function testLeftJoin()
     {
         $groups=$this->groupTable(); $users=$this->table; $q=$this->modeTable($groups);
-        $rows=$this->rowsCall('left_join',function() use($q,$users) { return $q->alias('G')->join($users.' U ON G.ID=U.GROUP_ID','LEFT')->field('G.ID,U.NAME')->order('G.ID ASC,U.ID ASC')->select(); });
-        $this->assertCount(4,$rows); $this->assertSame(3,(int)$rows[3]['id']); $this->assertSame(null,$rows[3]['name']);
+        $rows=$this->rowsCall('left_join',function() use($q,$users) { return $q->alias('G')->join($users.' U ON G.ID=U.GROUP_ID','LEFT')->field('G.ID AS "GROUP_KEY",U.ID AS "USER_ID",U.NAME')->order('G.ID ASC,U.ID ASC')->select(); });
+        $this->assertCount(4,$rows); $this->assertSame(3,(int)$rows[3]['group_key']);
+        $this->assertSame(null,$rows[3]['user_id']); $this->assertSame(null,$rows[3]['name']);
     }
 
     /** 同时关联分组表与成绩表。 */

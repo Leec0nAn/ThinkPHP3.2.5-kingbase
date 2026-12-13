@@ -10,8 +10,6 @@ class ConnectionLifecycleRegressionTest extends ConnectionLifecycleFixture29755d
 
     public function testReuseConnection()
     {
-        $context = $this->context();
-        $readCurrent = function () use ($context) { return $context->rawPDO(); };
-        $this->verifyConnectionReuse($context, $readCurrent, $readCurrent);
+        $this->verifyConnectionReuse();
     }
 }

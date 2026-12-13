@@ -9,12 +9,14 @@ class MySqlQueryApiTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
     protected function setUp() { $this->table=$this->coreTable('db'); }
     public function testColumn()
     {
-        // ThinkPHP用getField取得一列或按首列索引的字段列表。
-        $names=$this->model()->order('id ASC')->getField('name',true);
-        $this->assertSame(array('alice','bob','carol'),$names);
-        $map=$this->model()->order('id ASC')->getField('id,name');
-        $this->assertSame(array(1=>'alice',2=>'bob',3=>'carol'),$map);
-        $this->assertSame('bob',$this->model()->where(array('id'=>2))->getField('name'));
+        $namesById = array(1 => 'alice', 2 => 'bob', 3 => 'carol');
+        $this->assertModelGetField(function () {
+            return $this->model();
+        }, $namesById, 2);
+
+        $this->assertQueryProjection(function () {
+            return $this->selectQueryRows($this->model()->field('id,name'), 'id ASC');
+        }, $namesById);
     }
     public function testWhereIn()
     {

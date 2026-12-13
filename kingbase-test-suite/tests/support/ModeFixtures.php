@@ -7,6 +7,7 @@ trait ModeFixtures
     private $modeEvidence=array();
     private $modeComparable=array();
     private $modeTables=array();
+    private $modeVerifiedFinalTables=array();
     private $modeStreamBytes=array();
 
     protected function modeSetUp()
@@ -233,6 +234,13 @@ trait ModeFixtures
         return $rows;
     }
 
+    /** 只用于最后一次写操作后的断言；保留已核对的独立读回结果。 */
+    protected function modeVerifyFinalRows($table, callable $verify)
+    {
+        $verify($this->modeStored($table));
+        $this->modeVerifiedFinalTables[$table]=true;
+    }
+
     private function modeTableTag($table)
     {
         $index=array_search($table,$this->modeTables,true);
@@ -244,6 +252,7 @@ trait ModeFixtures
         // 插入后读取主键抛错时，也要独立观察是否已经落库，不能只看接口异常。
         $errors=array();
         foreach ($this->modeTables as $table) {
+            if (isset($this->modeVerifiedFinalTables[$table])) continue;
             try { $this->modeStored($table); }
             catch (\Exception $e) {
                 $errors[]=$e->getMessage();
