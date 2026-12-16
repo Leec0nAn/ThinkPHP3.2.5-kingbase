@@ -1,6 +1,6 @@
-diff --git a/kingbase-test-suite/tests/support/Bootstrap.php b/kingbase-test-suite/tests/support/Bootstrap.php
---- a/kingbase-test-suite/tests/support/Bootstrap.php
-+++ b/kingbase-test-suite/tests/support/Bootstrap.php
+diff --git a/kingbase-test-suite/tests/support/SuiteBootstrap.php b/kingbase-test-suite/tests/support/SuiteBootstrap.php
+--- a/kingbase-test-suite/tests/support/SuiteBootstrap.php
++++ b/kingbase-test-suite/tests/support/SuiteBootstrap.php
 @@ -97,6 +97,5 @@ class Bootstrap
          $paths = array(
              'thinkphp_base' => self::root() . '/baselines/upstream/tp32/ThinkPHP',

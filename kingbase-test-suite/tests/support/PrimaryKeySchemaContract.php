@@ -1,7 +1,7 @@
 <?php
 namespace KingbaseTestSuite\Support;
 
-/** MySQL / Oracle：同名表在限定名和当前 Schema 下的字段及主键合同。 */
+/** MySQL / Oracle：限定名和会话搜索路径下的字段及主键合同。 */
 trait PrimaryKeySchemaContract
 {
     abstract protected function readDeliverySchemaFields($table);
@@ -18,17 +18,58 @@ trait PrimaryKeySchemaContract
     protected function verifyDefaultPrimaryKeySchema()
     {
         list($table, $expected) = $this->preparePrimaryKeySchemaFixture();
+        list($base, $other) = array_keys($expected);
+        $this->assertUnqualifiedPrimaryKeyMetadata($table, $expected[$base], 11);
+
+        $context = $this->context();
+        $empty = strtolower($context->uniqueName('empty_scope'));
+        $context->executeTrackedDdl('SCHEMA', $empty, 'CREATE SCHEMA ' . $context->quoteIdentifier($empty));
+        $context->releaseStatement();
+        $pdo = $context->rawPDO();
+        $statement = $pdo->query('SHOW search_path');
+        try {
+            $previous = $statement->fetchColumn();
+        } finally {
+            $statement->closeCursor();
+        }
+        list($later) = explode('.', $other, 2);
+        try {
+            $this->setPrimaryMetadataSearchPath($pdo, $context->quoteIdentifier($empty) . ', '
+                . $context->quoteIdentifier($later) . ', ' . $previous);
+            $statement = $pdo->query('SELECT current_schema()');
+            try {
+                $this->assertSame($empty, strtolower($statement->fetchColumn()));
+            } finally {
+                $statement->closeCursor();
+            }
+            $this->assertUnqualifiedPrimaryKeyMetadata($table, $expected[$other], 12);
+        } finally {
+            $this->setPrimaryMetadataSearchPath($pdo, $previous);
+        }
+    }
+
+    private function assertUnqualifiedPrimaryKeyMetadata($table, $shape, $expectedId)
+    {
         $context = $this->context();
         $rows = $this->queryUnqualifiedMetadataFixture('SELECT * FROM ' . $context->quoteIdentifier($table));
         $this->assertCount(1, $rows);
         $row = array_change_key_case($rows[0], CASE_LOWER);
-        $this->assertSame(11, (int) $row['id'], '不限定表名的查询应命中当前 Schema 的记录');
+        $this->assertSame($expectedId, (int) $row['id'], '不限定表名的查询应命中搜索路径中首张可见表');
         $names = array_keys($row);
         sort($names);
-        $shape = reset($expected);
         $this->assertSame(array_keys($shape), $names);
         $this->assertSame($shape, $this->readPrimaryMetadataShape($table),
             '不限定表名时，字段和主键应属于实际查询的同一张表');
+    }
+
+    private function setPrimaryMetadataSearchPath(\PDO $pdo, $path)
+    {
+        $statement = $pdo->prepare("SELECT pg_catalog.set_config('search_path', :path, false)");
+        try {
+            $this->assertTrue($statement->execute(array(':path' => $path)));
+        } finally {
+            $statement->closeCursor();
+        }
     }
 
     private function preparePrimaryKeySchemaFixture()
@@ -40,7 +81,8 @@ trait PrimaryKeySchemaContract
         $context = $this->context();
         $base = $this->readCurrentMetadataSchema();
         $this->assertTrue(is_string($base) && $base !== '', '测试连接必须能确定当前 Schema');
-        $other = $context->uniqueName('alt_schema');
+        // 搜索路径采用普通小写 Schema 名；Oracle 测试表名仍按原约定为大写。
+        $other = strtolower($context->uniqueName('alt_schema'));
         $table = $context->uniqueName('same_table');
         $this->assertTrue(strtolower($base) !== strtolower($other));
         try {

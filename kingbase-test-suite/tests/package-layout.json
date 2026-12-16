@@ -498,6 +498,11 @@
     }
   ],
   "class_map": {
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\BatchNullBindingTest": "tests/thinkphp3.2.5/sql-generation-execution/shared/BatchNullBindingTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\MySqlProcedureErrorModeTest": "tests/thinkphp3.2.5/non-requirement/MySqlProcedureErrorModeTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionInitializationStateTest": "tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerTransactionRoutingTest": "tests/thinkphp3.2.5/transaction-data-types/SqlServerTransactionRoutingTest.php",
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\KingbaseDoctorDiagnosticTest": "tests/thinkphp3.2.5/connection-session/KingbaseDoctorDiagnosticTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\DriverLoadingTest": "tests/thinkphp3.2.5/framework-access/DriverLoadingTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionLifecycleTest": "tests/thinkphp3.2.5/connection-session/ConnectionLifecycleTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ModeDetectionTest": "tests/thinkphp3.2.5/connection-session/ModeDetectionTest.php",

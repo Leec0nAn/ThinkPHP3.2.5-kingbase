@@ -17,17 +17,39 @@ class SqlServerMetadataTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCas
         $this->assertSame(array('id','name','score'), array_keys($fields));
         $rows = $context->observe("SELECT column_name, data_type, column_default, is_nullable FROM information_schema.columns WHERE table_name='" . $table . "'");
         $catalog = $this->indexCatalogColumns($rows);
-        $this->log('inherited_sqlserver_metadata', array('fields' => $fields, 'catalog' => $catalog));
+        $this->log('sqlserver_metadata', array('fields' => $fields, 'catalog' => $catalog));
+        $kingbase = 'kingbase' === $this->backend();
         foreach ($fields as $name => $field) {
             $this->assertSame($name, $field['name']);
             $this->assertSame(strtolower((string) $catalog[$name]['data_type']), strtolower((string) $field['type']));
             $this->assertSame($catalog[$name]['column_default'], $field['default']);
-            // 核对原框架公开标记规则，不额外创造Identity或非空识别能力。
-            $this->assertSame('' === (string) $catalog[$name]['is_nullable'], $field['notnull']);
+            $nullable = (string) $catalog[$name]['is_nullable'];
+            $this->assertSame($kingbase ? 0 === strcasecmp($nullable, 'NO') : '' === $nullable, $field['notnull']);
             $this->assertSame(false, $field['autoinc']);
         }
-        $this->assertSame(false, $fields['id']['primary']);
+        $this->assertSame($kingbase, $fields['id']['primary']);
         $this->assertSame(false, $fields['name']['primary']);
+        if ($kingbase) {
+            $this->assertTrue($fields['id']['notnull']);
+            $this->assertFalse($fields['name']['notnull']);
+
+            // PDO 可将目录查询的列名转为大写；实际表字段和值不应改变。
+            $context->releaseStatement();
+            $pdo = $context->rawPDO();
+            $originalCase = $pdo->getAttribute(\PDO::ATTR_CASE);
+            try {
+                $this->assertTrue($pdo->setAttribute(\PDO::ATTR_CASE, \PDO::CASE_UPPER));
+                $probe = $pdo->query('SELECT 1 AS metadata_alias');
+                try {
+                    $this->assertSame(array('METADATA_ALIAS'), array_keys($probe->fetch(\PDO::FETCH_ASSOC)));
+                } finally {
+                    $probe->closeCursor();
+                }
+                $this->assertSame($fields, $this->readSchemaFields($table));
+            } finally {
+                $pdo->setAttribute(\PDO::ATTR_CASE, $originalCase);
+            }
+        }
     }
 
     public function testQualifiedSchemaSameNameTables()
@@ -47,11 +69,19 @@ class SqlServerMetadataTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCas
     {
         list($defaultSchema, $otherSchema, $table) = $this->sameNameTableFixture();
         $context = $this->context();
+        $statement = $context->rawPDO()->query('SELECT current_database()');
+        try {
+            $database = $statement->fetchColumn();
+        } finally {
+            $statement->closeCursor();
+        }
         $cases = array($defaultSchema => array('id', 'default_label'), $otherSchema => array('id', 'other_score'));
         foreach ($cases as $schema => $columns) {
             $bracketed = $context->quoteIdentifier($schema . '.' . $table);
             $doubleQuoted = '"' . $schema . '"."' . $table . '"';
-            foreach (array($bracketed, $doubleQuoted, $bracketed . ' AS [src_alias]',
+            $threeParts = '[' . str_replace(']', ']]', $database) . '].' . $bracketed;
+            $mixedName = strtoupper($schema) . '.' . ucfirst($table);
+            foreach (array($bracketed, $doubleQuoted, $threeParts, $mixedName, $bracketed . ' AS [src_alias]',
                 $doubleQuoted . ' src_alias') as $name) {
                 $this->assertFieldsMatchCatalog($schema, $table, $columns, $this->readSchemaFields($name));
             }
@@ -182,8 +212,8 @@ class SqlServerMetadataTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCas
         foreach ($catalog as $name => $row) {
             $this->assertTrue(is_array($fields[$name]), 'Field metadata must be an array for ' . $name);
             $expected = array('name' => $name, 'type' => strtolower((string) $row['data_type']),
-                'default' => $row['column_default'], 'notnull' => '' === (string) $row['is_nullable'],
-                'primary' => false, 'autoinc' => false);
+                'default' => $row['column_default'], 'notnull' => 0 === strcasecmp((string) $row['is_nullable'], 'NO'),
+                'primary' => 'id' === $name, 'autoinc' => false);
             foreach ($expected as $key => $value) {
                 $this->assertTrue(array_key_exists($key, $fields[$name]), 'Missing original field property: ' . $key);
                 $actual = $fields[$name][$key];

@@ -46,6 +46,37 @@ class ResultTypeCompatibilityTest extends ResultTypeCompatibilityFixture1ca102cf
         $this->assertSame($raw, $context->query($expression));
     }
 
+    public function testMySqlFloatFieldProjectionVariants()
+    {
+        $context = $this->context();
+        list($table, $name) = $this->seedResultFixture('float_projection',
+            '`id` INT PRIMARY KEY, `score` FLOAT, `tag` VARCHAR(40)',
+            " VALUES (123, 1.2345678, 'SELECT A')");
+
+        $expected = array(array('score' => '1.23457'));
+        $this->assertSame($expected, $context->tableQuery($table)->field('score')->select());
+        $this->assertSame($expected, $context->tableQuery($table)->field('score')->comment('SELECT report')->select());
+        $this->assertSame($expected, $context->tableQuery($table)->field('score')->where(array('tag' => 'SELECT A'))->select());
+        $index = $context->uniqueName('bytag');
+        $context->execute('CREATE INDEX ' . $index . ' ON ' . $name . ' (`tag`)');
+        $this->assertSame($expected, $context->tableQuery($table)->field('score')->force($index)
+            ->where(array('tag' => 'SELECT A'))->select());
+
+        $driver = $context->driver();
+        $projection = new \ReflectionMethod($driver, 'isMysqlFieldProjection');
+        $projection->setAccessible(true);
+        $this->assertTrue($projection->invoke($driver, 'SELECT `score` FROM ' . $name . ' FORCE INDEX (`idx_tag`, `idx_other`) WHERE `id` = 123'));
+        $this->assertTrue($projection->invoke($driver, "SELECT `score` FROM $name WHERE `tag` = 'O''Neil JOIN A'"));
+        foreach (array(
+            "SELECT `score` + 0 FROM $name",
+            "SELECT a.`score` FROM $name AS a JOIN $name AS b ON a.`id` = b.`id`",
+            "SELECT `score` FROM $name WHERE `id` IN (SELECT `id` FROM $name)",
+            "SELECT `score` FROM $name UNION ALL SELECT `score` FROM $name",
+        ) as $sql) {
+            $this->assertFalse($projection->invoke($driver, $sql));
+        }
+    }
+
     public function testSqlServerDefaultIntegerReturn()
     {
         $context = $this->context();

@@ -6,9 +6,9 @@
 
 | 类别 | 实际包 | 用例数 |
 | --- | --- | --- |
-| 适配专项 | 五大模块原目录 | 61 |
+| 适配专项 | 五大模块原目录 | 70 |
 | 原框架功能回归 | framework-regression/mysql、oracle、sqlserver、shared | 281 |
-| 非需求验证 | non-requirement/ | 80 |
+| 非需求验证 | non-requirement/ | 81 |
 
 shared 表示同一用例方法支持多个模式，不把它冒充三个不同实现。非需求包包含存储程序、结果集，以及PDO/数据库兼容边界，不计入适配能力。
 
@@ -18,6 +18,16 @@ shared 表示同一用例方法支持多个模式，不把它冒充三个不同�
 
 | 用例ID | 实际文件 | 类::方法 | 模式 | 类别 |
 | --- | --- | --- | --- | --- |
+| `adapter.sql.batch-null-binding@thinkphp3.2.5` | [tests/thinkphp3.2.5/sql-generation-execution/shared/BatchNullBindingTest.php](tests/thinkphp3.2.5/sql-generation-execution/shared/BatchNullBindingTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\BatchNullBindingTest::testBatchInsertPreservesExplicitNullBindings` | MySQL、Oracle | adapter-points |
+| `adapter.mysql.procedure-error-mode@thinkphp3.2.5` | [tests/thinkphp3.2.5/non-requirement/MySqlProcedureErrorModeTest.php](tests/thinkphp3.2.5/non-requirement/MySqlProcedureErrorModeTest.php) | `KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\MySqlProcedureErrorModeTest::testProcedureKeepsConnectionErrorMode` | MySQL | non-requirement |
+| `adapter.connection.retry-after-mode-mismatch@thinkphp3.2.5` | [tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php](tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionInitializationStateTest::testRetryAfterModeMismatchUsesFreshConnection` | MySQL、Oracle、SQL Server | adapter-points |
+| `adapter.connection.failed-session-query@thinkphp3.2.5` | [tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php](tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionInitializationStateTest::testSessionQueryFailureDoesNotCacheConnection` | MySQL、Oracle、SQL Server | adapter-points |
+| `adapter.connection.field-lookup-session-query-failure@thinkphp3.2.5` | [tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php](tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionInitializationStateTest::testFieldLookupReportsSchemaQueryFailure` | MySQL、Oracle、SQL Server | adapter-points |
+| `adapter.transaction.sqlserver-connection-pinning@thinkphp3.2.5` | [tests/thinkphp3.2.5/transaction-data-types/SqlServerTransactionRoutingTest.php](tests/thinkphp3.2.5/transaction-data-types/SqlServerTransactionRoutingTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerTransactionRoutingTest::testReadUsesPrimaryUntilCommitOrRollback` | SQL Server | adapter-points |
+| `adapter.connection.doctor-error-output@thinkphp3.2.5` | [tests/thinkphp3.2.5/connection-session/KingbaseDoctorDiagnosticTest.php](tests/thinkphp3.2.5/connection-session/KingbaseDoctorDiagnosticTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\KingbaseDoctorDiagnosticTest::testConnectionFailureWithConfiguredOrEmptyPassword` | MySQL | adapter-points |
+| `adapter.mysql.blob-hex-expression-update@thinkphp3.2.5` | [tests/thinkphp3.2.5/transaction-data-types/MySqlBlobTest.php](tests/thinkphp3.2.5/transaction-data-types/MySqlBlobTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlBlobTest::testBlobHexExpressionUpdate` | MySQL | adapter-points |
+| `adapter.mysql.blob-result-metadata@thinkphp3.2.5` | [tests/thinkphp3.2.5/transaction-data-types/MySqlBlobTest.php](tests/thinkphp3.2.5/transaction-data-types/MySqlBlobTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlBlobTest::testBlobResultMetadataFallback` | MySQL | adapter-points |
+| `adapter.mysql.float-field-projection-variants@thinkphp3.2.5` | [tests/thinkphp3.2.5/transaction-data-types/ResultTypeCompatibilityTest.php](tests/thinkphp3.2.5/transaction-data-types/ResultTypeCompatibilityTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ResultTypeCompatibilityTest::testMySqlFloatFieldProjectionVariants` | MySQL | adapter-points |
 | `adapter.metadata.sqlsrv.qualified-table-name-variants@thinkphp3.2.5` | [tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php](tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest::testQualifiedSchemaTableNameVariants` | SQL Server | adapter-points |
 | `2.4.9@thinkphp3.2.5` | [tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php](tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest::testOriginalFieldStructure` | SQL Server | adapter-points |
 | `2.4.10@thinkphp3.2.5` | [tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php](tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest::testQualifiedSchemaSameNameTables` | SQL Server | adapter-points |

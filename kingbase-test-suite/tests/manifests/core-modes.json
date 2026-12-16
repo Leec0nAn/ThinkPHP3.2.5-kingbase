@@ -1814,15 +1814,15 @@
           "relationship": "迁移对应接口的已测功能，不逐字照搬MySQL语法"
         }
       ],
-      "title": "主键标记按各自原Sqlsrv接口返回",
+      "title": "按实际约束识别主键、复合键及非 id 模型主键",
       "section": "元数据与主键",
       "group": "adapter-points",
       "kind": "migration",
       "execution": "integration",
       "state": "NOT_RUN",
-      "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
+      "scope_note": "原生 Sqlsrv 保持原有返回约定；金仓 SQL Server 按建表约束核对元数据。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testPrimaryMetadata",
-      "sha256": "61458b5b38c2e66d614effa49be8f45bff3c678d42c876cb93b3e17aad4cd440",
+      "sha256": "85d0816b8c45837028024f33216aeb85f3d5fdc446214c3af1894de27163bedf",
       "package_role": "adapter-points",
       "previous_class": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\SqlServer\\SqlServerCoreAdapterTest"
     },
@@ -1843,15 +1843,15 @@
           "relationship": "迁移对应接口的已测功能，不逐字照搬MySQL语法"
         }
       ],
-      "title": "Identity列元数据保持原连接器规则",
+      "title": "按实际定义识别 Identity 自增列",
       "section": "元数据与主键",
       "group": "adapter-points",
       "kind": "migration",
       "execution": "integration",
       "state": "NOT_RUN",
-      "scope_note": "SQL Server语法。原框架+原生、适配包原Sqlsrv+原生、适配类+金仓三路线输入与断言相同；保留原组件和驱动差异。",
+      "scope_note": "原生 Sqlsrv 保持原有返回约定；金仓 SQL Server 按建表约束核对元数据。",
       "id": "thinkphp3.2.5.sqlserver.SqlServerCoreTest::testIdentityMetadata",
-      "sha256": "61458b5b38c2e66d614effa49be8f45bff3c678d42c876cb93b3e17aad4cd440",
+      "sha256": "85d0816b8c45837028024f33216aeb85f3d5fdc446214c3af1894de27163bedf",
       "package_role": "adapter-points",
       "previous_class": "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\SqlServer\\SqlServerCoreAdapterTest"
     },

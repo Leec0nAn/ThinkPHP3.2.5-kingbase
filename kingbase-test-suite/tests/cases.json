@@ -4,6 +4,293 @@
   "policy": "本分支的金仓 PHPUnit 测试用例。",
   "tests": [
     {
+      "id": "adapter.sql.batch-null-binding@thinkphp3.2.5",
+      "logical_id": "adapter.sql.batch-null-binding",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/BatchNullBindingTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\BatchNullBindingTest",
+      "method": "testBatchInsertPreservesExplicitNullBindings",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL",
+        "Oracle"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "批量新增绑定 NULL",
+      "section": "SQL 生成与执行",
+      "sha256": "fe588226c071089274c8979e1d039124bfed298088f75d237cef7effdf86f267",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "适配写入路径保留显式命名参数，对照直接传入 NULL 和普通文本。",
+        "expected": "独立查询回读三条 NULL 和一条普通文本。",
+        "backend_scope": "仅金仓MySQL、Oracle"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.mysql.procedure-error-mode@thinkphp3.2.5",
+      "logical_id": "adapter.mysql.procedure-error-mode",
+      "file": "tests/thinkphp3.2.5/non-requirement/MySqlProcedureErrorModeTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\MySqlProcedureErrorModeTest",
+      "method": "testProcedureKeepsConnectionErrorMode",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL"
+      ],
+      "group": "stored-programs",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "存储过程调用保持连接错误模式",
+      "section": "存储过程与结果集",
+      "sha256": "cb9ece2d46b556bb347d4626c4c0a6c55f93c87c427ccee1e4863296a1b7fa65",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "检查预览、预处理失败、空结果和正常返回后同一连接的 PDO 错误模式。",
+        "expected": "保持调用前的错误模式；空结果继续返回 null。",
+        "backend_scope": "仅金仓MySQL"
+      },
+      "package_role": "non-requirement"
+    },
+    {
+      "id": "adapter.connection.retry-after-mode-mismatch@thinkphp3.2.5",
+      "logical_id": "adapter.connection.retry-after-mode-mismatch",
+      "file": "tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionInitializationStateTest",
+      "method": "testRetryAfterModeMismatchUsesFreshConnection",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL",
+        "Oracle",
+        "SQL Server"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "同一连接编号在模式错配后重试",
+      "section": "连接与会话",
+      "sha256": "26ea492edf5883ee5d7069bbb2b4ed607ea469079d712248c31961e5dc0beb42",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "先建立模式错配的连接，再以正确配置在原编号重试。",
+        "expected": "错配连接不进入缓存，重试使用通过校验的连接。",
+        "backend_scope": "仅金仓MySQL、Oracle、SQL Server"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.connection.failed-session-query@thinkphp3.2.5",
+      "logical_id": "adapter.connection.failed-session-query",
+      "file": "tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionInitializationStateTest",
+      "method": "testSessionQueryFailureDoesNotCacheConnection",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL",
+        "Oracle",
+        "SQL Server"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "初始化会话查询失败后的重试",
+      "section": "连接与会话",
+      "sha256": "26ea492edf5883ee5d7069bbb2b4ed607ea469079d712248c31961e5dc0beb42",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "模拟初始化查询返回 false，保留原连接编号并重试。",
+        "expected": "返回明确错误，失败连接不进入缓存。",
+        "backend_scope": "仅金仓MySQL、Oracle、SQL Server"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.connection.field-lookup-session-query-failure@thinkphp3.2.5",
+      "logical_id": "adapter.connection.field-lookup-session-query-failure",
+      "file": "tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionInitializationStateTest",
+      "method": "testFieldLookupReportsSchemaQueryFailure",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL",
+        "Oracle",
+        "SQL Server"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "字段读取前的会话查询失败",
+      "section": "连接与会话",
+      "sha256": "26ea492edf5883ee5d7069bbb2b4ed607ea469079d712248c31961e5dc0beb42",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "模拟读取当前 Schema 的语句返回 false。",
+        "expected": "报告会话查询错误，不对 false 调用结果集接口。",
+        "backend_scope": "仅金仓MySQL、Oracle、SQL Server"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.transaction.sqlserver-connection-pinning@thinkphp3.2.5",
+      "logical_id": "adapter.transaction.sqlserver-connection-pinning",
+      "file": "tests/thinkphp3.2.5/transaction-data-types/SqlServerTransactionRoutingTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerTransactionRoutingTest",
+      "method": "testReadUsesPrimaryUntilCommitOrRollback",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "SQL Server"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "读写分离下固定事务连接",
+      "section": "事务与数据类型",
+      "sha256": "bec3d2bb6942efccbfd023e6a0e75858d3885680934acd6c8fba67bdea94e094",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "分别验证事务内读取、嵌套提交和外层提交或回滚后的连接路由。",
+        "expected": "事务内使用主连接，最外层事务结束后恢复读写分离。",
+        "backend_scope": "仅金仓SQL Server"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.connection.doctor-error-output@thinkphp3.2.5",
+      "logical_id": "adapter.connection.doctor-error-output",
+      "file": "tests/thinkphp3.2.5/connection-session/KingbaseDoctorDiagnosticTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\KingbaseDoctorDiagnosticTest",
+      "method": "testConnectionFailureWithConfiguredOrEmptyPassword",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "诊断工具失败提示与空口令处理",
+      "section": "连接与会话",
+      "sha256": "470541f580f03624f0a517542779ae8fef5ba65fb47451aaa6e348ae2402d479",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "指定不可连接的地址，分别使用非空和空口令执行诊断。",
+        "expected": "两种情形均尝试建连并返回失败；输出不包含口令。",
+        "backend_scope": "仅金仓MySQL"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.mysql.blob-hex-expression-update@thinkphp3.2.5",
+      "logical_id": "adapter.mysql.blob-hex-expression-update",
+      "file": "tests/thinkphp3.2.5/transaction-data-types/MySqlBlobTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlBlobTest",
+      "method": "testBlobHexExpressionUpdate",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "BLOB 十六进制表达式更新",
+      "section": "事务与数据类型",
+      "sha256": "d557de805bcda37b77cb65a2f97993d8200e9cf66535e887e0c178247b695fcf",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "对 BLOB 列以十六进制表达式更新，用独立连接回读。",
+        "expected": "生成 BLOB 类型转换，并写入原始字节。",
+        "backend_scope": "仅金仓MySQL"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.mysql.blob-result-metadata@thinkphp3.2.5",
+      "logical_id": "adapter.mysql.blob-result-metadata",
+      "file": "tests/thinkphp3.2.5/transaction-data-types/MySqlBlobTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlBlobTest",
+      "method": "testBlobResultMetadataFallback",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "BLOB 重复别名与列元数据读取",
+      "section": "事务与数据类型",
+      "sha256": "d557de805bcda37b77cb65a2f97993d8200e9cf66535e887e0c178247b695fcf",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "模拟重复别名和列元数据无法读取的结果集。",
+        "expected": "以最后同名列的类型决定是否读取流；元数据不可用时保留原值。",
+        "backend_scope": "仅金仓MySQL"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.mysql.float-field-projection-variants@thinkphp3.2.5",
+      "logical_id": "adapter.mysql.float-field-projection-variants",
+      "file": "tests/thinkphp3.2.5/transaction-data-types/ResultTypeCompatibilityTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ResultTypeCompatibilityTest",
+      "method": "testMySqlFloatFieldProjectionVariants",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "FLOAT 列在不同查询选项下的返回格式",
+      "section": "事务与数据类型",
+      "sha256": "a465109630d14f6cacdfbce87fdb76cfb6ea5b6e59924962f4974446b3b939a4",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "对比普通查询、索引提示、注释及筛选条件文本包含关键字的投影。",
+        "expected": "普通字段识别不受影响，表达式及联表不执行该转换。",
+        "backend_scope": "仅金仓MySQL"
+      },
+      "package_role": "adapter-points"
+    },
+    {
       "id": "adapter.metadata.sqlsrv.qualified-table-name-variants@thinkphp3.2.5",
       "logical_id": "adapter.metadata.sqlsrv.qualified-table-name-variants",
       "file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
@@ -19,13 +306,13 @@
       "group": "adapter-points",
       "kind": "supplemental",
       "execution": "integration",
-      "title": "按带引号或别名的限定表名读取字段",
+      "title": "按限定名、别名及同库三段表名读取字段",
       "section": "元数据与主键",
-      "sha256": "530e15e7372a1653e170f7ee41bf2952d5ac24cd8a862029aff0dcf13aaf430a",
+      "sha256": "3d39720e1cfe3bb9140afbe80a11dd2be953f761b1bb8e373f8dc853474a866d",
       "original_id": null,
       "source_references": [],
       "catalog": {
-        "scenario": "对两个 Schema 下的同名表，分别传普通方括号限定名、双引号限定名以及带别名的限定名。",
+        "scenario": "对两个 Schema 下的同名表传入方括号限定名、双引号限定名、带别名的限定名和同库三段表名，并核对跨库名不会误读本库同名表。",
         "expected": "返回目标表的字段属性，不混入其他 Schema 的同名表字段。",
         "apis": [
           "Kingbase::getFields()"
@@ -196,7 +483,7 @@
       "execution": "integration",
       "title": "TINYBLOB 绑定写入与查询",
       "section": "事务与数据类型",
-      "sha256": "508b944e64ccf624da8747a4b685c55683235e1a57c883b4fcea2b80c7078a40",
+      "sha256": "d557de805bcda37b77cb65a2f97993d8200e9cf66535e887e0c178247b695fcf",
       "original_id": null,
       "source_references": [],
       "package_role": "adapter-points",
@@ -220,7 +507,7 @@
       "execution": "integration",
       "title": "MEDIUMBLOB 绑定写入与查询",
       "section": "事务与数据类型",
-      "sha256": "508b944e64ccf624da8747a4b685c55683235e1a57c883b4fcea2b80c7078a40",
+      "sha256": "d557de805bcda37b77cb65a2f97993d8200e9cf66535e887e0c178247b695fcf",
       "original_id": null,
       "source_references": [],
       "package_role": "adapter-points",
@@ -244,7 +531,7 @@
       "execution": "integration",
       "title": "LONGBLOB 绑定写入与查询",
       "section": "事务与数据类型",
-      "sha256": "508b944e64ccf624da8747a4b685c55683235e1a57c883b4fcea2b80c7078a40",
+      "sha256": "d557de805bcda37b77cb65a2f97993d8200e9cf66535e887e0c178247b695fcf",
       "original_id": null,
       "source_references": [],
       "package_role": "adapter-points",
@@ -691,7 +978,7 @@
       "execution": "integration",
       "title": "普通 FLOAT 精度与不舍入的查询表达式",
       "section": "事务与数据类型",
-      "sha256": "aaf289e80ff1d3af20d60f9999b96b361c0700be8a4a64f79da501f9546fa28d",
+      "sha256": "a465109630d14f6cacdfbce87fdb76cfb6ea5b6e59924962f4974446b3b939a4",
       "original_id": null,
       "source_references": [],
       "package_role": "adapter-points",
@@ -1426,9 +1713,9 @@
       "group": "adapter-points",
       "kind": "supplemental",
       "execution": "integration",
-      "title": "SQL Server字段结构读取",
+      "title": "SQL Server 字段约束及目录键大小写",
       "section": "元数据与主键",
-      "sha256": "530e15e7372a1653e170f7ee41bf2952d5ac24cd8a862029aff0dcf13aaf430a",
+      "sha256": "3d39720e1cfe3bb9140afbe80a11dd2be953f761b1bb8e373f8dc853474a866d",
       "original_id": "2.4.9",
       "source_references": [],
       "package_role": "adapter-points"
@@ -1503,7 +1790,7 @@
       "execution": "integration",
       "title": "BLOB字段完整保存数据",
       "section": "事务与数据类型",
-      "sha256": "508b944e64ccf624da8747a4b685c55683235e1a57c883b4fcea2b80c7078a40",
+      "sha256": "d557de805bcda37b77cb65a2f97993d8200e9cf66535e887e0c178247b695fcf",
       "original_id": "2.5.3",
       "source_references": [],
       "package_role": "adapter-points",
@@ -1527,7 +1814,7 @@
       "execution": "integration",
       "title": "BLOB字段查询返回字符串",
       "section": "事务与数据类型",
-      "sha256": "508b944e64ccf624da8747a4b685c55683235e1a57c883b4fcea2b80c7078a40",
+      "sha256": "d557de805bcda37b77cb65a2f97993d8200e9cf66535e887e0c178247b695fcf",
       "original_id": "2.5.4",
       "source_references": [],
       "package_role": "adapter-points",
@@ -1551,7 +1838,7 @@
       "execution": "integration",
       "title": "MySQL查询返回PHP类型",
       "section": "事务与数据类型",
-      "sha256": "aaf289e80ff1d3af20d60f9999b96b361c0700be8a4a64f79da501f9546fa28d",
+      "sha256": "a465109630d14f6cacdfbce87fdb76cfb6ea5b6e59924962f4974446b3b939a4",
       "original_id": "2.5.7",
       "source_references": [],
       "package_role": "adapter-points",
@@ -1638,7 +1925,7 @@
       "execution": "integration",
       "title": "SQL Server默认整数返回类型",
       "section": "事务与数据类型",
-      "sha256": "aaf289e80ff1d3af20d60f9999b96b361c0700be8a4a64f79da501f9546fa28d",
+      "sha256": "a465109630d14f6cacdfbce87fdb76cfb6ea5b6e59924962f4974446b3b939a4",
       "original_id": "2.5.9",
       "source_references": [],
       "package_role": "adapter-points",
@@ -1662,7 +1949,7 @@
       "execution": "integration",
       "title": "显式限定Schema的同名表元数据",
       "section": "元数据与主键",
-      "sha256": "530e15e7372a1653e170f7ee41bf2952d5ac24cd8a862029aff0dcf13aaf430a",
+      "sha256": "3d39720e1cfe3bb9140afbe80a11dd2be953f761b1bb8e373f8dc853474a866d",
       "original_id": null,
       "source_references": [],
       "catalog": {
@@ -1693,7 +1980,7 @@
       "execution": "integration",
       "title": "未限定Schema的同名表元数据",
       "section": "元数据与主键",
-      "sha256": "530e15e7372a1653e170f7ee41bf2952d5ac24cd8a862029aff0dcf13aaf430a",
+      "sha256": "3d39720e1cfe3bb9140afbe80a11dd2be953f761b1bb8e373f8dc853474a866d",
       "original_id": null,
       "source_references": [],
       "catalog": {
@@ -7746,7 +8033,7 @@
       "execution": "integration",
       "title": "BLOB 批量新增及更新保留完整字节",
       "section": "事务与数据类型",
-      "sha256": "508b944e64ccf624da8747a4b685c55683235e1a57c883b4fcea2b80c7078a40",
+      "sha256": "d557de805bcda37b77cb65a2f97993d8200e9cf66535e887e0c178247b695fcf",
       "original_id": null,
       "source_references": [],
       "package_role": "adapter-points",
@@ -7770,7 +8057,7 @@
       "execution": "integration",
       "title": "BLOB 十六进制表达式完整写入",
       "section": "事务与数据类型",
-      "sha256": "508b944e64ccf624da8747a4b685c55683235e1a57c883b4fcea2b80c7078a40",
+      "sha256": "d557de805bcda37b77cb65a2f97993d8200e9cf66535e887e0c178247b695fcf",
       "original_id": null,
       "source_references": [],
       "package_role": "adapter-points",
@@ -7891,7 +8178,7 @@
       "group": "adapter-points",
       "kind": "supplemental",
       "execution": "integration",
-      "title": "未指定 Schema 时的同名表字段和主键隔离",
+      "title": "未限定表名按搜索路径定位并隔离同名表",
       "section": "元数据与主键",
       "sha256": "5e3556d20748f671f41f143e288405ca39c0f549a4e5c97f72090d2bc7ec6f42",
       "original_id": null,
@@ -7962,7 +8249,7 @@
       "execution": "integration",
       "title": "SQL Server 整数、文本和空值的查询返回",
       "section": "事务与数据类型",
-      "sha256": "aaf289e80ff1d3af20d60f9999b96b361c0700be8a4a64f79da501f9546fa28d",
+      "sha256": "a465109630d14f6cacdfbce87fdb76cfb6ea5b6e59924962f4974446b3b939a4",
       "original_id": null,
       "source_references": [],
       "package_role": "adapter-points",

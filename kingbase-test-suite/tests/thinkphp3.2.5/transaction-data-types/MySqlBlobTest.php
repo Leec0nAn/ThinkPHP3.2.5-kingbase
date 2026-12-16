@@ -148,11 +148,83 @@ class MySqlBlobTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
         $this->assertSame(array('410042', '430044', 'FF00'), $this->storedHex($table));
     }
 
+    public function testBlobHexExpressionUpdate()
+    {
+        $context = $this->context();
+        $table = $this->fixture();
+        $this->assertTrue(false !== $context->tableQuery($table)->add(array('id' => 123, 'content' => 'before')));
+
+        $updated = $context->tableQuery($table)->where(array('id' => 123))
+            ->save(array('content' => array('exp', "X'4100FF42'")));
+        $this->assertTrue(false !== $updated);
+        $this->assertTrue(false !== stripos($context->getLastSql(), "CAST(X'4100FF42' AS BLOB)"));
+        $this->assertSame(array('4100FF42'), $this->storedHex($table));
+    }
+
+    public function testBlobResultMetadataFallback()
+    {
+        \KingbaseTestSuite\Support\Bootstrap::loadFramework($this->framework());
+        $class = new \ReflectionClass('Think\\Db\\Driver\\Kingbase');
+        $driver = $class->newInstanceWithoutConstructor();
+        $mode = $class->getProperty('mode');
+        $mode->setAccessible(true);
+        $mode->setValue($driver, 'mysql');
+        $statement = $class->getProperty('PDOStatement');
+        $statement->setAccessible(true);
+        $read = $class->getMethod('readMysqlBlobRows');
+        $read->setAccessible(true);
+
+        $blob = array('name' => 'payload', 'native_type' => 'blob');
+        $other = array('name' => 'payload', 'native_type' => 'text');
+        $bytes = "A\x00\xff";
+        $stream = fopen('php://memory', 'r+');
+        fwrite($stream, $bytes);
+        try {
+            foreach (array($other, false, array('native_type' => 'text'), new \PDOException('Metadata unavailable')) as $lastColumn) {
+                rewind($stream);
+                $statement->setValue($driver, new BlobResultMetadataStatement(array($blob, $lastColumn)));
+                $rows = array(array('payload' => $stream));
+                $this->assertSame($rows, $read->invoke($driver, $rows));
+                $this->assertSame(0, ftell($stream), '无法确认末列是 BLOB 时不能消费流。');
+            }
+
+            $statement->setValue($driver, new BlobResultMetadataStatement(array($other, $blob)));
+            $this->assertSame(array(array('payload' => $bytes)), $read->invoke($driver, $rows));
+        } finally {
+            fclose($stream);
+        }
+    }
+
     private function storedHex($table)
     {
         $context = $this->context();
         $rows = $context->observe('SELECT HEX(`content`) AS `hexv` FROM '
             . $context->quoteIdentifier($table) . ' ORDER BY `id`');
         return array_column($rows, 'hexv');
+    }
+}
+
+/** 模拟 PDO 按列序号提供元数据，不依赖服务端出现元数据异常。 */
+final class BlobResultMetadataStatement
+{
+    private $columns;
+
+    public function __construct(array $columns)
+    {
+        $this->columns = $columns;
+    }
+
+    public function columnCount()
+    {
+        return count($this->columns);
+    }
+
+    public function getColumnMeta($index)
+    {
+        $column = $this->columns[$index];
+        if ($column instanceof \PDOException) {
+            throw $column;
+        }
+        return $column;
     }
 }
