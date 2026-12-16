@@ -35,7 +35,7 @@ if (!in_array('kdb', $drivers, true)) {
     kingbase_doctor_fail('PDO reports no kdb driver', 1);
 }
 
-$required = array('KDB_PORT', 'KDB_DBNAME', 'KDB_USER', 'KDB_PASSWORD');
+$required = array('KDB_PORT', 'KDB_DBNAME', 'KDB_USER');
 $missing = array();
 foreach ($required as $name) {
     if (false === getenv($name) || '' === getenv($name)) {
@@ -50,6 +50,7 @@ if (!empty($missing)) {
 $host = getenv('KDB_HOST') ?: '127.0.0.1';
 $port = getenv('KDB_PORT');
 $database = getenv('KDB_DBNAME');
+$password = getenv('KDB_PASSWORD');
 $mode = strtolower(trim((string) getenv('KDB_MODE')));
 if ('sqlsrv' === $mode) {
     $mode = 'sqlserver';
@@ -60,7 +61,7 @@ if ('' !== $mode && !in_array($mode, array('mysql', 'oracle', 'sqlserver'), true
 
 $dsn = 'kdb:host=' . $host . ';dbname=' . $database . ';port=' . $port;
 try {
-    $pdo = new PDO($dsn, getenv('KDB_USER'), getenv('KDB_PASSWORD'), array(
+    $pdo = new PDO($dsn, getenv('KDB_USER'), false === $password ? '' : $password, array(
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     ));
     $serverMode = strtolower((string) $pdo->query(
@@ -68,11 +69,10 @@ try {
     )->fetchColumn());
     $schema = (string) $pdo->query('SELECT current_schema()')->fetchColumn();
 } catch (PDOException $exception) {
-    kingbase_doctor_fail(
-        'connection failed for host=' . $host . ', port=' . $port
-        . ', dbname=' . $database . ': ' . $exception->getMessage(),
-        2
-    );
+    $state = (string) $exception->getCode();
+    $summary = preg_match('/\A[0-9A-Z]{5}\z/', $state) ? ' (SQLSTATE ' . $state . ')' : '';
+    // PDO/KES 返回的原始异常可能携带连接参数，不写入诊断输出。
+    kingbase_doctor_fail('Database connection failed' . $summary, 2);
 }
 
 kingbase_doctor_line('Database connection', 'ok');

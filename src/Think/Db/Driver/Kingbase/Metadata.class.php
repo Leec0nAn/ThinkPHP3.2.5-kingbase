@@ -12,18 +12,16 @@ class Metadata
     const SIMPLE_NAME_PATTERN = '/^[A-Za-z_][A-Za-z0-9_$#]*$/';
 
     private $mode;
-    private $schema;
 
     /**
-     * 初始化指定兼容模式和 Schema 的元数据读取器。
+     * 初始化指定兼容模式的元数据读取器。
      *
      * @param string $mode   KingbaseES 兼容模式
-     * @param string $schema 元数据查询限定的 Schema
+     * @param string $schema 保留调用约定；字段目录以实际会话解析结果为准
      */
     public function __construct($mode, $schema)
     {
-        $this->mode   = strtolower($mode);
-        $this->schema = $this->assertSimpleName($schema);
+        $this->mode = strtolower($mode);
     }
 
     /**
@@ -69,58 +67,32 @@ class Metadata
      */
     public function getFields($driver, $tableName)
     {
-        if ('sqlserver' === $this->mode) {
-            return $this->getSqlsrvFields($driver, $tableName);
+        $target = $this->metadataTarget($tableName);
+        if (null === $target) {
+            return array();
         }
 
-        list($schema, $table) = $this->splitTableName($tableName);
-        $schema = $driver->escapeString($schema);
-        $table  = $driver->escapeString($table);
-
+        list($lookup, $parameters) = $target;
+        $sql = 'SELECT c.column_name, c.data_type, c.is_nullable, c.column_default, CASE WHEN EXISTS ('
+            . "SELECT 1 FROM pg_catalog.pg_constraint AS pk WHERE pk.conrelid = rel.oid AND pk.contype = 'p'"
+            . ' AND a.attnum = ANY(pk.conkey)) THEN 1 ELSE 0 END AS is_primary';
         if ('mysql' === $this->mode) {
-            $sql = "SELECT c.column_name,c.data_type,c.column_type,c.is_nullable,c.column_default,"
-                . "c.column_key,CASE WHEN pk.column_name IS NULL THEN 0 ELSE 1 END AS is_primary,"
-                . "CASE WHEN EXISTS (SELECT 1 FROM sys_catalog.sys_attribute a "
-                . "JOIN sys_catalog.sys_class cls ON a.attrelid=cls.oid "
-                . "JOIN sys_catalog.sys_namespace ns ON cls.relnamespace=ns.oid "
-                . "WHERE lower(ns.nspname)=lower(c.table_schema) "
-                . "AND lower(cls.relname)=lower(c.table_name) "
-                . "AND lower(a.attname)=lower(c.column_name) AND a.attidentity<>'') "
-                . "THEN 'auto_increment' ELSE c.extra END AS extra,c.column_comment "
-                . "FROM information_schema.columns c LEFT JOIN ("
-                . "SELECT kcu.table_schema,kcu.table_name,kcu.column_name "
-                . "FROM information_schema.table_constraints tc "
-                . "JOIN information_schema.key_column_usage kcu "
-                . "ON tc.constraint_catalog=kcu.constraint_catalog "
-                . "AND tc.constraint_schema=kcu.constraint_schema "
-                . "AND tc.constraint_name=kcu.constraint_name "
-                . "AND tc.table_schema=kcu.table_schema AND tc.table_name=kcu.table_name "
-                . "WHERE tc.constraint_type='PRIMARY KEY'"
-                . ") pk ON lower(c.table_schema)=lower(pk.table_schema) "
-                . "AND lower(c.table_name)=lower(pk.table_name) "
-                . "AND lower(c.column_name)=lower(pk.column_name) "
-                . "WHERE lower(c.table_schema)=lower('" . $schema . "') "
-                . "AND lower(c.table_name)=lower('" . $table . "') ORDER BY c.ordinal_position";
-        } else {
-            $sql = "SELECT c.column_name,c.data_type,c.is_nullable,c.column_default,"
-                . "CASE WHEN pk.column_name IS NULL THEN 0 ELSE 1 END AS is_primary "
-                . "FROM information_schema.columns c LEFT JOIN ("
-                . "SELECT kcu.table_schema,kcu.table_name,kcu.column_name "
-                . "FROM information_schema.table_constraints tc "
-                . "JOIN information_schema.key_column_usage kcu "
-                . "ON tc.constraint_catalog=kcu.constraint_catalog "
-                . "AND tc.constraint_schema=kcu.constraint_schema "
-                . "AND tc.constraint_name=kcu.constraint_name "
-                . "AND tc.table_schema=kcu.table_schema AND tc.table_name=kcu.table_name "
-                . "WHERE upper(tc.constraint_type)='PRIMARY KEY'"
-                . ") pk ON lower(c.table_schema)=lower(pk.table_schema) "
-                . "AND lower(c.table_name)=lower(pk.table_name) "
-                . "AND lower(c.column_name)=lower(pk.column_name) "
-                . "WHERE lower(c.table_schema)=lower('" . $schema . "') "
-                . "AND lower(c.table_name)=lower('" . $table . "') ORDER BY c.ordinal_position";
+            $sql .= ", c.column_type, c.column_comment, CASE WHEN a.attidentity <> ''"
+                . " THEN 'auto_increment' ELSE c.extra END AS extra";
+        } elseif ('sqlserver' === $this->mode) {
+            $sql .= ", CASE WHEN a.attidentity <> '' OR pg_catalog.pg_get_serial_sequence("
+                . "pg_catalog.format('%I.%I', ns.nspname, rel.relname), a.attname"
+                . ') IS NOT NULL THEN 1 ELSE 0 END AS is_autoinc';
         }
+        // 在执行本次目录语句的 PDO 会话解析表名，不混合不同 Schema 或不同表。
+        $sql .= ' FROM pg_catalog.pg_class AS rel'
+            . ' JOIN pg_catalog.pg_namespace AS ns ON ns.oid = rel.relnamespace'
+            . ' JOIN pg_catalog.pg_attribute AS a ON a.attrelid = rel.oid AND a.attnum > 0 AND NOT a.attisdropped'
+            . ' JOIN information_schema.columns AS c ON c.table_schema = ns.nspname'
+            . ' AND c.table_name = rel.relname AND c.column_name = a.attname'
+            . ' WHERE rel.oid = ' . $lookup . ' ORDER BY c.ordinal_position';
 
-        $rows = $driver->query($sql);
+        $rows = $driver->queryBoundMetadata($sql, $parameters);
         $info = array();
         if (!is_array($rows)) {
             return $info;
@@ -128,96 +100,80 @@ class Metadata
 
         foreach ($rows as $row) {
             $row      = array_change_key_case($row, CASE_LOWER);
-            // 原 Mysql Driver 保留目录中的字段名；原 Oracle Driver 才统一转小写。
-            $name     = 'mysql' === $this->mode ? $row['column_name'] : strtolower($row['column_name']);
+            // 只归一化目录查询的键；字段名称按各原生 Driver 的返回约定处理。
+            $name     = 'oracle' === $this->mode ? strtolower($row['column_name']) : $row['column_name'];
             $default  = isset($row['column_default']) ? $row['column_default'] : null;
             $primary  = !empty($row['is_primary']);
             $autoinc  = false;
 
-            // 公开字段标记沿用对应原 Driver 的约定。
+            $type = $row['data_type'];
             if ('mysql' === $this->mode) {
-                $primary = 'pri' === strtolower($row['column_key']) || $primary;
-                $autoinc = false !== stripos($row['extra'], 'auto_increment');
+                $type    = !empty($row['column_type']) ? $row['column_type'] : $type;
+                $autoinc = false !== stripos((string) $row['extra'], 'auto_increment');
                 $default = $this->normalizeMysqlDefault($default);
             } elseif ('oracle' === $this->mode) {
                 // 原 Oracle Driver 用主键标记同时表示 autoinc。
                 $autoinc = $primary;
+            } else {
+                $autoinc = !empty($row['is_autoinc']);
             }
-
-            $type = 'mysql' === $this->mode && !empty($row['column_type'])
-                ? $row['column_type']
-                : $row['data_type'];
 
             $info[$name] = array(
                 'name'     => $name,
-                'type'     => strtolower($type),
-                'notnull'  => 'no' === strtolower($row['is_nullable']),
+                'type'     => 'sqlserver' === $this->mode ? $type : strtolower($type),
+                'notnull'  => 0 === strcasecmp((string) $row['is_nullable'], 'NO'),
                 'default'  => $default,
-                'primary'  => (bool) $primary,
-                'autoinc'  => (bool) $autoinc,
-                'comment'  => isset($row['column_comment']) ? $row['column_comment'] : '',
+                'primary'  => $primary,
+                'autoinc'  => $autoinc,
             );
+            if ('sqlserver' !== $this->mode) {
+                $info[$name]['comment'] = isset($row['column_comment']) ? $row['column_comment'] : '';
+            }
         }
         return $info;
     }
 
-    /** 按限定名或本次查询连接实际可见的目标表读取字段，保留原 Sqlsrv 返回结构。 */
-    private function getSqlsrvFields($driver, $tableName)
+    /** 仅解析单表引用，保留标识符引号；别名不参与目录定位。 */
+    private function metadataTarget($tableName)
     {
-        $identifier = '(?:\[(?:[^\]]|\]\])+\]|"(?:[^"]|"")+"|[\p{L}_#][\p{L}\p{N}_#$@]*)';
-        if (!preg_match('/^\s*(' . $identifier . ')(?:\s*\.\s*(' . $identifier . '))?'
-            . '(?:\s+(?:AS\s+)?' . $identifier . ')?\s*$/iuD', (string) $tableName, $matches)) {
-            return array();
+        $identifier = '[\p{L}_#][\p{L}\p{M}\p{N}_#$@]*|"(?:[^"]|"")+"';
+        if ('mysql' === $this->mode) {
+            $identifier .= '|\x60(?:[^\x60]|\x60\x60)+\x60';
+        } elseif ('sqlserver' === $this->mode) {
+            $identifier .= '|\[(?:[^\]]|\]\])+\]';
+        }
+        $identifier = '(?:' . $identifier . ')';
+        $table = '(' . $identifier . ')(?:\s*\.\s*(' . $identifier . '))?';
+        if ('sqlserver' === $this->mode) {
+            $table .= '(?:\s*\.\s*(' . $identifier . '))?';
+        }
+        if (1 !== preg_match('/\A\s*' . $table . '(?:\s+(?:AS\s+)?' . $identifier . ')?\s*\z/iu',
+            (string) $tableName, $matches)) {
+            return null;
         }
 
-        $sql = 'SELECT c.column_name, c.data_type, c.column_default, c.is_nullable'
-            . ' FROM information_schema.tables AS t JOIN information_schema.columns AS c'
-            . ' ON t.table_catalog = c.table_catalog AND t.table_schema = c.table_schema'
-            . ' AND t.table_name = c.table_name';
-        if (isset($matches[2])) {
-            $sql .= ' WHERE t.table_schema = :schema_name AND t.table_name = :table_name';
-            $parameters = array(':schema_name' => $this->unquoteSqlsrvName($matches[1]),
-                ':table_name' => $this->unquoteSqlsrvName($matches[2]));
+        $lookup = 'pg_catalog.to_regclass(:table_name)';
+        $parameters = array();
+        if (isset($matches[3]) && '' !== $matches[3]) {
+            // 三段表名仅处理当前数据库；跨库名不能误解析为本库同名表。
+            $database = $matches[1];
+            if ('[' === $database[0]) {
+                $database = str_replace(']]', ']', substr($database, 1, -1));
+                $sameDatabase = 'pg_catalog.current_database() = :database_name';
+            } elseif ('"' === $database[0]) {
+                $database = str_replace('""', '"', substr($database, 1, -1));
+                $sameDatabase = 'pg_catalog.current_database() = :database_name';
+            } else {
+                $sameDatabase = 'lower(pg_catalog.current_database()) = lower(CAST(:database_name AS text))';
+            }
+            $parameters[':database_name'] = $database;
+            $lookup = 'CASE WHEN ' . $sameDatabase . ' THEN ' . $lookup . ' ELSE NULL END';
+            $parameters[':table_name'] = $matches[2] . '.' . $matches[3];
         } else {
-            // 用同一条目录查询的连接解析 search_path，不能用 current_schema() 代替目标表。
-            $sql .= ' JOIN pg_catalog.pg_namespace AS ns ON ns.nspname = t.table_schema'
-                . ' JOIN pg_catalog.pg_class AS rel ON rel.relnamespace = ns.oid AND rel.relname = t.table_name'
-                . ' WHERE rel.oid = pg_catalog.to_regclass(:table_name)';
-            $name = $matches[1];
-            if ('[' === $name[0] || '"' === $name[0]) {
-                // to_regclass 的文本参数用双引号表示精确标识符；该值仍独立绑定。
-                $name = '"' . str_replace('"', '""', $this->unquoteSqlsrvName($name)) . '"';
-            }
-            $parameters = array(':table_name' => $name);
+            $parameters[':table_name'] = $matches[1]
+                . (isset($matches[2]) && '' !== $matches[2] ? '.' . $matches[2] : '');
         }
-
-        $rows = $driver->queryBoundMetadata($sql . ' ORDER BY c.ordinal_position', $parameters);
-        $info = array();
-        if (is_array($rows)) {
-            foreach ($rows as $row) {
-                $info[$row['column_name']] = array(
-                    'name'    => $row['column_name'],
-                    'type'    => $row['data_type'],
-                    'notnull' => (bool) ('' === $row['is_nullable']),
-                    'default' => $row['column_default'],
-                    'primary' => false,
-                    'autoinc' => false,
-                );
-            }
-        }
-        return $info;
-    }
-
-    /** 去掉 SQL Server 标识符引用，保留目录中的对象名称和大小写。 */
-    private function unquoteSqlsrvName($name)
-    {
-        if ('[' === $name[0]) {
-            return str_replace(']]', ']', substr($name, 1, -1));
-        }
-        if ('"' === $name[0]) {
-            return str_replace('""', '"', substr($name, 1, -1));
-        }
-        return $name;
+        return array($lookup, $parameters);
     }
 
     /**
@@ -288,41 +244,4 @@ class Metadata
         return $value;
     }
 
-    /**
-     * 拆分并校验表名，返回安全的 Schema 和非限定表名。
-     *
-     * @param string $tableName 表名、限定表名或带别名的表表达式
-     * @return array
-     */
-    private function splitTableName($tableName)
-    {
-        $tableName = trim((string) $tableName);
-        $tableName = preg_split('/\s+/', $tableName);
-        $tableName = $tableName[0];
-        $tableName = str_replace(array('`', '"', '[', ']'), '', $tableName);
-        $parts     = explode('.', $tableName);
-        if (count($parts) > 1) {
-            $table  = array_pop($parts);
-            $schema = array_pop($parts);
-        } else {
-            $schema = $this->schema;
-            $table  = $parts[0];
-        }
-        return array($this->assertSimpleName($schema), $this->assertSimpleName($table));
-    }
-
-    /**
-     * 校验单段数据库对象名，阻止将任意 SQL 片段拼入元数据语句。
-     *
-     * @param string $name 对象名
-     * @return string
-     * @throws \InvalidArgumentException 对象名不符合安全规则时抛出
-     */
-    private function assertSimpleName($name)
-    {
-        if (!preg_match(self::SIMPLE_NAME_PATTERN, $name)) {
-            throw new \InvalidArgumentException('Unsupported database object name: ' . $name);
-        }
-        return $name;
-    }
 }
