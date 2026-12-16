@@ -28,7 +28,6 @@ class Kingbase extends Driver
     protected $mode = '';
     protected $autoDetectMode = false;
     protected $schema = '';
-    protected $initializedLinks = array();
     protected $pendingLobFields = array();
 
     /**
@@ -119,70 +118,76 @@ class Kingbase extends Driver
      */
     public function connect($config = '', $linkNum = 0, $autoConnection = false)
     {
-        if (!isset($this->linkID[$linkNum])) {
-            if (empty($config)) {
-                $config = $this->config;
-            }
-
-            try {
-                if (empty($config['dsn'])) {
-                    $config['dsn'] = $this->parseDsn($config);
-                }
-                if (version_compare(PHP_VERSION, '5.3.6', '<=')) {
-                    $this->options[PDO::ATTR_EMULATE_PREPARES] = false;
-                }
-                $this->linkID[$linkNum] = new PDO(
-                    $config['dsn'],
-                    $config['username'],
-                    $config['password'],
-                    $this->options
-                );
-            } catch (\PDOException $e) {
-                $message = $this->formatConnectionFailure($config, $e);
-                if ($autoConnection) {
-                    trace($message, '', 'ERR');
-                    return $this->connect($autoConnection, $linkNum);
-                }
-                $password = isset($config['password']) ? (string) $config['password'] : '';
-                throw $this->wrapConnectionFailure($message, $e, $password);
-            }
+        if (isset($this->linkID[$linkNum])) {
+            return $this->linkID[$linkNum];
+        }
+        if (empty($config)) {
+            $config = $this->config;
         }
 
-        $pdo = $this->linkID[$linkNum];
-        $hash = spl_object_hash($pdo);
-        if (!isset($this->initializedLinks[$hash])) {
-            if ('kdb' !== strtolower($pdo->getAttribute(PDO::ATTR_DRIVER_NAME))) {
-                throw new \UnexpectedValueException('Think\\Db\\Driver\\Kingbase requires PDO_KDB');
+        try {
+            if (empty($config['dsn'])) {
+                $config['dsn'] = $this->parseDsn($config);
             }
+            if (version_compare(PHP_VERSION, '5.3.6', '<=')) {
+                $this->options[PDO::ATTR_EMULATE_PREPARES] = false;
+            }
+            $pdo = $this->createPdo($config['dsn'], $config['username'], $config['password'], $this->options);
+        } catch (\PDOException $e) {
+            $message = $this->formatConnectionFailure($config, $e);
+            if ($autoConnection) {
+                trace($message, '', 'ERR');
+                return $this->connect($autoConnection, $linkNum);
+            }
+            $password = isset($config['password']) ? (string) $config['password'] : '';
+            throw $this->wrapConnectionFailure($message, $e, $password);
+        }
 
-            $serverMode = $this->normalizeMode((string) $pdo->query(
-                "SELECT current_setting('database_mode', true)"
-            )->fetchColumn());
-            if ('' === $serverMode) {
-                throw new \UnexpectedValueException(
-                    'Unsupported or empty KES database_mode returned by server'
-                );
-            }
-            if (null === $this->dialect) {
-                $this->initializeDialect($serverMode);
-            } elseif ($serverMode !== $this->dialect->getMode()) {
-                throw new \UnexpectedValueException(
-                    'KES compatibility mode mismatch: configured ' . $this->mode . ', server ' . $serverMode
-                );
-            }
+        if ('kdb' !== strtolower($pdo->getAttribute(PDO::ATTR_DRIVER_NAME))) {
+            throw new \UnexpectedValueException('Think\\Db\\Driver\\Kingbase requires PDO_KDB');
+        }
 
-            // 保留服务端的 search_path；DB_SCHEMA/schema 不再用于切换会话。
-            $currentSchema = $this->validateObjectName(
-                (string) $pdo->query('SELECT current_schema()')->fetchColumn(),
-                'current schema'
+        $serverMode = $this->normalizeMode($this->readSessionValue($pdo,
+            "SELECT current_setting('database_mode', true)", 'database_mode'));
+        if ('' === $serverMode) {
+            throw new \UnexpectedValueException('Unsupported or empty KES database_mode returned by server');
+        }
+        if (null !== $this->dialect && $serverMode !== $this->dialect->getMode()) {
+            throw new \UnexpectedValueException(
+                'KES compatibility mode mismatch: configured ' . $this->mode . ', server ' . $serverMode
             );
-            if ('' === $this->schema) {
-                $this->schema = $currentSchema;
-                $this->metadata = new Metadata($this->mode, $this->schema);
-            }
-            $this->initializedLinks[$hash] = true;
         }
+
+        // 保留服务端的 search_path；DB_SCHEMA/schema 不再用于切换会话。
+        $currentSchema = $this->validateObjectName(
+            $this->readSessionValue($pdo, 'SELECT current_schema()', 'current schema'), 'current schema'
+        );
+        if (null === $this->dialect) {
+            $this->initializeDialect($serverMode);
+        }
+        if ('' === $this->schema) {
+            $this->metadata = new Metadata($this->mode, $currentSchema);
+            $this->schema = $currentSchema;
+        }
+
+        // 仅缓存完成全部会话校验的物理连接；失败后同一编号可以重新建连。
+        $this->linkID[$linkNum] = $pdo;
         return $pdo;
+    }
+
+    /** 创建用于 KingbaseES 会话的物理连接。 */
+    protected function createPdo($dsn, $username, $password, array $options)
+    {
+        return new PDO($dsn, $username, $password, $options);
+    }
+
+    private function readSessionValue(PDO $pdo, $sql, $setting)
+    {
+        $statement = $pdo->query($sql);
+        if (false === $statement) {
+            throw new \RuntimeException('Unable to read KingbaseES ' . $setting);
+        }
+        return (string) $statement->fetchColumn();
     }
 
     /**
@@ -344,16 +349,45 @@ class Kingbase extends Driver
     /** PHP5.6 PDO_KDB 不提供结果列来源信息，不对 SQL 表达式结果进行舍入。 */
     protected function isMysqlFieldProjection($sql)
     {
-        if ('mysql' !== $this->mode
-            || preg_match('/\b(?:UNION|INTERSECT|EXCEPT|JOIN|SELECT)\b/i', preg_replace('/^\s*SELECT\b/i', '', $sql))) {
+        if ('mysql' !== $this->mode) {
+            return false;
+        }
+        // 识别结构时忽略字面量、带引号的标识符和普通注释；匹配投影时保留引号。
+        $tokens = <<<'REGEX'
+~'(?:[^']++|'')*'|"(?:[^"]++|"")*"|`(?:[^`]++|``)*`|/\*.*?\*/|--(?=\s|$)[^\r\n]*|['"`]|/\*|\*/~s
+REGEX;
+        if (false === preg_match_all($tokens, $sql, $matches, PREG_OFFSET_CAPTURE)) {
+            return false;
+        }
+        $projection = $structure = '';
+        $start = 0;
+        foreach ($matches[0] as $match) {
+            list($token, $offset) = $match;
+            $quoted = false !== strpos('\'"`', $token[0]);
+            // 未闭合的标记、可能执行的注释及有歧义的反斜杠转义不参与转换。
+            if (strlen($token) === 1 || '/*' === $token || '*/' === $token
+                || preg_match('~^/\*(?:!|M!)~i', $token)
+                || ($quoted && '`' !== $token[0] && false !== strpos($token, '\\' . $token[0]))) {
+                return false;
+            }
+            $plain = substr($sql, $start, $offset - $start);
+            $projection .= $plain . ($quoted ? $token : ' ');
+            $structure .= $plain . ' ';
+            $start = $offset + strlen($token);
+        }
+        $plain = substr($sql, $start);
+        $projection .= $plain;
+        $structure .= $plain;
+        if (0 !== preg_match('/\b(?:UNION|INTERSECT|EXCEPT|JOIN|SELECT)\b/i', preg_replace('/^\s*SELECT\b/i', '', $structure))) {
             return false;
         }
         $name = '(?:`(?:``|[^`])+`|"(?:""|[^"])+"|[a-z_][a-z0-9_$]*)';
         $field = '(?:' . $name . '\\.)?(?:' . $name . '|\\*)(?:\\s+(?:AS\\s+)?' . $name . ')?';
+        $force = '(?:\\s+FORCE\\s+INDEX\\s*\\(\\s*' . $name . '(?:\\s*,\\s*' . $name . ')*\\s*\\))?';
         return 1 === preg_match('/^\\s*SELECT\\s+(?:DISTINCT\\s+)?' . $field
             . '(?:\\s*,\\s*' . $field . ')*\\s+FROM\\s+' . $name
-            . '(?:\\.' . $name . ')?(?:\\s+(?:AS\\s+)?' . $name . ')?'
-            . '(?=\\s*(?:WHERE\\b|ORDER\\b|GROUP\\b|HAVING\\b|LIMIT\\b|FOR\\b|LOCK\\b|;?\\s*$))/i', $sql);
+            . '(?:\\.' . $name . ')?(?:\\s+(?:AS\\s+)?' . $name . ')?' . $force
+            . '(?=\\s*(?:WHERE\\b|ORDER\\b|GROUP\\b|HAVING\\b|LIMIT\\b|FOR\\b|LOCK\\b|;?\\s*$))/i', $projection);
     }
 
     /**
@@ -409,7 +443,7 @@ class Kingbase extends Driver
      */
     protected function readMysqlBlobRows(array $rows)
     {
-        if ('mysql' !== $this->mode || empty($rows)) {
+        if ('mysql' !== $this->mode || empty($rows) || !$this->PDOStatement) {
             return $rows;
         }
         $resources = array();
@@ -427,16 +461,25 @@ class Kingbase extends Driver
             return $rows;
         }
         $columns = array();
-        $case = $this->_linkID ? $this->_linkID->getAttribute(PDO::ATTR_CASE) : PDO::CASE_NATURAL;
-        for ($i = 0, $count = $this->PDOStatement->columnCount(); $i < $count; $i++) {
-            $meta = $this->PDOStatement->getColumnMeta($i);
-            if (is_array($meta) && isset($meta['native_type'], $meta['name'])
-                && in_array(strtolower((string) $meta['native_type']), array('bytea', 'tinyblob', 'blob', 'mediumblob', 'longblob'), true)) {
+        try {
+            $case = $this->_linkID ? $this->_linkID->getAttribute(PDO::ATTR_CASE) : PDO::CASE_NATURAL;
+            for ($i = 0, $count = $this->PDOStatement->columnCount(); $i < $count; $i++) {
+                $meta = $this->PDOStatement->getColumnMeta($i);
+                if (!is_array($meta) || !isset($meta['name'])) {
+                    return $rows;
+                }
                 $name = PDO::CASE_LOWER === $case ? strtolower($meta['name']) : (PDO::CASE_UPPER === $case ? strtoupper($meta['name']) : $meta['name']);
-                if (isset($resources[$name])) {
+                // FETCH_ASSOC 只保留最后一个同名列，类型也要以最后一列为准。
+                if (isset($resources[$name], $meta['native_type'])
+                    && in_array(strtolower((string) $meta['native_type']), array('bytea', 'tinyblob', 'blob', 'mediumblob', 'longblob'), true)) {
                     $columns[$name] = true;
+                } else {
+                    unset($columns[$name]);
                 }
             }
+        } catch (\PDOException $e) {
+            // 元数据读取失败不改变已取得的结果，也不消费任何流。
+            return $rows;
         }
         $read = array();
         foreach ($rows as &$row) {
@@ -477,34 +520,34 @@ class Kingbase extends Driver
             );
         }
 
-        $this->initConnect(false);
-        $this->_linkID->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_WARNING);
-        if (!$this->_linkID) {
-            return false;
-        }
-
         $this->queryStr = $str;
         if ($fetchSql) {
             return $this->queryStr;
         }
-        //释放前次的查询结果
-        if (!empty($this->PDOStatement)) {
-            $this->free();
-        }
 
-        $this->queryTimes++;
-        N('db_query', 1); // 兼容代码
-        // 调试开始
-        $this->debug(true);
-        $this->PDOStatement = $this->_linkID->prepare($str);
-        if (false === $this->PDOStatement) {
-            $this->error();
+        $this->initConnect(false);
+        $pdo = $this->_linkID;
+        if (!$pdo) {
             return false;
         }
+
+        $errorMode = $pdo->getAttribute(\PDO::ATTR_ERRMODE);
         try {
-            $result = $this->PDOStatement->execute();
-            // 调试结束
+            $pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_WARNING);
+            if (!empty($this->PDOStatement)) {
+                $this->free();
+            }
+            $this->queryTimes++;
+            N('db_query', 1);
+            $this->debug(true);
+            $this->PDOStatement = $pdo->prepare($str);
+            if (false === $this->PDOStatement || false === $this->PDOStatement->execute()) {
+                $this->error();
+                return false;
+            }
             $this->debug(false);
+            // 沿用原方法无可读结果时返回 null 的约定。
+            $resultArr = null;
             do {
                 $result = $this->readMysqlBlobRows($this->PDOStatement->fetchAll(\PDO::FETCH_ASSOC));
                 $result = $this->normalizeNativeResultTypes($result);
@@ -512,15 +555,12 @@ class Kingbase extends Driver
                     $resultArr[] = $result;
                 }
             } while ($this->PDOStatement->nextRowset());
-            $this->_linkID->setAttribute(\PDO::ATTR_ERRMODE, $this->options[\PDO::ATTR_ERRMODE]);
             return $resultArr;
         } catch (\PDOException $e) {
             $this->error();
-            $this->_linkID->setAttribute(\PDO::ATTR_ERRMODE, $this->options[\PDO::ATTR_ERRMODE]);
             return false;
-        } catch (\RuntimeException $e) {
-            $this->_linkID->setAttribute(\PDO::ATTR_ERRMODE, $this->options[\PDO::ATTR_ERRMODE]);
-            throw $e;
+        } finally {
+            $pdo->setAttribute(\PDO::ATTR_ERRMODE, $errorMode);
         }
     }
 
@@ -634,8 +674,11 @@ class Kingbase extends Driver
                     } elseif (is_null($value)) {
                         $row[] = 'NULL';
                     } elseif (is_scalar($value)) {
-                        if (is_string($value) && 0 === strpos($value, ':') && isset($this->bind[$value])) {
+                        if (is_string($value) && 0 === strpos($value, ':') && array_key_exists($value, $this->bind)) {
                             $row[] = $value;
+                            if (null === $this->bind[$value]) {
+                                $this->bind[$value] = array(null, PDO::PARAM_NULL);
+                            }
                         } else {
                             $name  = $key . '_' . count($this->bind);
                             $row[] = ':' . $name;
@@ -736,7 +779,11 @@ class Kingbase extends Driver
     public function startTrans()
     {
         if ('sqlserver' === $this->mode) {
-            return parent::startTrans();
+            $result = parent::startTrans();
+            if ($this->transTimes > 0) {
+                $this->transPDO = $this->_linkID;
+            }
+            return $result;
         }
         $this->initConnect(true);
         if (!$this->_linkID) {
@@ -765,7 +812,16 @@ class Kingbase extends Driver
     public function commit()
     {
         if ('sqlserver' === $this->mode) {
-            return parent::commit();
+            if ($this->transPDO) {
+                $this->_linkID = $this->transPDO;
+            }
+            try {
+                return parent::commit();
+            } finally {
+                if (0 === $this->transTimes) {
+                    $this->transPDO = null;
+                }
+            }
         }
         if (1 === $this->transTimes) {
             try {
@@ -793,7 +849,16 @@ class Kingbase extends Driver
     public function rollback()
     {
         if ('sqlserver' === $this->mode) {
-            return parent::rollback();
+            if ($this->transPDO) {
+                $this->_linkID = $this->transPDO;
+            }
+            try {
+                return parent::rollback();
+            } finally {
+                if (0 === $this->transTimes) {
+                    $this->transPDO = null;
+                }
+            }
         }
         if ($this->transTimes > 0) {
             try {
@@ -811,8 +876,17 @@ class Kingbase extends Driver
         return true;
     }
 
+    /** 读写接口使用活动 PDO；事务期间必须将它固定到开启事务的连接。 */
+    protected function initConnect($master = true)
+    {
+        if ($this->transPDO) {
+            return $this->_linkID = $this->transPDO;
+        }
+        return parent::initConnect($master);
+    }
+
     /**
-     * 按原Driver行为更新数据，仅 MySQL 模式保留自动 LOB 绑定处理。
+     * 按原Driver行为更新数据，仅 MySQL 模式处理二进制字面量和自动 LOB 绑定。
      *
      * MySQL和Oracle沿用基础Driver；SQL Server复现原Sqlsrv Driver忽略
      * ORDER/LIMIT并保留LOCK、COMMENT的行为。
@@ -824,8 +898,11 @@ class Kingbase extends Driver
     public function update($data, $options)
     {
         $fieldInfo = array();
-        $this->pendingLobFields = $this->detectLobFields($data, $options, $fieldInfo);
+        if ('mysql' === $this->mode && empty($options['fetch_sql'])) {
+            $data = $this->prepareMysqlBinaryLiterals($data, $options, $fieldInfo);
+        }
         try {
+            $this->pendingLobFields = $this->detectLobFields($data, $options, $fieldInfo);
             if ('sqlserver' !== $this->mode) {
                 return parent::update($data, $options);
             }
@@ -872,15 +949,14 @@ class Kingbase extends Driver
      */
     public function close()
     {
-        $this->_linkID          = null;
-        $this->linkID           = array();
-        $this->initializedLinks = array();
-        $this->transPDO         = null;
+        $this->_linkID    = null;
+        $this->linkID     = array();
+        $this->transPDO   = null;
         // 原 Driver 的事务方法使用 transPdo，关闭时也释放该引用。
-        $this->transPdo         = null;
-        $this->transTimes       = 0;
-        $this->schema          = '';
-        $this->metadata        = null;
+        $this->transPdo   = null;
+        $this->transTimes = 0;
+        $this->schema     = '';
+        $this->metadata   = null;
     }
 
     /**
@@ -895,7 +971,7 @@ class Kingbase extends Driver
     {
         $this->initConnect(false);
         $currentSchema = $this->validateObjectName(
-            (string) $this->_linkID->query('SELECT current_schema()')->fetchColumn(),
+            $this->readSessionValue($this->_linkID, 'SELECT current_schema()', 'current schema'),
             'current schema'
         );
         if (!$this->metadata || $this->schema !== $currentSchema) {

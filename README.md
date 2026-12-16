@@ -15,9 +15,9 @@ KingbaseES兼容模式，并为MySQL、Oracle和SQL Server三种兼容模式选�
 - 使用PDO_KDB建立KingbaseES连接，并输出不包含密码的连接诊断信息；
 - 未配置模式时读取服务端`database_mode`自动选择方言；
 - 显式配置模式时，在正式连接和重连阶段校验服务端实际模式；
-- 读取数据库会话的默认Schema用于元数据查询，不主动改变会话搜索路径；
+- 按当前会话的搜索路径定位未限定的表名，不主动改变搜索路径；
 - 处理三种兼容模式的标识符、分页、随机排序和批量写入差异；公共锁定片段沿用原Driver；
-- 读取表、字段、主键及自增标记等元数据，公开标记沿用相应原Driver的约定；
+- 读取表、字段、主键及自增标记等元数据；SQL Server 兼容模式按实际主键约束和自增定义返回标记；
 - 三模式均沿用`PDO::lastInsertId()`及原`Model::add()`返回流程，不替换主键读取方式；
 - 支持事务和参数绑定；仅MySQL模式的二进制字段自动使用LOB绑定，Oracle、SQL Server模式沿用原绑定规则；
 - `Model::procedure()`仅在MySQL模式沿用原Mysql Driver流程；Oracle、SQL Server模式不扩展该接口，普通存储过程仍可通过`execute()`调用；
