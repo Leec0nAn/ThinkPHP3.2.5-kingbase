@@ -43,8 +43,12 @@ class Sqlsrv implements DialectInterface
             E('not support data:' . $identifier);
         }
 
-        // 完整保持原Sqlsrv Driver::parseKey()行为，包括严格模式下将
-        // 限定字段整体放入方括号的既有处理。
+        // COUNT(*) 使用裸通配符，不能将其引用为列名 [*]。
+        if ('*' === $identifier) {
+            return $identifier;
+        }
+
+        // 其他标识符沿用原 Sqlsrv Driver::parseKey() 的处理。
         if ($strict || (!is_numeric($identifier)
             && !preg_match('/[,\'"\*\(\)\[\.\s]/', $identifier))) {
             $identifier = '[' . $identifier . ']';
