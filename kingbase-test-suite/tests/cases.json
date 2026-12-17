@@ -4,6 +4,184 @@
   "policy": "本分支的金仓 PHPUnit 测试用例。",
   "tests": [
     {
+      "id": "adapter.sql.empty-write-condition@thinkphp3.2.5",
+      "logical_id": "adapter.sql.empty-write-condition",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "method": "testEmptyWriteConditionsAreRejected",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL",
+        "Oracle",
+        "SQL Server"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "空写入条件保护",
+      "section": "SQL生成与执行",
+      "sha256": "63c07357a3d0f118519be242cabbf79ebf3d6378162c7c716d6de126dfd25506",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "更新、删除传入空条件，不执行语句；再显式指定 1=1 执行。",
+        "expected": "空条件拒绝写入，原记录不变；明确的 1=1 可正常更新和删除。",
+        "backend_scope": "仅金仓"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.sql.manual-binding-collision@thinkphp3.2.5",
+      "logical_id": "adapter.sql.manual-binding-collision",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "method": "testAutomaticParametersPreserveManualBindings",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL",
+        "Oracle",
+        "SQL Server"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "自动绑定参数避免名称冲突",
+      "section": "SQL生成与执行",
+      "sha256": "63c07357a3d0f118519be242cabbf79ebf3d6378162c7c716d6de126dfd25506",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "单条及批量新增、更新时使用与自动生成参数同名的显式参数；批量第二行调整字段顺序。",
+        "expected": "各字段按原绑定值、字段名写入目标列；更新条件不受自动绑定影响。",
+        "backend_scope": "仅金仓"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.sql.template-literal-array-order@thinkphp3.2.5",
+      "logical_id": "adapter.sql.template-literal-array-order",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "method": "testTemplateLiteralAndArrayOrderArePreserved",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL",
+        "Oracle",
+        "SQL Server"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "SQL 模板字面值与数组排序",
+      "section": "SQL生成与执行",
+      "sha256": "63c07357a3d0f118519be242cabbf79ebf3d6378162c7c716d6de126dfd25506",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "以包含 %ORDER%、%LIMIT% 的文本条件查询，传入数组排序与分页。",
+        "expected": "文本条件不被模板替换，排序方向正确，返回匹配记录。",
+        "backend_scope": "仅金仓"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.sql.query-preview-binding-isolation@thinkphp3.2.5",
+      "logical_id": "adapter.sql.query-preview-binding-isolation",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "method": "testQueryPreviewReleasesBindings",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL",
+        "Oracle",
+        "SQL Server"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "查询 SQL 预览参数隔离",
+      "section": "SQL生成与执行",
+      "sha256": "63c07357a3d0f118519be242cabbf79ebf3d6378162c7c716d6de126dfd25506",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "带命名绑定进行 SQL 预览，随后通过同一连接执行使用其他参数的查询。",
+        "expected": "预览正确展开参数，实际查询只使用本次绑定并返回指定记录。",
+        "backend_scope": "仅金仓"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.sql.failed-statement-binding-isolation@thinkphp3.2.5",
+      "logical_id": "adapter.sql.failed-statement-binding-isolation",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "method": "testFailedStatementReleasesBindings",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL",
+        "Oracle",
+        "SQL Server"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "语句失败后绑定参数隔离",
+      "section": "SQL生成与执行",
+      "sha256": "63c07357a3d0f118519be242cabbf79ebf3d6378162c7c716d6de126dfd25506",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "带命名绑定执行无效查询及更新，再通过原连接执行有效查询。",
+        "expected": "无效语句失败，不遗留绑定参数、不改变存值，有效查询正常。",
+        "backend_scope": "仅金仓"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.mysql.duplicate-manual-binding@thinkphp3.2.5",
+      "logical_id": "adapter.mysql.duplicate-manual-binding",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest",
+      "method": "testDuplicateUpdatePreservesManualBinding",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "重复键更新参数隔离",
+      "section": "SQL生成与执行",
+      "sha256": "b1eabdfe33d7b6aa45294aaa047b325204e4b7c7155143e3f85823287f10e5fc",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "新增及重复键更新使用与自动绑定参数同名的显式参数。",
+        "expected": "新增保留手动绑定值，重复键仅按指定值更新。",
+        "backend_scope": "仅金仓MySQL"
+      },
+      "package_role": "adapter-points"
+    },
+    {
       "id": "adapter.sql.batch-null-binding@thinkphp3.2.5",
       "logical_id": "adapter.sql.batch-null-binding",
       "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/BatchNullBindingTest.php",
@@ -1227,7 +1405,7 @@
       "execution": "integration",
       "title": "单条新增遇到重复主键时仅更新指定字段",
       "section": "SQL生成与执行",
-      "sha256": "a6e4adf4f1cbfa954823f35ca22be8b8eef50561767c96ee1d602846a946814b",
+      "sha256": "b1eabdfe33d7b6aa45294aaa047b325204e4b7c7155143e3f85823287f10e5fc",
       "original_id": null,
       "source_references": [],
       "catalog": {
@@ -1265,7 +1443,7 @@
       "execution": "integration",
       "title": "批量新增同时更新重复主键记录并插入新记录",
       "section": "SQL生成与执行",
-      "sha256": "a6e4adf4f1cbfa954823f35ca22be8b8eef50561767c96ee1d602846a946814b",
+      "sha256": "b1eabdfe33d7b6aa45294aaa047b325204e4b7c7155143e3f85823287f10e5fc",
       "original_id": null,
       "source_references": [],
       "catalog": {

@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f95cc6e16aa9da24cc954e9bc2d4b5c0",
+    "content-hash": "8814cf1e5ab3274b06a1d2d197a3f85e",
     "packages": [
         {
             "name": "kingbase/thinkphp32-kingbase",
-            "version": "v1.0.1",
+            "version": "v1.0.2",
             "source": {
                 "type": "git",
                 "url": "git@github.com:Leec0nAn/ThinkPHP3.2.5-kingbase.git",
-                "reference": "48b25e87e16e7ced6bb3535f0d2471497daf2503"
+                "reference": "536e72df23108f1441c58836f83d4d1c7bc42963"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://codeload.github.com/Leec0nAn/ThinkPHP3.2.5-kingbase/zip/48b25e87e16e7ced6bb3535f0d2471497daf2503",
-                "reference": "48b25e87e16e7ced6bb3535f0d2471497daf2503",
+                "url": "https://codeload.github.com/Leec0nAn/ThinkPHP3.2.5-kingbase/zip/536e72df23108f1441c58836f83d4d1c7bc42963",
+                "reference": "536e72df23108f1441c58836f83d4d1c7bc42963",
                 "shasum": ""
             },
             "require": {
@@ -53,7 +53,7 @@
                 "pdo_kdb",
                 "thinkphp"
             ],
-            "time": "2026-12-09T02:17:30+00:00"
+            "time": "2026-12-17T08:42:57+00:00"
         }
     ],
     "packages-dev": [],

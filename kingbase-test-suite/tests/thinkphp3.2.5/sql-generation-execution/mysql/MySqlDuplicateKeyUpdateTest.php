@@ -39,6 +39,25 @@ class MySqlDuplicateKeyUpdateTest extends ThinkPHP32TestCase
         ), $this->stored($table));
     }
 
+    public function testDuplicateUpdatePreservesManualBinding()
+    {
+        $table = $this->createFixture();
+        $context = $this->context();
+        $model = $context->tableQuery($table);
+        $result = $model->bind(':label_3', 'manual')->add(array(
+            'label' => ':label_3', 'note' => 'new-note', 'id' => 2,
+        ), array(), array('label' => 'updated'));
+        $this->assertDuplicateStatement($result);
+        $result = $context->tableQuery($table)->bind(':label_3', 'ignored')->add(array(
+            'label' => ':label_3', 'note' => 'ignored-note', 'id' => 1,
+        ), array(), array('label' => 'updated'));
+        $this->assertDuplicateStatement($result);
+        $this->assertSame(array(
+            array('id' => 1, 'label' => 'updated', 'note' => 'original-note'),
+            array('id' => 2, 'label' => 'manual', 'note' => 'new-note'),
+        ), $this->stored($table));
+    }
+
     private function createFixture()
     {
         if ($this->mode() !== 'mysql' || $this->backend() !== 'kingbase') {

@@ -15,7 +15,7 @@ use Think\Db\Driver\Kingbase\ResultTypeConverter;
 
 /**
  * KingbaseES 驱动类。
- * 通用SQL组装与锁定片段沿用原Driver；方言组件只处理模式差异。
+ * 通用SQL组装沿用原Driver的结构；方言组件处理模式差异。
  */
 class Kingbase extends Driver
 {
@@ -277,6 +277,32 @@ class Kingbase extends Driver
     }
 
     /**
+     * 按原 Driver 的模板构造 SQL，避免再次替换已构造的条件、表达式等片段。
+     *
+     * @param string $sql     SQL 模板
+     * @param array  $options 查询选项
+     * @return string
+     */
+    public function parseSql($sql, $options = array())
+    {
+        return strtr($sql, array(
+            '%TABLE%' => $this->parseTable($options['table']),
+            '%DISTINCT%' => $this->parseDistinct(isset($options['distinct']) ? $options['distinct'] : false),
+            '%FIELD%' => $this->parseField(!empty($options['field']) ? $options['field'] : '*'),
+            '%JOIN%' => $this->parseJoin(!empty($options['join']) ? $options['join'] : ''),
+            '%WHERE%' => $this->parseWhere(!empty($options['where']) ? $options['where'] : ''),
+            '%GROUP%' => $this->parseGroup(!empty($options['group']) ? $options['group'] : ''),
+            '%HAVING%' => $this->parseHaving(!empty($options['having']) ? $options['having'] : ''),
+            '%ORDER%' => $this->parseOrder(!empty($options['order']) ? $options['order'] : ''),
+            '%LIMIT%' => $this->parseLimit(!empty($options['limit']) ? $options['limit'] : ''),
+            '%UNION%' => $this->parseUnion(!empty($options['union']) ? $options['union'] : ''),
+            '%LOCK%' => $this->parseLock(isset($options['lock']) ? $options['lock'] : false),
+            '%COMMENT%' => $this->parseComment(!empty($options['comment']) ? $options['comment'] : ''),
+            '%FORCE%' => $this->parseForce(!empty($options['force']) ? $options['force'] : ''),
+        ));
+    }
+
+    /**
      * SQL Server原Driver使用ROW_NUMBER分页，即使业务未指定排序也需要一个ORDER BY。
      * 其他兼容模式继续使用原Driver的排序解析逻辑。
      *
@@ -286,6 +312,11 @@ class Kingbase extends Driver
     protected function parseOrder($order)
     {
         if ('sqlserver' === $this->mode) {
+            // 数组遵循原 Driver 的字段与方向解析；排序字段应在派生表的查询结果中可见。
+            if (is_array($order)) {
+                $orderSql = parent::parseOrder($order);
+                return '' !== $orderSql ? $orderSql : ' ORDER BY ' . $this->dialect->parseRand();
+            }
             // 原Sqlsrv直接保留排序字符串，不能再按公共Driver的简单字段规则拆解表达式。
             return !empty($order) ? ' ORDER BY ' . $order : ' ORDER BY ' . $this->dialect->parseRand();
         }
@@ -338,7 +369,12 @@ class Kingbase extends Driver
      */
     public function query($str, $fetchSql = false, $master = false)
     {
-        $result = parent::query($str, $fetchSql, $master);
+        try {
+            $result = parent::query($str, $fetchSql, $master);
+        } finally {
+            // SQL 预览、建连或预处理失败均可能未经过原 Driver 的参数清理流程。
+            $this->bind = array();
+        }
         if (!is_array($result)) {
             return $result;
         }
@@ -565,7 +601,7 @@ REGEX;
     }
 
     /**
-     * 插入单行数据，并在进入 TP3.2 公共 INSERT 构造流程前完成必要适配。
+     * 插入单行数据，保留原 Driver 的 INSERT 构造规则并避免绑定参数重名。
      *
      * 仅 MySQL 模式处理二进制字面量并自动识别 LOB 字段；REPLACE 沿用原
      * Driver 的生成规则。主键缺失时与原 Driver 一致，直接按提供的数据构造
@@ -584,10 +620,47 @@ REGEX;
         }
         try {
             $this->pendingLobFields = $this->detectLobFields($data, $options, $fieldInfo);
-            return parent::insert($data, $options, $replace);
+            $values = $fields = array();
+            $this->model = $options['model'];
+            $this->parseBind(!empty($options['bind']) ? $options['bind'] : array());
+            foreach ($data as $key => $value) {
+                if (isset($value[0]) && 'exp' == $value[0]) {
+                    $fields[] = $this->parseKey($key);
+                    $values[] = $value[1];
+                } elseif (is_null($value)) {
+                    $fields[] = $this->parseKey($key);
+                    $values[] = 'NULL';
+                } elseif (is_scalar($value)) {
+                    $fields[] = $this->parseKey($key);
+                    $values[] = $this->parseWriteScalar($key, $value);
+                }
+            }
+            $replace = (is_numeric($replace) && $replace > 0) ? true : $replace;
+            $sql = (true === $replace ? 'REPLACE' : 'INSERT') . ' INTO ' . $this->parseTable($options['table'])
+                . ' (' . implode(',', $fields) . ') VALUES (' . implode(',', $values) . ')'
+                . $this->parseDuplicate($replace);
+            $sql .= $this->parseComment(!empty($options['comment']) ? $options['comment'] : '');
+            return $this->execute($sql, !empty($options['fetch_sql']));
         } finally {
             $this->pendingLobFields = array();
+            $this->bind = array();
         }
+    }
+
+    /** 保留原 Driver 的 SET 构造规则，自动绑定不得覆盖已有参数。 */
+    protected function parseSet($data)
+    {
+        $set = array();
+        foreach ($data as $key => $value) {
+            if (isset($value[0]) && 'exp' == $value[0]) {
+                $set[] = $this->parseKey($key) . '=' . $value[1];
+            } elseif (is_null($value)) {
+                $set[] = $this->parseKey($key) . '=NULL';
+            } elseif (is_scalar($value)) {
+                $set[] = $this->parseKey($key) . '=' . $this->parseWriteScalar($key, $value);
+            }
+        }
+        return ' SET ' . implode(',', $set);
     }
 
     /**
@@ -623,10 +696,7 @@ REGEX;
                 if ('exp' === $value[0]) {
                     $updates[] = $this->parseKey($key) . '=(' . $value[1] . ')';
                 } else {
-                    // 保留字段名前缀，使现有二进制字段绑定能够识别更新值所属字段。
-                    $name = $key . '_' . count($this->bind);
-                    $updates[] = $this->parseKey($key) . '=:' . $name;
-                    $this->bindParam($name, $value[1]);
+                    $updates[] = $this->parseKey($key) . '=' . $this->allocateWritePlaceholder($key, $value[1]);
                 }
             }
         }
@@ -634,10 +704,9 @@ REGEX;
     }
 
     /**
-     * 按兼容模式保留批量写入规则及 MySQL 二进制参数处理。
+     * 按字段名对齐批量写入，并保留各兼容模式的原有 SQL 生成规则。
      *
-     * SQL Server 原 Sqlsrv Driver 未覆盖公共 Driver 的 insertAll，直接复用其
-     * SELECT ... UNION ALL 流程，不为参数类型推断改写成 VALUES。
+     * SQL Server 保留公共 Driver 的 SELECT ... UNION ALL 形式。
      * 其他模式保留既有路径，包括 MySQL 二进制字面量及自动 LOB 绑定处理。
      *
      * @param array   $dataSet 多行数据
@@ -647,12 +716,32 @@ REGEX;
      */
     public function insertAll($dataSet, $options = array(), $replace = false)
     {
-        if (empty($dataSet)) {
+        if (empty($dataSet) || !is_array($dataSet)) {
             return false;
         }
-        if ('sqlserver' === $this->mode) {
-            return parent::insertAll($dataSet, $options, $replace);
+
+        $first = reset($dataSet);
+        if (!is_array($first) || empty($first)) {
+            return false;
         }
+
+        // 列名取自首行；每行必须按相同的列顺序提交。
+        // 在准备参数或执行 SQL 前校验所有行，避免错列和部分写入。
+        $aligned = array();
+        foreach ($dataSet as $data) {
+            if (!is_array($data) || count($data) !== count($first) || array_diff_key($first, $data)) {
+                throw new \InvalidArgumentException('Kingbase batch insert row ' . (count($aligned) + 1)
+                    . ' must have the same fields as the first row');
+            }
+            $row = array();
+            foreach ($first as $key => $unused) {
+                $row[$key] = $data[$key];
+            }
+            $aligned[] = $row;
+        }
+        $dataSet = $aligned;
+
+        $sqlserver = 'sqlserver' === $this->mode;
         $fieldInfo = array();
         if ('mysql' === $this->mode && empty($options['fetch_sql'])) {
             foreach ($dataSet as $index => $data) {
@@ -669,24 +758,16 @@ REGEX;
             foreach ($dataSet as $data) {
                 $row = array();
                 foreach ($data as $key => $value) {
-                    if (is_array($value) && isset($value[0]) && 'exp' === strtolower($value[0])) {
+                    if (is_array($value) && isset($value[0])
+                        && ($sqlserver ? 'exp' == $value[0] : 'exp' === strtolower($value[0]))) {
                         $row[] = $value[1];
                     } elseif (is_null($value)) {
                         $row[] = 'NULL';
                     } elseif (is_scalar($value)) {
-                        if (is_string($value) && 0 === strpos($value, ':') && array_key_exists($value, $this->bind)) {
-                            $row[] = $value;
-                            if (null === $this->bind[$value]) {
-                                $this->bind[$value] = array(null, PDO::PARAM_NULL);
-                            }
-                        } else {
-                            $name  = $key . '_' . count($this->bind);
-                            $row[] = ':' . $name;
-                            $this->bindParam($name, $value);
-                        }
+                        $row[] = $this->parseWriteScalar($key, $value, !$sqlserver);
                     }
                 }
-                $values[] = '(' . implode(',', $row) . ')';
+                $values[] = $sqlserver ? 'SELECT ' . implode(',', $row) : '(' . implode(',', $row) . ')';
             }
 
             // 原 Mysql Driver 支持批量 REPLACE；Oracle 与 Sqlsrv 继承的基础 Driver
@@ -696,12 +777,14 @@ REGEX;
                 ? 'REPLACE'
                 : 'INSERT';
             $sql  = $verb . ' INTO ' . $this->parseTable($options['table'])
-                . ' (' . implode(',', $fields) . ') VALUES ' . implode(',', $values);
+                . ' (' . implode(',', $fields) . ') '
+                . ($sqlserver ? implode(' UNION ALL ', $values) : 'VALUES ' . implode(',', $values));
             $sql .= $this->parseDuplicate($replace);
             $sql .= $this->parseComment(!empty($options['comment']) ? $options['comment'] : '');
             return $this->execute($sql, !empty($options['fetch_sql']));
         } finally {
             $this->pendingLobFields = array();
+            $this->bind = array();
         }
     }
 
@@ -717,55 +800,56 @@ REGEX;
      */
     public function execute($str, $fetchSql = false)
     {
-        $this->initConnect(true);
-        if (!$this->_linkID) {
-            return false;
-        }
-
-        $this->queryStr = $this->interpolateDebugSql($str, $this->bind);
-        if ($fetchSql) {
-            // 预览不会经过实际执行的绑定清理流程，避免把本次参数留给下一条 SQL。
-            $this->bind = array();
-            return $this->queryStr;
-        }
-        if (!empty($this->PDOStatement)) {
-            $this->free();
-        }
-
-        $this->executeTimes++;
-        N('db_write', 1);
-        $this->debug(true);
-        $this->PDOStatement = $this->_linkID->prepare($str);
-        if (false === $this->PDOStatement) {
-            $this->bind = array();
-            $this->error();
-            return false;
-        }
-
-        foreach ($this->bind as $key => $value) {
-            if (is_array($value)) {
-                $this->PDOStatement->bindValue($key, $value[0], $value[1]);
-            } else {
-                $this->PDOStatement->bindValue($key, $value);
-            }
-        }
-        $this->bind = array();
-
         try {
-            $result = $this->PDOStatement->execute();
-            $this->debug(false);
-            if (false === $result) {
+            $this->initConnect(true);
+            if (!$this->_linkID) {
+                return false;
+            }
+
+            $this->queryStr = $this->interpolateDebugSql($str, $this->bind);
+            if ($fetchSql) {
+                return $this->queryStr;
+            }
+            if (!empty($this->PDOStatement)) {
+                $this->free();
+            }
+
+            $this->executeTimes++;
+            N('db_write', 1);
+            $this->debug(true);
+            $this->PDOStatement = $this->_linkID->prepare($str);
+            if (false === $this->PDOStatement) {
                 $this->error();
                 return false;
             }
-            $this->numRows = $this->PDOStatement->rowCount();
-            if (preg_match('/^\s*(INSERT\s+INTO|REPLACE\s+INTO)\s+/i', $str)) {
-                $this->lastInsID = $this->_linkID->lastInsertId();
+
+            foreach ($this->bind as $key => $value) {
+                if (is_array($value)) {
+                    $this->PDOStatement->bindValue($key, $value[0], $value[1]);
+                } else {
+                    $this->PDOStatement->bindValue($key, $value);
+                }
             }
-            return $this->numRows;
-        } catch (\PDOException $exception) {
-            $this->error();
-            return false;
+            $this->bind = array();
+
+            try {
+                $result = $this->PDOStatement->execute();
+                $this->debug(false);
+                if (false === $result) {
+                    $this->error();
+                    return false;
+                }
+                $this->numRows = $this->PDOStatement->rowCount();
+                if (preg_match('/^\s*(INSERT\s+INTO|REPLACE\s+INTO)\s+/i', $str)) {
+                    $this->lastInsID = $this->_linkID->lastInsertId();
+                }
+                return $this->numRows;
+            } catch (\PDOException $exception) {
+                $this->error();
+                return false;
+            }
+        } finally {
+            $this->bind = array();
         }
     }
 
@@ -888,8 +972,7 @@ REGEX;
     /**
      * 按原Driver行为更新数据，仅 MySQL 模式处理二进制字面量和自动 LOB 绑定。
      *
-     * MySQL和Oracle沿用基础Driver；SQL Server复现原Sqlsrv Driver忽略
-     * ORDER/LIMIT并保留LOCK、COMMENT的行为。
+     * 保持原 Driver 的各模式 SQL 规则，拒绝显式传入但未生成条件的 WHERE。
      *
      * @param array $data    更新数据
      * @param array $options TP3.2 查询选项
@@ -903,43 +986,79 @@ REGEX;
         }
         try {
             $this->pendingLobFields = $this->detectLobFields($data, $options, $fieldInfo);
-            if ('sqlserver' !== $this->mode) {
-                return parent::update($data, $options);
-            }
             $this->model = $options['model'];
             $this->parseBind(!empty($options['bind']) ? $options['bind'] : array());
-            $sql = 'UPDATE ' . $this->parseTable($options['table'])
-                . $this->parseSet($data)
-                . $this->parseWhere(!empty($options['where']) ? $options['where'] : '')
-                . $this->parseLock(isset($options['lock']) ? $options['lock'] : false)
-                . $this->parseComment(!empty($options['comment']) ? $options['comment'] : '');
+            $table = $this->parseTable($options['table']);
+            $sql = 'UPDATE ' . $table . $this->parseSet($data);
+            if ('sqlserver' !== $this->mode && strpos($table, ',')) {
+                $sql .= $this->parseJoin(!empty($options['join']) ? $options['join'] : '');
+            }
+            $where = $this->parseWriteWhere($options);
+            if (false === $where) {
+                return false;
+            }
+            $sql .= $where;
+            $sql .= $this->parseWriteTail($options, $table);
             return $this->execute($sql, !empty($options['fetch_sql']));
         } finally {
             $this->pendingLobFields = array();
+            $this->bind = array();
         }
     }
 
     /**
      * 按原Driver行为删除数据。
      *
-     * MySQL和Oracle沿用基础Driver；SQL Server复现原Sqlsrv Driver忽略
-     * ORDER/LIMIT并保留LOCK、COMMENT的行为。
+     * 保持原 Driver 的各模式 SQL 规则，拒绝显式传入但未生成条件的 WHERE。
      *
      * @param array $options TP3.2 查询选项
      * @return mixed
      */
     public function delete($options = array())
     {
-        if ('sqlserver' !== $this->mode) {
-            return parent::delete($options);
+        try {
+            $this->model = $options['model'];
+            $this->parseBind(!empty($options['bind']) ? $options['bind'] : array());
+            $table = $this->parseTable($options['table']);
+            $sql = 'DELETE FROM ' . $table;
+            if ('sqlserver' !== $this->mode && strpos($table, ',')) {
+                if (!empty($options['using'])) {
+                    $sql .= ' USING ' . $this->parseTable($options['using']) . ' ';
+                }
+                $sql .= $this->parseJoin(!empty($options['join']) ? $options['join'] : '');
+            }
+            $where = $this->parseWriteWhere($options);
+            if (false === $where) {
+                return false;
+            }
+            $sql .= $where . $this->parseWriteTail($options, $table);
+            return $this->execute($sql, !empty($options['fetch_sql']));
+        } finally {
+            $this->bind = array();
         }
-        $this->model = $options['model'];
-        $this->parseBind(!empty($options['bind']) ? $options['bind'] : array());
-        $sql = 'DELETE FROM ' . $this->parseTable($options['table'])
-            . $this->parseWhere(!empty($options['where']) ? $options['where'] : '')
-            . $this->parseLock(isset($options['lock']) ? $options['lock'] : false)
-            . $this->parseComment(!empty($options['comment']) ? $options['comment'] : '');
-        return $this->execute($sql, !empty($options['fetch_sql']));
+    }
+
+    /** 防止空数组或仅包含逻辑运算符的更新、删除条件退化为整表操作。 */
+    private function parseWriteWhere($options)
+    {
+        $where = $this->parseWhere(!empty($options['where']) ? $options['where'] : '');
+        if (array_key_exists('where', $options) && preg_match('/^\s*(?:WHERE[\s()]*)?$/iD', $where)) {
+            return false;
+        }
+        return $where;
+    }
+
+    /** 保持原 Driver 对单表排序、条数限制和 SQL Server 锁定片段的处理。 */
+    private function parseWriteTail($options, $table)
+    {
+        $sql = '';
+        if ('sqlserver' === $this->mode) {
+            $sql .= $this->parseLock(isset($options['lock']) ? $options['lock'] : false);
+        } elseif (!strpos($table, ',')) {
+            $sql .= $this->parseOrder(!empty($options['order']) ? $options['order'] : '')
+                . $this->parseLimit(!empty($options['limit']) ? $options['limit'] : '');
+        }
+        return $sql . $this->parseComment(!empty($options['comment']) ? $options['comment'] : '');
     }
 
     /**
@@ -1191,6 +1310,29 @@ REGEX;
             $lobFields = array_merge($lobFields, $this->detectLobFields($data, $options, $fieldInfo));
         }
         return $lobFields;
+    }
+
+    /** 保留调用方显式指定的命名参数，否则生成新的写入参数。 */
+    private function parseWriteScalar($field, $value, $normalizeNull = false)
+    {
+        if (is_string($value) && 0 === strpos($value, ':') && array_key_exists($value, $this->bind)) {
+            if ($normalizeNull && null === $this->bind[$value]) {
+                $this->bind[$value] = array(null, PDO::PARAM_NULL);
+            }
+            return $value;
+        }
+        return $this->allocateWritePlaceholder($field, $value);
+    }
+
+    /** 生成尚未使用的参数名，并保留字段名前缀供 LOB 绑定识别。 */
+    private function allocateWritePlaceholder($field, $value)
+    {
+        $index = count($this->bind);
+        do {
+            $name = $field . '_' . $index++;
+        } while (array_key_exists(':' . $name, $this->bind) || array_key_exists($name, $this->bind));
+        $this->bindParam($name, $value);
+        return ':' . $name;
     }
 
     /**

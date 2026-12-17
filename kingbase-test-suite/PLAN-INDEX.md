@@ -6,7 +6,7 @@
 
 | 类别 | 实际包 | 用例数 |
 | --- | --- | --- |
-| 适配专项 | 五大模块原目录 | 70 |
+| 适配专项 | 五大模块原目录 | 76 |
 | 原框架功能回归 | framework-regression/mysql、oracle、sqlserver、shared | 281 |
 | 非需求验证 | non-requirement/ | 81 |
 
@@ -18,6 +18,12 @@ shared 表示同一用例方法支持多个模式，不把它冒充三个不同�
 
 | 用例ID | 实际文件 | 类::方法 | 模式 | 类别 |
 | --- | --- | --- | --- | --- |
+| `adapter.sql.empty-write-condition@thinkphp3.2.5` | [tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php](tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest::testEmptyWriteConditionsAreRejected` | MySQL、Oracle、SQL Server | adapter-points |
+| `adapter.sql.manual-binding-collision@thinkphp3.2.5` | [tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php](tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest::testAutomaticParametersPreserveManualBindings` | MySQL、Oracle、SQL Server | adapter-points |
+| `adapter.sql.template-literal-array-order@thinkphp3.2.5` | [tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php](tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest::testTemplateLiteralAndArrayOrderArePreserved` | MySQL、Oracle、SQL Server | adapter-points |
+| `adapter.sql.query-preview-binding-isolation@thinkphp3.2.5` | [tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php](tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest::testQueryPreviewReleasesBindings` | MySQL、Oracle、SQL Server | adapter-points |
+| `adapter.sql.failed-statement-binding-isolation@thinkphp3.2.5` | [tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php](tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest::testFailedStatementReleasesBindings` | MySQL、Oracle、SQL Server | adapter-points |
+| `adapter.mysql.duplicate-manual-binding@thinkphp3.2.5` | [tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php](tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest::testDuplicateUpdatePreservesManualBinding` | MySQL | adapter-points |
 | `adapter.sql.batch-null-binding@thinkphp3.2.5` | [tests/thinkphp3.2.5/sql-generation-execution/shared/BatchNullBindingTest.php](tests/thinkphp3.2.5/sql-generation-execution/shared/BatchNullBindingTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\BatchNullBindingTest::testBatchInsertPreservesExplicitNullBindings` | MySQL、Oracle | adapter-points |
 | `adapter.mysql.procedure-error-mode@thinkphp3.2.5` | [tests/thinkphp3.2.5/non-requirement/MySqlProcedureErrorModeTest.php](tests/thinkphp3.2.5/non-requirement/MySqlProcedureErrorModeTest.php) | `KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\MySqlProcedureErrorModeTest::testProcedureKeepsConnectionErrorMode` | MySQL | non-requirement |
 | `adapter.connection.retry-after-mode-mismatch@thinkphp3.2.5` | [tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php](tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php) | `KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionInitializationStateTest::testRetryAfterModeMismatchUsesFreshConnection` | MySQL、Oracle、SQL Server | adapter-points |

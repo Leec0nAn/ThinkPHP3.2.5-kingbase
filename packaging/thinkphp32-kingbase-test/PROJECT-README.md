@@ -4,18 +4,16 @@
 
 启动 MySQL、Oracle、SQL Server 三种兼容模式的金仓专用测试库。测试账号需能创建、读写和清理测试对象。
 
-在 Ubuntu 22.04 上安装 PHP 5.6 NTS 和测试工具。软件源未提供该版本时，先按 [PHP 软件源配置说明](https://packages.sury.org/php/README.txt) 添加软件源。
+以下以 Ubuntu 22.04 和 PHP 5.6 NTS 为例。若软件源没有所需 PHP 版本，参考 [Ubuntu PHP 软件源说明](https://launchpad.net/~ondrej/+archive/ubuntu/php)配置后再安装。
 
 ```bash
 sudo apt update
 sudo apt install php5.6-cli php5.6-xml php5.6-mbstring coreutils curl unzip
 ```
 
-## 创建并配置测试工程
+## 创建测试工程
 
-在已有 ThinkPHP 3.2.5 项目根目录（包含 `ThinkPHP/` 的目录）创建 `kingbase-driver/`。解压 `KingbaseES_V9_X64_Linux_PHP_NTS_5.6.tar`，将 `pdo_kdb.so` 和 `libkci.so.5` 放入该目录。
-
-在原项目根目录打开终端，创建测试工程：
+在包含 `ThinkPHP/` 的原项目根目录创建 `kingbase-driver/`。解压 `KingbaseES_V9_X64_Linux_PHP_NTS_5.6.tar`，将 `pdo_kdb.so` 和 `libkci.so.5` 放入该目录。以下命令在原项目根目录执行：
 
 ```bash
 curl -fL https://getcomposer.org/download/2.2.31/composer.phar \
@@ -23,28 +21,36 @@ curl -fL https://getcomposer.org/download/2.2.31/composer.phar \
 
 php5.6 -d "extension=./kingbase-driver/pdo_kdb.so" \
   /tmp/kingbase-composer-2.2.31.phar create-project \
-  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.6/packages.json \
-  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.6
+  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.7/packages.json \
+  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.7
 ```
 
-在新建的 `thinkphp32-kingbase-test/` 目录打开终端，下载 PHPUnit：
+## 配置测试工程
+
+在新建的 `thinkphp32-kingbase-test/` 目录打开终端，下载 PHPUnit。测试工程使用原项目 `kingbase-driver/` 中的驱动。
 
 ```bash
 curl -fL https://phar.phpunit.de/phpunit-5.7.27.phar \
   -o kingbase-test-suite/runtime/installed/phpunit/phpunit-5.7.27.phar
 ```
 
-编辑 `kingbase-test-suite/config/local.jsonc`，在 `kingbase_mysql`、`kingbase_oracle` 和 `kingbase_sqlserver` 中填写对应的主机、端口、数据库名、账号和密码。
+编辑 `kingbase-test-suite/config/local.jsonc`，为 `kingbase_mysql`、`kingbase_oracle` 和 `kingbase_sqlserver` 填写主机、端口、数据库名、账号和密码。
 
 ## 运行测试
 
-在测试工程根目录运行全部用例。启动器直接使用原项目 `kingbase-driver/` 中的驱动：
+在 VS Code 中打开测试工程下的 `kingbase-test-suite/`，选择「终端 → 运行任务」，再选择「金仓测试：运行全部交付用例」或「金仓测试：运行指定测试类」。
+
+也可在测试工程根目录执行命令：
+
+### 运行全部交付用例
 
 ```bash
 kingbase-test-suite/runners/php56 /tmp/kingbase-composer-2.2.31.phar test
 ```
 
-运行指定用例，例如验证 MySQL 模式的连接。兼容模式和用例编号见[用例索引](kingbase-test-suite/PLAN-INDEX.md)。
+### 运行指定用例
+
+在 `kingbase-test-suite/PLAN-INDEX.md` 中查找模式和用例编号。例如，运行 MySQL 连接用例：
 
 ```bash
 php5.6 kingbase-test-suite/runners/run_phpunit.php --run --delivery \

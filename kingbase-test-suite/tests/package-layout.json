@@ -498,6 +498,7 @@
     }
   ],
   "class_map": {
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\BatchNullBindingTest": "tests/thinkphp3.2.5/sql-generation-execution/shared/BatchNullBindingTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\StoredPrograms\\MySqlProcedureErrorModeTest": "tests/thinkphp3.2.5/non-requirement/MySqlProcedureErrorModeTest.php",
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\ConnectionInitializationStateTest": "tests/thinkphp3.2.5/connection-session/ConnectionInitializationStateTest.php",
@@ -599,6 +600,42 @@
     "KingbaseTestSuite\\ThinkPHP32\\CoreModes\\SqlServer\\SqlServerCoreFixturefe0d11e5": "tests/support/package-fixtures/thinkphp3.2.5/SqlServerCoreFixturefe0d11e5.php"
   },
   "method_map": {
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest::testEmptyWriteConditionsAreRejected": {
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "group": "adapter-points",
+      "package_role": "adapter-points"
+    },
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest::testAutomaticParametersPreserveManualBindings": {
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "group": "adapter-points",
+      "package_role": "adapter-points"
+    },
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest::testTemplateLiteralAndArrayOrderArePreserved": {
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "group": "adapter-points",
+      "package_role": "adapter-points"
+    },
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest::testQueryPreviewReleasesBindings": {
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "group": "adapter-points",
+      "package_role": "adapter-points"
+    },
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest::testFailedStatementReleasesBindings": {
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "group": "adapter-points",
+      "package_role": "adapter-points"
+    },
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest::testDuplicateUpdatePreservesManualBinding": {
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php",
+      "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest",
+      "group": "adapter-points",
+      "package_role": "adapter-points"
+    },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest::testQualifiedSchemaTableNameVariants": {
       "file": "tests/thinkphp3.2.5/metadata-primary-key/sqlserver/SqlServerMetadataTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\SqlServerMetadataTest",
