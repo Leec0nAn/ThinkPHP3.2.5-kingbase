@@ -96,7 +96,6 @@ class Bootstrap
     {
         $paths = array(
             'thinkphp_base' => self::root() . '/baselines/upstream/tp32/ThinkPHP',
-            'thinkphp_adapter' => dirname(self::root()) . '/src',
             'thinkorm' => dirname(self::root()),
             'deps' => dirname(self::root()) . '/vendor',
         );
@@ -141,13 +140,21 @@ class Bootstrap
             defined('APP_DEBUG') or define('APP_DEBUG', false);
             defined('MEMORY_LIMIT_ON') or define('MEMORY_LIMIT_ON', false);
             $original=self::sourceVariant()==='original';
-            spl_autoload_register(function ($class) use ($paths,$original) {
+            if (!$original) {
+                $autoload = $paths['deps'] . '/autoload.php';
+                if (!is_readable($autoload)) {
+                    throw new EnvironmentException('Run composer install in the test project to install the Kingbase adapter');
+                }
+                require_once $autoload;
+            }
+            spl_autoload_register(function ($class) use ($original) {
                 if (strpos($class, 'Think\\') !== 0) return;
                 if (strpos($class, 'Think\\Db\\Driver\\Kingbase') === 0) {
                     if ($original) throw new \RuntimeException('Original-framework branch must not load Kingbase classes');
-                    $file = $paths['thinkphp_adapter'] . '/' . str_replace('\\', '/', $class) . '.class.php';
+                    // 适配类由 Composer 从单独安装的正式适配包加载。
+                    return;
                 }
-                else $file = LIB_PATH . str_replace('\\', '/', $class) . '.class.php';
+                $file = LIB_PATH . str_replace('\\', '/', $class) . '.class.php';
                 if (is_file($file)) require_once $file;
             }, true, true);
             if (!is_file($paths['thinkphp_base'] . '/Common/functions.php')) {
