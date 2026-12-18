@@ -150,12 +150,12 @@ PDO驱动列表中应包含`kdb`。
 
 ### 从GitHub正式标签安装
 
-在应用根目录使用与应用匹配的 PHP 5.6 和 Composer 2.2。先登记包所在的 GitHub 仓库，再安装已发布的版本：
+在应用根目录使用 PHP 5.6 和 Composer 2.2，安装与当前项目兼容的最新稳定版本：
 
 ```bash
 composer config repositories.thinkphp32-kingbase vcs \
   https://github.com/Leec0nAn/ThinkPHP3.2.5-kingbase.git
-composer require kingbase/thinkphp32-kingbase:^1.0
+composer require kingbase/thinkphp32-kingbase
 ```
 
 ## 3. 加载Composer自动加载文件

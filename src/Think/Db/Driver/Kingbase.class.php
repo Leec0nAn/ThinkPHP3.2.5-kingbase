@@ -170,7 +170,10 @@ class Kingbase extends Driver
             $this->schema = $currentSchema;
         }
 
+        // Issue #13：connect() 初始化校验失败时未清理 $this->linkID[$linkNum]，导致物理连接泄漏与脏连接滞留。
         // 仅缓存完成全部会话校验的物理连接；失败后同一编号可以重新建连。
+        // Issue #16：若干健壮性与诊断工具细节问题（%E 区域设置、spl_object_hash 复用、query() 判空与 kingbase-doctor 口令脱敏）。
+        // 不再按 spl_object_hash 判断连接初始化状态，避免新连接跳过校验。
         $this->linkID[$linkNum] = $pdo;
         return $pdo;
     }
@@ -183,6 +186,7 @@ class Kingbase extends Driver
 
     private function readSessionValue(PDO $pdo, $sql, $setting)
     {
+        // Issue #16（query() 判空）：会话查询返回 false 时明确抛出异常，不继续读取结果。
         $statement = $pdo->query($sql);
         if (false === $statement) {
             throw new \RuntimeException('Unable to read KingbaseES ' . $setting);
@@ -388,7 +392,8 @@ class Kingbase extends Driver
         if ('mysql' !== $this->mode) {
             return false;
         }
-        // 识别结构时忽略字面量、带引号的标识符和普通注释；匹配投影时保留引号。
+        // Issue #15：MySQL 模式下 isMysqlFieldProjection() 正则易误判，带 force()/comment() 或 WHERE 含关键字字面量的单表查询会跳过 FLOAT 对齐。
+        // 忽略字面量、引用标识符和普通注释中的结构关键字，并允许 FORCE INDEX，正确识别单表字段投影。
         $tokens = <<<'REGEX'
 ~'(?:[^']++|'')*'|"(?:[^"]++|"")*"|`(?:[^`]++|``)*`|/\*.*?\*/|--(?=\s|$)[^\r\n]*|['"`]|/\*|\*/~s
 REGEX;
@@ -496,6 +501,8 @@ REGEX;
         if (empty($resources)) {
             return $rows;
         }
+        // Issue #14：MySQL 模式下 readMysqlBlobRows() 缺少重复别名覆盖与 getColumnMeta() 异常降级保护。
+        // 依据最后一个同名列判断是否读取 BLOB；元数据异常时保留原结果。
         $columns = array();
         try {
             $case = $this->_linkID ? $this->_linkID->getAttribute(PDO::ATTR_CASE) : PDO::CASE_NATURAL;
@@ -556,6 +563,8 @@ REGEX;
             );
         }
 
+        // Issue #7：MySQL 模式下预览 procedure() 会改变同一连接后续的 PDO 错误模式。
+        // 预览直接返回 SQL；实际调用通过 finally 恢复 PDO 原有错误模式。
         $this->queryStr = $str;
         if ($fetchSql) {
             return $this->queryStr;
@@ -725,8 +734,8 @@ REGEX;
             return false;
         }
 
-        // 列名取自首行；每行必须按相同的列顺序提交。
-        // 在准备参数或执行 SQL 前校验所有行，避免错列和部分写入。
+        // Issue #2：addAll() 用首行定列名，却按各行自己的键顺序绑定值。
+        // 执行前校验各行字段集合，并统一按首行列名顺序取值，避免错列和部分写入。
         $aligned = array();
         foreach ($dataSet as $data) {
             if (!is_array($data) || count($data) !== count($first) || array_diff_key($first, $data)) {
@@ -863,6 +872,8 @@ REGEX;
     public function startTrans()
     {
         if ('sqlserver' === $this->mode) {
+            // Issue #10：SQL Server 模式事务未固定连接，读写分离场景下事务内读操作可能路由到从库。
+            // 开启事务后固定 PDO，在提交或回滚结束时释放该引用。
             $result = parent::startTrans();
             if ($this->transTimes > 0) {
                 $this->transPDO = $this->_linkID;
@@ -963,6 +974,7 @@ REGEX;
     /** 读写接口使用活动 PDO；事务期间必须将它固定到开启事务的连接。 */
     protected function initConnect($master = true)
     {
+        // Issue #10：事务内读写统一使用开启事务时的连接，不执行读写分离路由。
         if ($this->transPDO) {
             return $this->_linkID = $this->transPDO;
         }
@@ -981,6 +993,8 @@ REGEX;
     public function update($data, $options)
     {
         $fieldInfo = array();
+        // Issue #12：MySQL 模式下 update() 漏掉 prepareMysqlBinaryLiterals()，BLOB 列十六进制字面量在新增与更新间行为不一致。
+        // 实际更新时与新增一样为 BLOB 十六进制字面量补充类型转换。
         if ('mysql' === $this->mode && empty($options['fetch_sql'])) {
             $data = $this->prepareMysqlBinaryLiterals($data, $options, $fieldInfo);
         }
@@ -1315,6 +1329,8 @@ REGEX;
     /** 保留调用方显式指定的命名参数，否则生成新的写入参数。 */
     private function parseWriteScalar($field, $value, $normalizeNull = false)
     {
+        // Issue #3：MySQL、Oracle 批写时，显式绑定为 null 的命名参数被当成普通文本。
+        // 按键是否存在识别命名参数，批写中的裸 null 转换为 PDO::PARAM_NULL 绑定。
         if (is_string($value) && 0 === strpos($value, ':') && array_key_exists($value, $this->bind)) {
             if ($normalizeNull && null === $this->bind[$value]) {
                 $this->bind[$value] = array(null, PDO::PARAM_NULL);

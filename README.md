@@ -87,31 +87,15 @@ php -r 'print_r(PDO::getAvailableDrivers());'
 
 ## 安装
 
-本包通过GitHub发布正式标签。安装前，先在应用中登记VCS仓库：
-
-```json
-{
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/Leec0nAn/ThinkPHP3.2.5-kingbase.git"
-        }
-    ],
-    "require": {
-        "kingbase/thinkphp32-kingbase": "^1.0"
-    }
-}
-```
-
-或者执行：
+在应用根目录执行以下命令，Composer 将安装与当前项目兼容的最新稳定版本：
 
 ```bash
 composer config repositories.thinkphp32-kingbase vcs \
   https://github.com/Leec0nAn/ThinkPHP3.2.5-kingbase.git
-composer require kingbase/thinkphp32-kingbase:^1.0
+composer require kingbase/thinkphp32-kingbase
 ```
 
-上述方式要求仓库已发布正式标签，例如`v1.0.0`。
+已安装的项目可执行 `composer update kingbase/thinkphp32-kingbase` 更新适配包。
 
 传统ThinkPHP 3.2.5应用需要在入口文件中先加载Composer，再加载框架：
 
