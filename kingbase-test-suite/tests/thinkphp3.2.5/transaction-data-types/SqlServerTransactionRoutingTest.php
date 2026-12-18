@@ -11,6 +11,8 @@ require_once __DIR__ . '/../../support/thinkphp3.2.5/ConnectionStateFixtures.php
 
 class SqlServerTransactionRoutingTest extends ThinkPHP32TestCase
 {
+    // Issue #17：[测试方案评审] ThinkPHP测试方案v0.3_new 适配修改点覆盖盲点与断言口径确认。
+    // 关联 #10：验证读写分离时事务内读写使用主连接，提交或回滚后恢复读连接。
     public function testReadUsesPrimaryUntilCommitOrRollback()
     {
         $primary = new ConnectionStatePdo('sqlserver', 'primary');

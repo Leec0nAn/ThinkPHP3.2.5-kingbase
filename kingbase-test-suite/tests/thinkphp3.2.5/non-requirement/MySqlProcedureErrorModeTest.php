@@ -10,6 +10,8 @@ Bootstrap::loadFramework('thinkphp3.2.5');
 
 class MySqlProcedureErrorModeTest extends ThinkPHP32TestCase
 {
+    // Issue #17：[测试方案评审] ThinkPHP测试方案v0.3_new 适配修改点覆盖盲点与断言口径确认。
+    // 关联 #7：验证 procedure() 预览、预处理失败、空结果和正常调用均不改变原有 PDO 错误模式。
     public function testProcedureKeepsConnectionErrorMode()
     {
         $driver = new ProcedureDriverFixture(array('kdb_mode' => 'mysql', 'dsn' => 'fixture:procedure'));

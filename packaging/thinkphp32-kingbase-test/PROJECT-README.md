@@ -21,8 +21,8 @@ curl -fL https://getcomposer.org/download/2.2.31/composer.phar \
 
 php5.6 -d "extension=./kingbase-driver/pdo_kdb.so" \
   /tmp/kingbase-composer-2.2.31.phar create-project \
-  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/test-v1.0.7/packages.json \
-  kingbase/thinkphp32-kingbase-test thinkphp32-kingbase-test 1.0.7
+  --repository=https://raw.githubusercontent.com/Leec0nAn/ThinkPHP3.2.5-kingbase/refs/heads/test/kingbase-integration/packaging/thinkphp32-kingbase-test/packages.json \
+  kingbase/thinkphp32-kingbase-test
 ```
 
 ## 配置测试工程

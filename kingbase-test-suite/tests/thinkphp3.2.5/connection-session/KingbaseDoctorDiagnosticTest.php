@@ -7,6 +7,8 @@ use KingbaseTestSuite\Support\ThinkPHP32TestCase;
 /** 诊断命令的失败输出不显示连接口令，允许空口令尝试建连。 */
 class KingbaseDoctorDiagnosticTest extends ThinkPHP32TestCase
 {
+    // Issue #17：[测试方案评审] ThinkPHP测试方案v0.3_new 适配修改点覆盖盲点与断言口径确认。
+    // 关联 #16：验证诊断命令在空口令和非空口令时均尝试建连，失败输出不泄露口令。
     public function testConnectionFailureWithConfiguredOrEmptyPassword()
     {
         Bootstrap::loadFramework('thinkphp3.2.5');

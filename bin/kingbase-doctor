@@ -35,6 +35,8 @@ if (!in_array('kdb', $drivers, true)) {
     kingbase_doctor_fail('PDO reports no kdb driver', 1);
 }
 
+// Issue #16：若干健壮性与诊断工具细节问题（kingbase-doctor 口令脱敏）。
+// 密码允许为空，连接失败时仅输出 SQLSTATE 等安全信息，不输出原始异常。
 $required = array('KDB_PORT', 'KDB_DBNAME', 'KDB_USER');
 $missing = array();
 foreach ($required as $name) {

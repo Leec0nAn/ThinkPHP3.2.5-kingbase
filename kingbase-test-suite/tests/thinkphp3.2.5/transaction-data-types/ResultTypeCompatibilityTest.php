@@ -46,6 +46,8 @@ class ResultTypeCompatibilityTest extends ResultTypeCompatibilityFixture1ca102cf
         $this->assertSame($raw, $context->query($expression));
     }
 
+    // Issue #17：[测试方案评审] ThinkPHP测试方案v0.3_new 适配修改点覆盖盲点与断言口径确认。
+    // 关联 #15：验证 FORCE INDEX、注释及 WHERE 关键字字面量不妨碍单表 FLOAT 格式处理。
     public function testMySqlFloatFieldProjectionVariants()
     {
         $context = $this->context();

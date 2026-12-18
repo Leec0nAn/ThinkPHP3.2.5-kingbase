@@ -67,11 +67,15 @@ class Metadata
      */
     public function getFields($driver, $tableName)
     {
+        // Issue #11：getFields() 未统一按服务端 search_path 与大小写规则解析表名，且 SQL Server 分支在 enable_upper_colname=on 下读取目录行键报错。
+        // 由服务端按会话规则定位表，统一目录行键的大小写，不混淆不同 Schema 的字段。
         $target = $this->metadataTarget($tableName);
         if (null === $target) {
             return array();
         }
 
+        // Issue #8：SQL Server 模式下 getFields() 固定返回 primary=false，模型无法自动识别非 id 主键。
+        // 按真实主键约束、Identity/序列关联及可空属性读取字段元数据，支持非 id 和复合主键。
         list($lookup, $parameters) = $target;
         $sql = 'SELECT c.column_name, c.data_type, c.is_nullable, c.column_default, CASE WHEN EXISTS ('
             . "SELECT 1 FROM pg_catalog.pg_constraint AS pk WHERE pk.conrelid = rel.oid AND pk.contype = 'p'"

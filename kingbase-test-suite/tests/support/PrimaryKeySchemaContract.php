@@ -15,6 +15,8 @@ trait PrimaryKeySchemaContract
         }
     }
 
+    // Issue #17：[测试方案评审] ThinkPHP测试方案v0.3_new 适配修改点覆盖盲点与断言口径确认。
+    // 关联 #11：MySQL 和 Oracle 验证 search_path 首个 Schema 无目标表时定位真实表及主键。
     protected function verifyDefaultPrimaryKeySchema()
     {
         list($table, $expected) = $this->preparePrimaryKeySchemaFixture();

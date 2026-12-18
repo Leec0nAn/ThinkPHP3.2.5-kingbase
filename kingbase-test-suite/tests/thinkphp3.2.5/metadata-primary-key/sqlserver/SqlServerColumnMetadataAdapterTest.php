@@ -7,6 +7,8 @@ class SqlServerColumnMetadataAdapterTest extends SqlServerCoreFixturefe0d11e5
 {
     use \KingbaseTestSuite\Support\ThinkPHP32MetadataFixtures;
 
+    // Issue #17：[测试方案评审] ThinkPHP测试方案v0.3_new 适配修改点覆盖盲点与断言口径确认。
+    // 关联 #8：验证非 id 主键、复合主键、唯一键和外键区分，以及 Identity 标记。
     /** 金仓识别真实单列及复合主键，普通唯一键和外键不标为主键。 */
     public function testPrimaryMetadata()
     {

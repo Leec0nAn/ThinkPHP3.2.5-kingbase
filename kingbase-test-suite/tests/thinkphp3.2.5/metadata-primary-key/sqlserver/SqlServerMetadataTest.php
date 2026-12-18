@@ -8,6 +8,8 @@ class SqlServerMetadataTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCas
 {
     use \KingbaseTestSuite\Support\ThinkPHP32MetadataFixtures;
 
+    // Issue #17：[测试方案评审] ThinkPHP测试方案v0.3_new 适配修改点覆盖盲点与断言口径确认。
+    // 关联 #8、#11：按实际 DDL 校验非空与主键，并验证 PDO 返回大写目录列名时的字段识别。
     public function testOriginalFieldStructure()
     {
         $context = $this->context();
@@ -65,6 +67,7 @@ class SqlServerMetadataTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCas
         }
     }
 
+    // Issue #17（关联 #11）：验证混合大小写、三段限定名及带别名表引用的元数据定位。
     public function testQualifiedSchemaTableNameVariants()
     {
         list($defaultSchema, $otherSchema, $table) = $this->sameNameTableFixture();

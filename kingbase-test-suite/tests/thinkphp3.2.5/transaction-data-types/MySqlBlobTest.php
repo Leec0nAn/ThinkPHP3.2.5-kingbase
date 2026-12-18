@@ -148,6 +148,8 @@ class MySqlBlobTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
         $this->assertSame(array('410042', '430044', 'FF00'), $this->storedHex($table));
     }
 
+    // Issue #17：[测试方案评审] ThinkPHP测试方案v0.3_new 适配修改点覆盖盲点与断言口径确认。
+    // 关联 #12：验证十六进制 BLOB 表达式更新后的 SQL 及二进制存值。
     public function testBlobHexExpressionUpdate()
     {
         $context = $this->context();
@@ -161,6 +163,7 @@ class MySqlBlobTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
         $this->assertSame(array('4100FF42'), $this->storedHex($table));
     }
 
+    // Issue #17（关联 #14）：验证重复别名、元数据缺失或异常时不误读非 BLOB 流。
     public function testBlobResultMetadataFallback()
     {
         \KingbaseTestSuite\Support\Bootstrap::loadFramework($this->framework());

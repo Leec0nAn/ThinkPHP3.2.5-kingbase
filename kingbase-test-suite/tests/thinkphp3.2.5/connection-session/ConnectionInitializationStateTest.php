@@ -11,6 +11,8 @@ require_once __DIR__ . '/../../support/thinkphp3.2.5/ConnectionStateFixtures.php
 
 class ConnectionInitializationStateTest extends ThinkPHP32TestCase
 {
+    // Issue #17：[测试方案评审] ThinkPHP测试方案v0.3_new 适配修改点覆盖盲点与断言口径确认。
+    // 关联 #13：验证模式错配、会话查询失败后直接重试，并检查 Schema 查询错误。
     public function testRetryAfterModeMismatchUsesFreshConnection()
     {
         $mismatched = new ConnectionStatePdo('mysql' === $this->mode() ? 'oracle' : 'mysql');

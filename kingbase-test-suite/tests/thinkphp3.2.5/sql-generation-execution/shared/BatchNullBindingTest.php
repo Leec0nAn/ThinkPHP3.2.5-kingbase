@@ -7,6 +7,8 @@ use PDO;
 /** 检查批量绑定 NULL 时占位符和实际存值。 */
 class BatchNullBindingTest extends ThinkPHP32TestCase
 {
+    // Issue #17：[测试方案评审] ThinkPHP测试方案v0.3_new 适配修改点覆盖盲点与断言口径确认。
+    // 关联 #3：验证 MySQL、Oracle 批量新增中显式绑定 NULL、普通 NULL 和未绑定文本的实际存值。
     public function testBatchInsertPreservesExplicitNullBindings()
     {
         if (!in_array($this->mode(), array('mysql', 'oracle'), true)) {
