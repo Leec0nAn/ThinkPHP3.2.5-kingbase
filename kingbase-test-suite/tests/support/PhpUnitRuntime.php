@@ -6,13 +6,9 @@ final class PhpUnitRuntime
 {
     public static function load($framework)
     {
-        $legacy = $framework === 'thinkphp3.2.5';
-        $expected = $legacy ? '5.7' : '9.6';
-        $phar = getenv($legacy ? 'KS_PHPUNIT5_PHAR' : 'KS_PHPUNIT9_PHAR');
-        if ($phar === false || $phar === '') {
-            $phar = Bootstrap::root() . '/runtime/installed/phpunit/phpunit-'
-                . ($legacy ? '5.7.27' : '9.6.34') . '.phar';
-        }
+        if ($framework !== 'thinkphp3.2.5') throw new \InvalidArgumentException('Unknown framework: ' . $framework);
+        $expected = '5.7.27';
+        $phar = Bootstrap::root() . '/runtime/installed/phpunit/phpunit-' . $expected . '.phar';
         if (!is_file($phar) || !is_readable($phar)) {
             throw new EnvironmentException('未找到 PHPUnit ' . $expected . '：' . $phar);
         }
@@ -28,8 +24,8 @@ final class PhpUnitRuntime
         } finally {
             ob_end_clean();
         }
-        $version = $legacy ? \PHPUnit_Runner_Version::id() : \PHPUnit\Runner\Version::id();
-        if (strpos($version, $expected . '.') !== 0) {
+        $version = \PHPUnit_Runner_Version::id();
+        if ($version !== $expected) {
             throw new EnvironmentException('PHPUnit 版本不符：要求 ' . $expected . '，实际为 ' . $version);
         }
         return $version;

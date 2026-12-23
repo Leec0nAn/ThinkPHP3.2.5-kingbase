@@ -72,9 +72,8 @@ class MySqlDbManagerTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
     public function testConnectionTypeResolution()
     {
         $driver=$this->context()->driver();
-        $expected=$this->backend()==='kingbase'?'Think\\Db\\Driver\\Kingbase':'Think\\Db\\Driver\\Mysql';
-        $this->assertTrue($driver instanceof $expected);
-        $this->assertSame($this->backend()==='kingbase'?'kdb':'mysql',$this->context()->rawPDO()->getAttribute(\PDO::ATTR_DRIVER_NAME));
+        $this->assertTrue($driver instanceof \Think\Db\Driver\Kingbase);
+        $this->assertSame('kdb',$this->context()->rawPDO()->getAttribute(\PDO::ATTR_DRIVER_NAME));
     }
     public function testArrayConfigHashing()
     {

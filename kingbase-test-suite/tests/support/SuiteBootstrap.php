@@ -7,12 +7,17 @@ class Bootstrap
     private static $logStream;
     public static function sourceVariant()
     {
-        $variant=getenv('KS_TEST_CODE_VARIANT');
-        if ($variant===false || $variant==='') return 'adapted';
-        if (!in_array($variant,array('original','adapted'),true)) throw new \InvalidArgumentException('Invalid test source variant');
-        return $variant;
+        return 'adapted';
     }
     public static function root() { return dirname(dirname(__DIR__)); }
+    public static function doctorPath()
+    {
+        self::loadFramework('thinkphp3.2.5');
+        // 驱动来自当前适配仓库或独立 Composer 包，诊断命令与其处于同一包中。
+        $source = new \ReflectionClass('Think\\Db\\Driver\\Kingbase');
+        $package = dirname(dirname(dirname(dirname(dirname($source->getFileName())))));
+        return $package . '/bin/kingbase-doctor';
+    }
     public static function localConfig()
     {
         $file = self::root() . '/config/local.jsonc';
@@ -25,6 +30,9 @@ class Bootstrap
         if (!is_array($config) || !isset($config['targets']) || !is_array($config['targets'])) throw new EnvironmentException('Invalid test database configuration: ' . $file);
         // Blank entries are unconfigured; a checkout must not try to connect using placeholders.
         foreach ($config['targets'] as $key => $target) {
+            if (!in_array($key, array('kingbase_mysql', 'kingbase_oracle', 'kingbase_sqlserver', 'kingbase_pg'), true)) {
+                throw new EnvironmentException('Unsupported Kingbase test target: ' . $key);
+            }
             if (!is_array($target)) throw new EnvironmentException('Invalid test target: ' . $key);
             if (empty($target['dsn'])) {
                 foreach (array('hostname', 'database', 'username') as $field) {
@@ -76,9 +84,11 @@ class Bootstrap
     public static function driverGuard()
     {
         $version = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
-        $drivers = array('5.6' => '27d910e5e986befe1460751e6bc95a153f03ed7900fe69a5d3f94a0358f325b3', '8.0' => 'ff3fcc51bb3f28e4ca63a9064b87aa237e5a954e8e8556d5defe3b1b4f55b255');
-        if (!isset($drivers[$version]) || PHP_ZTS || !extension_loaded('pdo_kdb')) throw new EnvironmentException('Expected PHP5.6/8.0 NTS with the supplied current PDO_KDB');
-        $expected = array('pdo_kdb.so' => $drivers[$version], 'libkci.so.5' => '0a242ddc4fe55728ddd5966d3d158aa9b1bc5db4d36a9ca651d13177e503a3ff');
+        $expected = array(
+            'pdo_kdb.so' => '27d910e5e986befe1460751e6bc95a153f03ed7900fe69a5d3f94a0358f325b3',
+            'libkci.so.5' => '0a242ddc4fe55728ddd5966d3d158aa9b1bc5db4d36a9ca651d13177e503a3ff',
+        );
+        if ($version !== '5.6' || PHP_ZTS || !extension_loaded('pdo_kdb')) throw new EnvironmentException('Expected PHP5.6 NTS with the supplied current PDO_KDB');
         $mapped = array();
         foreach (file('/proc/self/maps') as $line) {
             // maps 前五列为固定字段，第六列为完整路径，不能按路径中的空格截断。
@@ -104,91 +114,62 @@ class Bootstrap
         if (count($result) !== count($expected)) throw new EnvironmentException('Current driver/library pair is not fully mapped');
         return $result;
     }
-    public static function paths()
-    {
-        $paths = array(
-            'thinkphp_base' => self::root() . '/baselines/upstream/tp32/ThinkPHP',
-            'thinkphp_adapter' => dirname(self::root()) . '/src',
-            'thinkorm' => dirname(self::root()),
-            'deps' => dirname(self::root()) . '/vendor',
-        );
-        $autoThinkphpBase = true;
-        $file = self::root() . '/config/source-paths.json';
-        if (is_file($file) || is_link($file)) {
-            if (!is_readable($file)) throw new EnvironmentException('Cannot read source paths: ' . $file);
-            $overrides = json_decode(file_get_contents($file), true);
-            if (!is_array($overrides)) throw new EnvironmentException('Invalid source paths: ' . $file);
-            foreach ($overrides as $key => $path) {
-                if (!isset($paths[$key]) || !is_string($path) || $path === '') {
-                    throw new EnvironmentException('Invalid source path: ' . $key);
-                }
-                if ($key === 'thinkphp_base') {
-                    if ($path === 'auto') continue;
-                    $autoThinkphpBase = false;
-                }
-                $paths[$key] = $path[0] === '/' ? $path : self::root() . '/' . $path;
-            }
-        }
-        if ($autoThinkphpBase) {
-            // create-project installs the test project directly under the existing application.
-            $parentSource = dirname(dirname(self::root())) . '/ThinkPHP';
-            if (is_file($parentSource . '/Common/functions.php')
-                && is_file($parentSource . '/Library/Think/Model.class.php')) {
-                $paths['thinkphp_base'] = $parentSource;
-            }
-        }
-        // 三组对照的原框架分支只加载干净基线；默认测试仍使用正式适配工程。
-        if (self::sourceVariant()==='original') $paths['thinkorm']=self::root().'/baselines/upstream/thinkorm4';
-        return $paths;
-    }
     public static function loadFramework($framework)
     {
-        if (self::$loaded && self::$loaded !== $framework) throw new \RuntimeException('Each framework must run in its own PHP process');
+        if ($framework !== 'thinkphp3.2.5') throw new \InvalidArgumentException('Unknown framework: ' . $framework);
         if (self::$loaded) return;
-        $paths = self::paths();
-        if ($framework === 'thinkphp3.2.5') {
-            if (PHP_MAJOR_VERSION !== 5 || PHP_MINOR_VERSION !== 6) throw new EnvironmentException('ThinkPHP 3.2.5 requires the PHP5.6 test runtime');
-            defined('EXT') or define('EXT', '.class.php');
-            defined('LIB_PATH') or define('LIB_PATH', $paths['thinkphp_base'] . '/Library/');
-            defined('APP_DEBUG') or define('APP_DEBUG', false);
-            defined('MEMORY_LIMIT_ON') or define('MEMORY_LIMIT_ON', false);
-            $original=self::sourceVariant()==='original';
-            spl_autoload_register(function ($class) use ($paths,$original) {
-                if (strpos($class, 'Think\\') !== 0) return;
-                if (strpos($class, 'Think\\Db\\Driver\\Kingbase') === 0) {
-                    if ($original) throw new \RuntimeException('Original-framework branch must not load Kingbase classes');
-                    $file = $paths['thinkphp_adapter'] . '/' . str_replace('\\', '/', $class) . '.class.php';
-                }
-                else $file = LIB_PATH . str_replace('\\', '/', $class) . '.class.php';
-                if (is_file($file)) require_once $file;
-            }, true, true);
-            if (!is_file($paths['thinkphp_base'] . '/Common/functions.php')) {
-                throw new EnvironmentException('ThinkPHP 3.2.5 source not found. Create the test project inside an existing ThinkPHP project, or set thinkphp_base in config/source-paths.json to its ThinkPHP directory.');
+        if (PHP_MAJOR_VERSION !== 5 || PHP_MINOR_VERSION !== 6) throw new EnvironmentException('ThinkPHP 3.2.5 requires the PHP5.6 test runtime');
+
+        $project = dirname(self::root());
+        $source = dirname($project) . '/ThinkPHP';
+        if (!is_file($source . '/Common/functions.php') || !is_file($source . '/Library/Think/Model.class.php')) {
+            $source = self::root() . '/baselines/upstream/tp32/ThinkPHP';
+        }
+        $configFile = self::root() . '/config/source-paths.json';
+        if (is_file($configFile)) {
+            $config = json_decode(file_get_contents($configFile), true);
+            if (!is_array($config) || !isset($config['thinkphp_base'])
+                || !is_string($config['thinkphp_base']) || $config['thinkphp_base'] === '') {
+                throw new EnvironmentException('Invalid ThinkPHP source path in ' . $configFile);
             }
-            require_once $paths['thinkphp_base'] . '/Common/functions.php';
-            \C('DB_FIELDS_CACHE', false); \C('DB_BIND_PARAM', true); \C('DB_DEBUG', false);
-        } elseif ($framework === 'thinkorm4') {
-            if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 0) throw new EnvironmentException('ThinkORM 4 requires the PHP8.0 test runtime');
-            spl_autoload_register(function ($class) use ($paths) {
-                $deps = $paths['deps'];
-                $maps = array('think\\' => array($paths['thinkorm'] . '/src', $deps . '/topthink/think-helper/src', $deps . '/topthink/think-validate/src', $deps . '/topthink/think-container/src'),
-                    'Psr\\Log\\' => array($deps . '/psr/log/src'), 'Psr\\SimpleCache\\' => array($deps . '/psr/simple-cache/src'), 'Psr\\Container\\' => array($deps . '/psr/container/src'));
-                foreach ($maps as $prefix => $dirs) {
-                    if (strpos($class, $prefix) !== 0) continue;
-                    foreach ($dirs as $dir) {
-                        $file = $dir . '/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-                        if (is_file($file)) { require_once $file; return; }
-                    }
-                }
-            }, true, true);
-            if (!is_file($paths['deps'] . '/topthink/think-helper/src/helper.php')) {
-                throw new EnvironmentException('Install the framework Composer dependencies or set deps in config/source-paths.json');
+            if ($config['thinkphp_base'] !== 'auto') {
+                $source = $config['thinkphp_base'][0] === '/' ? $config['thinkphp_base']
+                    : self::root() . '/' . $config['thinkphp_base'];
             }
-            require_once $paths['deps'] . '/topthink/think-helper/src/helper.php';
-            require_once $paths['thinkorm'] . '/stubs/load_stubs.php';
-            require_once $paths['thinkorm'] . '/src/helper.php';
-            require_once __DIR__ . '/OrmFixtureModel.php';
-        } else throw new \InvalidArgumentException('Unknown framework: ' . $framework);
+        }
+        $library = $source . '/Library/';
+        if (!is_file($source . '/Common/functions.php') || !is_file($library . 'Think/Model.class.php')) {
+            throw new EnvironmentException('ThinkPHP 3.2.5 source not found. Create the test project inside an existing ThinkPHP project, or set thinkphp_base in config/source-paths.json to its ThinkPHP directory.');
+        }
+        defined('EXT') or define('EXT', '.class.php');
+        if (defined('LIB_PATH') && realpath(LIB_PATH) !== realpath($library)) {
+            throw new EnvironmentException('LIB_PATH must point to this repository: ' . $library);
+        }
+        defined('LIB_PATH') or define('LIB_PATH', $library);
+        defined('APP_DEBUG') or define('APP_DEBUG', false);
+        defined('MEMORY_LIMIT_ON') or define('MEMORY_LIMIT_ON', false);
+
+        $adapter = $project . '/src';
+        if (!is_file($adapter . '/Think/Db/Driver/Kingbase.class.php')) {
+            $adapter = null;
+            $autoload = $project . '/vendor/autoload.php';
+            if (!is_readable($autoload)) {
+                throw new EnvironmentException('Run composer install in the test project to install the Kingbase adapter');
+            }
+            require_once $autoload;
+        }
+        spl_autoload_register(function ($class) use ($library, $adapter) {
+            if (strpos($class, 'Think\\') !== 0) return;
+            if (strpos($class, 'Think\\Db\\Driver\\Kingbase') === 0) {
+                if ($adapter === null) return; // 由 Composer 加载独立适配包。
+                $file = $adapter . '/' . str_replace('\\', '/', $class) . '.class.php';
+            } else {
+                $file = $library . str_replace('\\', '/', $class) . '.class.php';
+            }
+            if (is_file($file)) require_once $file;
+        }, true, true);
+        require_once $source . '/Common/functions.php';
+        \C('DB_FIELDS_CACHE', false); \C('DB_BIND_PARAM', true); \C('DB_DEBUG', false);
         self::$loaded = $framework;
     }
 }

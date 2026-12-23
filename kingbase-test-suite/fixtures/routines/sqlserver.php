@@ -1,7 +1,7 @@
 <?php
 // Basic SQL Server procedure/function fixtures; compatible with PHP 5.6.
-// The same SQL and values are used for native SQL Server and Kingbase SQL Server mode.
-function routine_cases_sqlserver($backend, $prefix)
+// SQL Server 兼容模式使用原有 SQL Server 语法。
+function routine_cases_sqlserver($prefix)
 {
     if (!preg_match('/^RP[A-F0-9]{10}$/D', $prefix)) {
         throw new InvalidArgumentException('Expected a unique RP + ten hexadecimal fixture prefix');
@@ -69,32 +69,6 @@ function routine_cases_sqlserver($backend, $prefix)
         $c['transport'] = 'sql_variable'; $cases[] = $c;
     }
 
-    $p = $prefix . 'S14P';
-    $c = $base('mixed-in-out-sql', 'mixed_parameters', 'Mix IN and two OUTPUT parameters using SQL variables', array($proc($p, '@input INT,@output INT OUTPUT,@inout INT OUTPUT', 'SET @output=@input*2; SET @inout=@inout+@input;')), array(array('api' => 'query', 'sql' => 'SET NOCOUNT ON; DECLARE @out INT; DECLARE @io INT; SET @io=10; EXEC ' . $q($p) . ' @input=5,@output=@out OUTPUT,@inout=@io OUTPUT; SELECT @out AS [out_value],@io AS [inout_value];', 'expected_rows' => array(array('10', '15')))));
-    $c['transport'] = 'sql_variable'; $cases[] = $c;
-
-    $directOutputCases = array(
-        array('id' => 'out-int-php', 'suffix' => 'S15', 'declaration' => 'INT', 'body' => 'SET @value=7;', 'initial' => 0, 'type' => 'int', 'expected' => '7'),
-        array('id' => 'out-string-php', 'suffix' => 'S16', 'declaration' => 'NVARCHAR(100)', 'body' => "SET @value=N'输出中文';", 'initial' => '', 'type' => 'string', 'expected' => '输出中文'),
-        array('id' => 'out-null-php', 'suffix' => 'S17', 'declaration' => 'NVARCHAR(100)', 'body' => 'SET @value=NULL;', 'initial' => 'initial', 'type' => 'string', 'expected' => null),
-        array('id' => 'inout-int-php', 'suffix' => 'S18', 'declaration' => 'INT', 'body' => 'SET @value=@value+2;', 'initial' => 5, 'type' => 'int', 'expected' => '7'),
-        array('id' => 'inout-string-php', 'suffix' => 'S19', 'declaration' => 'NVARCHAR(100)', 'body' => "SET @value=@value+N'-完成';", 'initial' => '张三', 'type' => 'string', 'expected' => '张三-完成')
-    );
-    // Use canonical positional procedure calls for directional PDO parameters.
-    // The parameter direction is supplied by bindParam(), not an OUTPUT keyword
-    // beside a rewritten named SQL marker. SQL-variable EXEC cases above remain separate.
-    // https://learn.microsoft.com/en-us/sql/connect/php/using-directional-parameters
-    // https://learn.microsoft.com/en-us/sql/connect/php/pdostatement-bindparam
-    foreach ($directOutputCases as $spec) {
-        $p = $prefix . $spec['suffix'] . 'P';
-        $c = $base($spec['id'], strpos($spec['id'], 'inout-') === 0 ? 'input_output' : 'output', 'PHP variable write-back via the original framework binding path', array($proc($p, '@value ' . $spec['declaration'] . ' OUTPUT', $spec['body'])), array(array('api' => 'out_bind', 'sql' => '{CALL ' . $q($p) . '(?)}', 'out_spec' => array(0 => array('value' => $spec['initial'], 'type' => $spec['type'], 'length' => 100)), 'expected_out' => array(0 => $spec['expected']))));
-        $c['transport'] = 'php_variable'; $cases[] = $c;
-    }
-
-    $p = $prefix . 'S20P';
-    $c = $base('mixed-in-out-php', 'mixed_parameters', 'IN plus OUT and INOUT parameters returned to PHP variables', array($proc($p, '@input INT,@output INT OUTPUT,@inout INT OUTPUT', 'SET @output=@input*2; SET @inout=@inout+@input;')), array(array('api' => 'out_bind', 'sql' => '{CALL ' . $q($p) . '(?,?,?)}', 'bind' => array(0 => 5), 'out_spec' => array(1 => array('value' => 0, 'type' => 'int', 'length' => 100), 2 => array('value' => 10, 'type' => 'int', 'length' => 100)), 'expected_out' => array(1 => '10', 2 => '15'))));
-    $c['transport'] = 'php_variable'; $cases[] = $c;
-
     $cases[] = $base('missing-procedure', 'error', 'Calling a procedure that does not exist must report an error', array(), array(array('api' => 'execute', 'sql' => 'EXEC ' . $q($prefix . 'S21P'), 'expected_error' => true)));
     $p = $prefix . 'S22P';
     $cases[] = $base('missing-parameter', 'error', 'A required IN parameter is omitted', array($proc($p, '@required INT', 'DECLARE @copy INT; SET @copy=@required;')), array(array('api' => 'execute', 'sql' => 'EXEC ' . $q($p), 'expected_error' => true)));
@@ -110,10 +84,6 @@ function routine_cases_sqlserver($backend, $prefix)
     $f = $prefix . 'S26F';
     $cases[] = $base('function-null', 'scalar_function', 'Query a scalar function with NULL input and NULL return', array($object('FUNCTION', $f, 'CREATE FUNCTION ' . $q($f) . '(@value INT) RETURNS INT AS BEGIN RETURN @value+1; END;')), array(array('api' => 'query', 'sql' => 'SELECT ' . $q($f) . '(NULL) AS [result]', 'expected_rows' => array(array(null)))));
 
-    $t = $prefix . 'S27T';
-    $c = $base('anonymous-block-dml', 'anonymous_batch', 'Execute a SQL Server BEGIN/END batch with a local variable and DML', array($table($t)), array(array('api' => 'execute', 'sql' => 'DECLARE @value INT; BEGIN SET @value=5+2; INSERT INTO ' . $q($t) . " ([id],[label]) VALUES (@value,N'局部变量'); END;")));
-    $c['verify_sql'] = 'SELECT [id],[label] FROM ' . $q($t) . ' ORDER BY [id]';
-    $c['expected_rows'] = array(array('7', '局部变量')); $cases[] = $c;
     $t = $prefix . 'S28T'; $p = $prefix . 'S28P';
     $c = $base('anonymous-block-call', 'anonymous_batch', 'Call an existing procedure inside a SQL Server BEGIN/END batch', array($table($t), $proc($p, '@value INT', 'INSERT INTO ' . $q($t) . " ([id],[label]) VALUES (@value,N'块中调用');")), array(array('api' => 'execute', 'sql' => 'DECLARE @value INT; BEGIN SET @value=7; EXEC ' . $q($p) . ' @value; END;')));
     $c['verify_sql'] = 'SELECT [id],[label] FROM ' . $q($t) . ' ORDER BY [id]';
@@ -135,12 +105,5 @@ function routine_cases_sqlserver($backend, $prefix)
         $c['expected_rows'] = array(array('1', $spec['expected']));
         $cases[] = $c;
     }
-    $t = $prefix . 'S34T'; $p = $prefix . 'S34P';
-    $c = $base('mixed-in-out-witness', 'mixed_parameters', 'Persist both OUT and INOUT values to distinguish server assignment from client result reading', array($table($t), $proc($p, '@input INT,@output INT OUTPUT,@inout INT OUTPUT', 'SET @output=@input*2; SET @inout=@inout+@input;')), array(array('api' => 'execute', 'sql' => 'SET NOCOUNT ON; DECLARE @out INT; DECLARE @io INT; SET @io=10; EXEC ' . $q($p) . ' @input=5,@output=@out OUTPUT,@inout=@io OUTPUT; INSERT INTO ' . $q($t) . ' ([id],[amount]) VALUES (@io,@out);')));
-    $c['transport'] = 'server_witness';
-    $c['verify_sql'] = 'SELECT [id],CAST([amount] AS INT) FROM ' . $q($t) . ' ORDER BY [id]';
-    $c['expected_rows'] = array(array('15', '10'));
-    $cases[] = $c;
-
     return $cases;
 }

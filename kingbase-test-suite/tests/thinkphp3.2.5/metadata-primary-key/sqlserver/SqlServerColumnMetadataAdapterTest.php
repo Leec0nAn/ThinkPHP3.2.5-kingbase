@@ -14,10 +14,7 @@ class SqlServerColumnMetadataAdapterTest extends SqlServerCoreFixturefe0d11e5
     {
         $self=$this; $info=$this->fields($this->modeCall('primary_fields',function() use($self) { return $self->context()->getFields($self->table); }));
         $this->assertTrue(isset($info['id']));
-        $this->assertSame('kingbase' === $this->backend(), $info['id']['primary']);
-        if ('kingbase' !== $this->backend()) {
-            return;
-        }
+        $this->assertSame(true, $info['id']['primary']);
 
         $orderTable = $this->createMetadataTable('order_key', '[order_no] INT PRIMARY KEY, [name] NVARCHAR(100) NOT NULL');
         $this->modeSeed($orderTable, array(array('order_no' => 123, 'name' => 'order')));
@@ -42,13 +39,13 @@ class SqlServerColumnMetadataAdapterTest extends SqlServerCoreFixturefe0d11e5
         $this->assertSame(array('ref_no' => false, 'order_no' => false), array_column($fields, 'primary', 'name'));
     }
 
-    /** 金仓识别 Identity；原生 Sqlsrv 保留原标记。 */
+    /** 验证金仓 SQL Server 模式的 Identity 标记。 */
     public function testIdentityMetadata()
     {
         $self=$this; $t=$this->identityTable();
         $info=$this->fields($this->modeCall('identity_fields',function() use($self,$t) { return $self->context()->getFields($t); }));
         $this->assertTrue(isset($info['id']));
-        $this->assertSame('kingbase' === $this->backend(), $info['id']['autoinc']);
+        $this->assertSame(true, $info['id']['autoinc']);
         $this->assertSame(false, $info['name']['autoinc']);
     }
 }

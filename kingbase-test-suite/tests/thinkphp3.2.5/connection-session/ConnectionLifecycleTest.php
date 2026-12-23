@@ -15,7 +15,7 @@ class ConnectionLifecycleTest extends ConnectionLifecycleFixture29755d00
     public function testReconnectAfterClose()
     {
         // 原框架关闭活动连接时可保留连接池；关闭后的实际操作仍须可用。
-        $this->verifyReopenAfterClose(true);
+        $this->verifyReopenAfterClose();
     }
 
     public function testReconnectRejectsMismatchedServerMode()

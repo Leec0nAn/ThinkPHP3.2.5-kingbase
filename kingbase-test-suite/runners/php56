@@ -1,49 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 使用随测试工程交付的 PHP 配置，复用创建工程时准备的金仓驱动。
-branch_php_bin="${KS_TEST_PHP56_BIN:-php5.6}"
-if ! command -v "$branch_php_bin" >/dev/null 2>&1; then
-    printf '%s\n' '未找到 PHP 5.6，请设置 KS_TEST_PHP56_BIN。' >&2
+# 使用随测试工程交付的 PHP 配置，加载原项目或适配仓库根目录中的金仓驱动。
+if ! command -v php5.6 >/dev/null 2>&1; then
+    printf '%s\n' '未找到 php5.6，请安装 PHP 5.6。' >&2
     exit 2
 fi
 
 suite_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
-branch_runtime_override="${KS_TEST_RUNTIME_PATH:-}"
-branch_runtime_root="${branch_runtime_override:-$suite_root/runtime}"
-driver_dir="$branch_runtime_root/installed/php56"
-if [[ -z "$branch_runtime_override" ]]; then
-    project_root="$(dirname -- "$suite_root")"
-    parent_driver_dir="$(dirname -- "$project_root")/kingbase-driver"
-    if [[ -d "$parent_driver_dir" ]]; then
-        driver_dir="$parent_driver_dir"
-    elif [[ -d "$project_root/kingbase-driver" ]]; then
-        driver_dir="$project_root/kingbase-driver"
-    elif [[ ! -f "$driver_dir/pdo_kdb.so" || ! -f "$driver_dir/libkci.so.5" ]]; then
-        driver_dir="$parent_driver_dir"
-    fi
+project_root="$(dirname -- "$suite_root")"
+driver_dir="$project_root/kingbase-driver"
+if [[ ! -d "$driver_dir" ]]; then
+    driver_dir="$(dirname -- "$project_root")/kingbase-driver"
 fi
 if [[ ! -f "$driver_dir/pdo_kdb.so" || ! -f "$driver_dir/libkci.so.5" ]]; then
     printf '请将 pdo_kdb.so 和 libkci.so.5 一同放入 %s。\n' "$driver_dir" >&2
     exit 2
 fi
 
-if [[ -n "$branch_runtime_override" ]]; then
-    branch_runtime_root="$(cd -- "$branch_runtime_root" && pwd -P)"
-fi
 driver_dir="$(cd -- "$driver_dir" && pwd -P)"
-branch_lib_paths="$driver_dir"
-if [[ -d "$branch_runtime_root/installed/oci-lib" ]]; then
-    branch_lib_paths="$branch_lib_paths:$branch_runtime_root/installed/oci-lib"
-fi
-export LD_LIBRARY_PATH="$branch_lib_paths${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="$driver_dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-branch_ini="$suite_root/config/php.ini"
 export PHP_INI_SCAN_DIR=
-# 显式指定外部运行时的旧流程仍可使用其自带配置。
-if [[ -n "$branch_runtime_override" && "$branch_runtime_root" != "$suite_root/runtime" && -d "$branch_runtime_root/ini/php56" ]]; then
-    export KS_TEST_RUNTIME_PATH="$branch_runtime_root"
-    export PHP_INI_SCAN_DIR="$branch_runtime_root/ini/php56"
-    exec "$branch_php_bin" -c /dev/null "$@"
-fi
-exec "$branch_php_bin" -c "$branch_ini" -d "extension=$driver_dir/pdo_kdb.so" "$@"
+exec php5.6 -c "$suite_root/config/php.ini" -d "extension=$driver_dir/pdo_kdb.so" "$@"

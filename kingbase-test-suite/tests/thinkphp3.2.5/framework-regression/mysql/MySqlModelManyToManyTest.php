@@ -31,7 +31,7 @@ class MySqlModelManyToManyTest extends \KingbaseTestSuite\Support\ThinkPHP32Test
     }
     public function testWherePivot()
     {
-        // 使用RelationModel的condition限定中间表，不能称为ThinkORM wherePivot接口。
+        // 使用 RelationModel 的 condition 限定中间表。
         $row=$this->linked('a.active=1')->relation(true)->find(1);
         $this->assertSame(array(10),$this->coreIds($row['roles']));
     }

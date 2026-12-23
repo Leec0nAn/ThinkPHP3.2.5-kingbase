@@ -35,4 +35,3 @@ class RelationModel extends \Think\Model\RelationModel
         parent::__construct($table,'','');
     }
 }
-

@@ -1,7 +1,7 @@
 <?php
 namespace KingbaseTestSuite\Support;
 
-/** ThinkPHP 3.2.5测试专用基类，不接受切换为ThinkORM执行。 */
+/** ThinkPHP 3.2.5测试专用基类。 */
 abstract class ThinkPHP32TestCase extends IntegrationTestCase
 {
     const FRAMEWORK = 'thinkphp3.2.5';

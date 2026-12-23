@@ -208,4 +208,3 @@ class SupplementRelationModel extends \Think\Model\RelationModel
         parent::__construct($table,'','');
     }
 }
-

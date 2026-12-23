@@ -43,29 +43,6 @@ abstract class ParameterBindingBoundaryFixture787700fb extends \KingbaseTestSuit
             strpos($error->getMessage(), 'mixed named and positional parameters') !== false;
     }
 
-    protected function observeNativeHashCommentRejection($comment)
-    {
-        $context = $this->context();
-        $pdo = $context->observerPDO();
-        $pdo->setAttribute(\PDO::ATTR_EMULATE_PREPARES,
-            $context->rawPDO()->getAttribute(\PDO::ATTR_EMULATE_PREPARES));
-        $sql = 'SELECT probe_id FROM ' . $context->quoteIdentifier($this->table)
-            . ' WHERE (left_code = :left_value' . $comment . 'AND right_code = :right_value)';
-        try {
-            $stmt = $pdo->prepare($sql);
-            $stmt->bindValue(':left_value', 17, \PDO::PARAM_INT);
-            $stmt->bindValue(':right_value', 29, \PDO::PARAM_INT);
-            $stmt->execute();
-            $stmt->closeCursor();
-        } catch (\PDOException $error) {
-            if ($this->isHashCommentRejection($error)) {
-                return $error->getMessage();
-            }
-            throw $error;
-        }
-        return null;
-    }
-
     protected function assertOnlyFirstRow($rows)
     {
         $this->assertTrue(is_array($rows), '预处理查询应返回结果集。');

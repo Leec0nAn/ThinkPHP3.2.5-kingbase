@@ -20,37 +20,34 @@ class SqlServerMetadataTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCas
         $rows = $context->observe("SELECT column_name, data_type, column_default, is_nullable FROM information_schema.columns WHERE table_name='" . $table . "'");
         $catalog = $this->indexCatalogColumns($rows);
         $this->log('sqlserver_metadata', array('fields' => $fields, 'catalog' => $catalog));
-        $kingbase = 'kingbase' === $this->backend();
         foreach ($fields as $name => $field) {
             $this->assertSame($name, $field['name']);
             $this->assertSame(strtolower((string) $catalog[$name]['data_type']), strtolower((string) $field['type']));
             $this->assertSame($catalog[$name]['column_default'], $field['default']);
             $nullable = (string) $catalog[$name]['is_nullable'];
-            $this->assertSame($kingbase ? 0 === strcasecmp($nullable, 'NO') : '' === $nullable, $field['notnull']);
+            $this->assertSame(0 === strcasecmp($nullable, 'NO'), $field['notnull']);
             $this->assertSame(false, $field['autoinc']);
         }
-        $this->assertSame($kingbase, $fields['id']['primary']);
+        $this->assertSame(true, $fields['id']['primary']);
         $this->assertSame(false, $fields['name']['primary']);
-        if ($kingbase) {
-            $this->assertTrue($fields['id']['notnull']);
-            $this->assertFalse($fields['name']['notnull']);
+        $this->assertTrue($fields['id']['notnull']);
+        $this->assertFalse($fields['name']['notnull']);
 
-            // PDO 可将目录查询的列名转为大写；实际表字段和值不应改变。
-            $context->releaseStatement();
-            $pdo = $context->rawPDO();
-            $originalCase = $pdo->getAttribute(\PDO::ATTR_CASE);
+        // PDO 可将目录查询的列名转为大写；实际表字段和值不应改变。
+        $context->releaseStatement();
+        $pdo = $context->rawPDO();
+        $originalCase = $pdo->getAttribute(\PDO::ATTR_CASE);
+        try {
+            $this->assertTrue($pdo->setAttribute(\PDO::ATTR_CASE, \PDO::CASE_UPPER));
+            $probe = $pdo->query('SELECT 1 AS metadata_alias');
             try {
-                $this->assertTrue($pdo->setAttribute(\PDO::ATTR_CASE, \PDO::CASE_UPPER));
-                $probe = $pdo->query('SELECT 1 AS metadata_alias');
-                try {
-                    $this->assertSame(array('METADATA_ALIAS'), array_keys($probe->fetch(\PDO::FETCH_ASSOC)));
-                } finally {
-                    $probe->closeCursor();
-                }
-                $this->assertSame($fields, $this->readSchemaFields($table));
+                $this->assertSame(array('METADATA_ALIAS'), array_keys($probe->fetch(\PDO::FETCH_ASSOC)));
             } finally {
-                $pdo->setAttribute(\PDO::ATTR_CASE, $originalCase);
+                $probe->closeCursor();
             }
+            $this->assertSame($fields, $this->readSchemaFields($table));
+        } finally {
+            $pdo->setAttribute(\PDO::ATTR_CASE, $originalCase);
         }
     }
 

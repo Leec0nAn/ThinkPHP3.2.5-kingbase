@@ -20,7 +20,7 @@ class MySqlModelFieldTypeTest extends \KingbaseTestSuite\Support\ThinkPHP32TestC
         $this->assertSame(1,(int)$rows[0]['bool_field']);
         $this->assertSame('244791959321042944',(string)$rows[0]['big_field']);
         $this->assertSame('2024-02-29',$rows[0]['date_field']);
-        // 元数据驱动的标量转换不包含ThinkORM的数组、对象、枚举自动序列化。
+        // 验证元数据驱动的标量转换。
     }
     public function testModelOutput()
     {

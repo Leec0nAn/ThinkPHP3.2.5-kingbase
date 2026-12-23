@@ -1,7 +1,7 @@
 <?php
 namespace KingbaseTestSuite\Support;
 
-/** 连接测试的公共顺序；框架各自提供连接器断言和实际 PDO 的读取方式。 */
+/** 三种金仓兼容模式的公共连接生命周期验证。 */
 trait ConnectionLifecycleScenarios
 {
     final protected function verifyPhysicalDatabaseConnection(callable $verifyConnector = null)
@@ -9,19 +9,13 @@ trait ConnectionLifecycleScenarios
         $context = $this->context();
         $pdo = $context->rawPDO();
         $config = $context->config();
-        if ($context->backend() === 'kingbase') {
-            if ($verifyConnector !== null) {
-                $verifyConnector($context);
-            }
-            $database = $this->firstValue($context->query('SELECT current_database()'));
-            $mode = $this->firstValue($context->query("SELECT current_setting('database_mode', true)"));
-            $this->assertSame('kdb', $pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
-            $this->assertSame($context->mode(), strtolower((string) $mode));
-        } else {
-            $sql = array('mysql' => 'SELECT DATABASE()', 'oracle' => "SELECT SYS_CONTEXT('USERENV','CON_NAME') FROM dual",
-                'sqlserver' => 'SELECT DB_NAME()');
-            $database = $this->firstValue($context->query($sql[$context->mode()]));
+        if ($verifyConnector !== null) {
+            $verifyConnector($context);
         }
+        $database = $this->firstValue($context->query('SELECT current_database()'));
+        $mode = $this->firstValue($context->query("SELECT current_setting('database_mode', true)"));
+        $this->assertSame('kdb', $pdo->getAttribute(\PDO::ATTR_DRIVER_NAME));
+        $this->assertSame($context->mode(), strtolower((string) $mode));
         $expected = isset($config['database']) ? $config['database'] : (isset($config['DB_NAME']) ? $config['DB_NAME'] : '');
         $this->assertNotEmpty($expected, 'The selected configuration must name a database');
         $this->assertSame(strtolower((string) $expected), strtolower((string) $database));
@@ -37,14 +31,12 @@ trait ConnectionLifecycleScenarios
         $secondSession = $this->verifySessionQuery($context, 2);
         $second = $this->activeLifecyclePdo($context->connection()->db());
         $this->assertSame($first, $second, 'Repeated operations must reuse the original physical connection');
-        if ($context->backend() === 'kingbase') {
-            $this->assertSame($firstSession, $secondSession, 'Both queries must use the same KingbaseES session');
-        }
+        $this->assertSame($firstSession, $secondSession, 'Both queries must use the same KingbaseES session');
         $this->log('connection_reuse', array('first' => spl_object_hash($first), 'second' => spl_object_hash($second),
             'server_session' => $secondSession));
     }
 
-    final protected function verifyReopenAfterClose($allowNativePoolReuse = false)
+    final protected function verifyReopenAfterClose()
     {
         $context = $this->context();
         $oldSession = $this->verifySessionQuery($context, 1);
@@ -53,22 +45,15 @@ trait ConnectionLifecycleScenarios
         // 让框架查询触发重连，不提前从测试夹具打开 PDO。
         $newSession = $this->verifySessionQuery($context, 2);
         $new = $this->activeLifecyclePdo($context->connection()->db());
-        if ($allowNativePoolReuse && $context->backend() === 'native') {
-            $this->log('original_close_pool_identity', array('same_pdo' => $old === $new));
-        } else {
-            $this->assertFalse($old === $new, 'close() must not return the same old PDO instance');
-        }
-        if ($context->backend() === 'kingbase') {
-            $this->assertTrue($oldSession !== $newSession, 'The reopened connection must use a new KingbaseES session');
-            $this->assertSame($context->mode(), $this->readServerMode($new));
-        }
+        $this->assertFalse($old === $new, 'close() must not return the same old PDO instance');
+        $this->assertTrue($oldSession !== $newSession, 'The reopened connection must use a new KingbaseES session');
+        $this->assertSame($context->mode(), $this->readServerMode($new));
         $this->log('connection_reopened', array('before' => spl_object_hash($old), 'after' => spl_object_hash($new)));
     }
 
     private function verifySessionQuery($context, $probe)
     {
-        $kingbase = $context->backend() === 'kingbase';
-        $sql = 'SELECT ' . $probe . ' AS probe' . ($kingbase ? ', pg_backend_pid() AS backend_pid' : '')
+        $sql = 'SELECT ' . $probe . ' AS probe, pg_backend_pid() AS backend_pid'
             . ($context->mode() === 'oracle' ? ' FROM dual' : '');
         try {
             $rows = $context->connection()->query($sql);
@@ -79,9 +64,6 @@ trait ConnectionLifecycleScenarios
         $row = array_change_key_case($rows[0], CASE_LOWER);
         $this->assertTrue(isset($row['probe']) && (int) $row['probe'] === $probe,
             'Connection query must return the requested value');
-        if (!$kingbase) {
-            return null;
-        }
         $pid = isset($row['backend_pid']) ? (int) $row['backend_pid'] : 0;
         $this->assertTrue($pid > 0, 'KingbaseES must return a valid server session ID');
         return $pid;
@@ -101,10 +83,6 @@ trait ConnectionLifecycleScenarios
     final protected function verifyReconnectRejectsDifferentMode(callable $readConfiguredMode, $message)
     {
         $context = $this->context();
-        if ($context->backend() !== 'kingbase') {
-            $this->notApplicable('仅验证 KingbaseES 建立新物理连接时的兼容模式校验');
-        }
-
         $expected = $context->mode();
         $alternates = array('mysql' => 'oracle', 'oracle' => 'sqlserver', 'sqlserver' => 'mysql');
         $different = $alternates[$expected];

@@ -8,7 +8,7 @@ class MySqlModelFieldMappingTest extends \KingbaseTestSuite\Support\ThinkPHP32Te
     protected function setUp() { $this->table=$this->coreTable('mapping'); }
     public function testBasicFieldMapping()
     {
-        // ThinkPHP的_map为“表单键=>数据库字段”，方向与ThinkORM的mapping不同。
+        // ThinkPHP 的 _map 为“表单键 => 数据库字段”。
         $m=$this->fixtureModel()->fieldMap(array('display_name'=>'name','years'=>'age'));
         $data=$m->create(array('id'=>4,'display_name'=>'mapped-user','years'=>'35'),\Think\Model::MODEL_INSERT);
         $this->assertSame('mapped-user',$data['name']); $this->assertSame('35',$data['age']);

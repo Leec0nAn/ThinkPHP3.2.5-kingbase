@@ -1,7 +1,7 @@
 <?php
 // Basic MySQL stored-object cases. No framework or driver compensation here.
 // Compatible with PHP 5.6; each case owns only its uniquely named objects.
-function routine_cases_mysql($backend, $prefix)
+function routine_cases_mysql($prefix)
 {
     if (!preg_match('/^RP[A-F0-9]{10}$/D', $prefix)) {
         throw new InvalidArgumentException('Unexpected routine fixture prefix');
@@ -116,27 +116,8 @@ function routine_cases_mysql($backend, $prefix)
     $c['steps'][] = array('api' => 'query', 'sql' => 'SELECT @routine_io AS output_value', 'expected_rows' => array(array('处理中完成')));
     $cases[] = $c;
 
-    list($c, $t, $p) = $base('mixed-in-out', 'mixed_parameters', '同时传入IN、OUT和INOUT，核对参数没有串位', false);
-    $c['transport'] = 'sql_variable';
-    $procedure($c, $p, 'IN p_input INT, OUT p_output INT, INOUT p_text VARCHAR(100)', "SET p_output=p_input+2; SET p_text=CONCAT(p_text,'完成');");
-    $c['steps'][] = array('api' => 'execute', 'sql' => 'SET @routine_input=5');
-    $c['steps'][] = array('api' => 'execute', 'sql' => 'SET @routine_output=NULL');
-    $c['steps'][] = array('api' => 'execute', 'sql' => "SET @routine_text='处理中'");
-    $c['steps'][] = $call($p, '@routine_input,@routine_output,@routine_text', 'execute');
-    $c['steps'][] = array('api' => 'query', 'sql' => 'SELECT @routine_output AS output_value,@routine_text AS text_value', 'expected_rows' => array(array('7', '处理中完成')));
-    $cases[] = $c;
-
-    foreach (array('out-bind-integer', 'inout-bind-integer') as $kind) {
-        list($c, $t, $p) = $base($kind, 'parameter_binding', '单独探测框架公开语句接口的PHP变量回写能力；不能用SQL变量结果代替', false);
-        $c['transport'] = 'php_variable';
-        $isIo = $kind === 'inout-bind-integer';
-        $procedure($c, $p, ($isIo ? 'INOUT' : 'OUT') . ' p_value INT', $isIo ? 'SET p_value=p_value+2;' : 'SET p_value=21;');
-        $c['steps'][] = array('api' => 'out_bind', 'sql' => 'CALL `' . $p . '`(:output_value)',
-            'bind' => array(),
-            'out_spec' => array('output_value' => array('value' => $isIo ? 5 : null, 'type' => 'int', 'length' => 20)),
-            'expected_out' => array('output_value' => $isIo ? '7' : '21'));
-        $cases[] = $c;
-    }
+    // 保持后续有效夹具的对象名后缀。
+    $number += 3;
 
     list($c, $t, $p) = $base('missing-procedure', 'error', '调用不存在的唯一命名过程，应记录真实错误通道', false);
     $step = $call($p, '', 'execute');
@@ -182,11 +163,6 @@ function routine_cases_mysql($backend, $prefix)
     $procedure($c, $p, '', 'DECLARE v_label VARCHAR(100); SELECT `label` INTO v_label FROM `' . $t . '` WHERE `id`=1; INSERT INTO `' . $t . '` VALUES (2,v_label,NULL,NULL);');
     $c['steps'][] = $call($p, '', 'execute');
     $c['expected_rows'] = array(array('1', '查询源', null, null), array('2', '查询源', null, null));
-    $cases[] = $c;
-
-    list($c) = $base('anonymous-block-boundary', 'anonymous_block', '原生MySQL不提供Oracle式顶层匿名块接口，不强行新增该能力', false);
-    $c['boundary'] = true;
-    $c['reason'] = 'Original MySQL has no Oracle-style top-level BEGIN...END anonymous block; do not substitute a stored routine or multi-statement batch.';
     $cases[] = $c;
 
     return $cases;

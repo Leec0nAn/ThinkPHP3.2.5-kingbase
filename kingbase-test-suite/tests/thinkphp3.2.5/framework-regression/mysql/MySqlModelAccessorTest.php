@@ -8,7 +8,7 @@ class MySqlModelAccessorTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCa
     protected function setUp() { $this->table=$this->coreTable('filter'); $this->coreConfigureApplication(); }
     public function testBasicAccessor()
     {
-        // 使用AdvModel原生读取过滤器，不模拟ThinkORM的getXxxAttr计算属性。
+        // 使用 AdvModel 的读取过滤器。
         $m=new CoreAdvancedModel($this->table,$this->coreConfig()); $m->filters(array('name'=>array('','strtoupper')));
         $row=$m->find(1); $this->assertSame('ALICE',$row['name']);
         $stored=$this->stored(null,'id=1'); $this->assertSame('alice',$stored[0]['name']);

@@ -17,8 +17,7 @@ class MySqlDatabaseConnectorTest extends \KingbaseTestSuite\Support\ThinkPHP32Te
         $driver=$this->context()->driver();
         $method=new \ReflectionMethod($driver,'parseDsn'); $method->setAccessible(true);
         $dsn=$method->invoke($driver,$this->context()->config());
-        $prefix=$this->backend()==='kingbase'?'kdb:':'mysql:';
-        $this->assertSame(0,strpos($dsn,$prefix));
+        $this->assertSame(0,strpos($dsn,'kdb:'));
         $this->assertTrue(strpos($dsn,'dbname='.$this->context()->config()['database'])!==false);
         $this->assertTrue(strpos($dsn,'host='.$this->context()->config()['hostname'])!==false);
     }
@@ -28,8 +27,8 @@ class MySqlDatabaseConnectorTest extends \KingbaseTestSuite\Support\ThinkPHP32Te
         $fields=$this->context()->getFields($auto);
         $this->log('CORE_METADATA_FIELDS',array('backend'=>$this->backend(),'fields'=>$fields));
         $this->assertTrue((bool)$fields['id']['primary']); $this->assertTrue((bool)$fields['id']['autoinc']);
-        // 这里验证真实表结构。原TP Mysql把SHOW返回的NO误判为false时，保留基线失败，不按后端改相反预期。
-        $this->assertTrue((bool)$fields['name']['notnull'],'真实表定义name为NOT NULL；原生失败应记录为原ThinkPHP元数据读取缺陷。');
+        // 按建表语句核对实际字段的非空标记。
+        $this->assertTrue((bool)$fields['name']['notnull'],'真实表定义 name 为 NOT NULL。');
         $this->assertFalse((bool)$fields['note']['notnull']);
         $this->assertSame(null,$fields['note']['default']);
     }

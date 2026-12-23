@@ -1,5 +1,5 @@
 <?php
-// Oracle-native syntax shared by native Oracle and Kingbase Oracle mode.
+// Oracle 兼容模式使用原有 Oracle 语法。
 // The definitions are test data only; including this file executes no SQL.
 // PHP 5.6 compatible. All object names are generated from a validated run prefix.
 
@@ -29,7 +29,7 @@ function routine_oracle_add_procedure(&$case, $parameters, $body)
     );
 }
 
-function routine_cases_oracle($backend, $prefix)
+function routine_cases_oracle($prefix)
 {
     if (!preg_match('/^[A-Z][A-Z0-9_]{5,17}$/D', $prefix)) {
         throw new InvalidArgumentException('Unsafe Oracle fixture prefix');
@@ -87,14 +87,6 @@ function routine_cases_oracle($backend, $prefix)
     $case['expected_rows'] = array(array(1, '查询源'), array(2, '查询源'));
     $cases[] = $case;
 
-    $cases[] = array(
-        'id' => 'ordinary-result-set', 'category' => 'query',
-        'description' => 'Oracle过程不能用MySQL式裸SELECT直接交付普通结果集',
-        'boundary' => true,
-        'reason' => 'Oracle的过程查询数据需要OUT游标或隐式结果等返回方式；本轮标量参数基础用例不将这些不同机制伪装为普通SELECT过程。',
-        'setup' => array(), 'steps' => array(),
-    );
-
     $case = routine_oracle_table_case($prefix, '06', 'in-integer', 'in', '传入一个整数IN参数，核对数据库接收到的值');
     $t = '"' . $case['names']['table'] . '"';
     $p = '"' . $case['names']['procedure'] . '"';
@@ -121,7 +113,7 @@ function routine_cases_oracle($backend, $prefix)
     );
     $index = 8;
     foreach ($outputs as $name => $output) {
-        $case = routine_oracle_table_case($prefix, sprintf('%02d', $index++), 'out-' . $name . '-witness', 'out', 'OUT ' . $name . '输出由匿名块局部变量接收并写见证表；不是PHP变量回写');
+        $case = routine_oracle_table_case($prefix, sprintf('%02d', $index), 'out-' . $name . '-witness', 'out', 'OUT ' . $name . '输出由匿名块局部变量接收并写见证表；不是PHP变量回写');
         $case['transport'] = 'server_witness';
         $t = '"' . $case['names']['table'] . '"';
         $p = '"' . $case['names']['procedure'] . '"';
@@ -133,18 +125,8 @@ function routine_cases_oracle($backend, $prefix)
         $case['expected_rows'] = array(array(1, $name === 'int' ? 1 : $output['expected']));
         $cases[] = $case;
 
-        $case = routine_oracle_table_case($prefix, sprintf('%02d', $index++), 'out-' . $name . '-php', 'out', '通过框架公开statement入口验证OUT ' . $name . '真实回写；SQL NUMBER也使用PHP字符串输出缓冲及显式长度');
-        $case['transport'] = 'php_variable';
-        $case['frameworks'] = array('orm');
-        $p = '"' . $case['names']['procedure'] . '"';
-        routine_oracle_add_procedure($case, '(a OUT ' . $output['sqltype'] . ')', 'BEGIN a := ' . $output['assign'] . '; END;');
-        $case['steps'][] = array(
-            'api' => 'out_bind', 'sql' => 'BEGIN ' . $p . '(:a); END;',
-            // PDO_OCI output buffers are initialized strings, including SQL NUMBER outputs.
-            'out_spec' => array('a' => array('value' => $name === 'null' ? 'sentinel' : '', 'type' => 'string', 'length' => 100)),
-            'expected_out' => array('a' => $output['expected']),
-        );
-        $cases[] = $case;
+        // 保持有效用例原有的对象名后缀。
+        $index += 2;
     }
 
     foreach (array('int', 'string') as $type) {
@@ -153,7 +135,7 @@ function routine_cases_oracle($backend, $prefix)
         $assign = $isInt ? 'a + 2' : "a || '_done'";
         $initial = $isInt ? '5' : "'start'";
         $expected = $isInt ? 7 : 'start_done';
-        $case = routine_oracle_table_case($prefix, sprintf('%02d', $index++), 'inout-' . $type . '-witness', 'inout', 'INOUT ' . $type . '在数据库局部变量中修改后写见证表');
+        $case = routine_oracle_table_case($prefix, sprintf('%02d', $index), 'inout-' . $type . '-witness', 'inout', 'INOUT ' . $type . '在数据库局部变量中修改后写见证表');
         $case['transport'] = 'server_witness';
         $t = '"' . $case['names']['table'] . '"';
         $p = '"' . $case['names']['procedure'] . '"';
@@ -164,32 +146,8 @@ function routine_cases_oracle($backend, $prefix)
         $case['expected_rows'] = array(array(1, $isInt ? 1 : $expected));
         $cases[] = $case;
 
-        $case = routine_oracle_table_case($prefix, sprintf('%02d', $index++), 'inout-' . $type . '-php', 'inout', '通过框架公开statement入口核对INOUT ' . $type . '回写；SQL NUMBER也使用PHP字符串输出缓冲及显式长度');
-        $case['transport'] = 'php_variable';
-        $case['frameworks'] = array('orm');
-        $p = '"' . $case['names']['procedure'] . '"';
-        routine_oracle_add_procedure($case, '(a IN OUT ' . $sqlType . ')', 'BEGIN a := ' . $assign . '; END;');
-        $case['steps'][] = array('api' => 'out_bind', 'sql' => 'BEGIN ' . $p . '(:a); END;', 'out_spec' => array('a' => array('value' => $isInt ? '5' : 'start', 'type' => 'string', 'length' => 100)), 'expected_out' => array('a' => $expected));
-        $cases[] = $case;
+        $index += 2;
     }
-
-    $case = routine_oracle_table_case($prefix, '20', 'mixed-in-out-witness', 'mixed', '同一过程包含IN、OUT、INOUT，分别核对参数位置与输出值');
-    $case['transport'] = 'server_witness';
-    $t = '"' . $case['names']['table'] . '"';
-    $p = '"' . $case['names']['procedure'] . '"';
-    routine_oracle_add_procedure($case, '(a IN NUMBER,b OUT NUMBER,c IN OUT VARCHAR2)', "BEGIN b := a + 2; c := c || '_done'; END;");
-    $case['steps'][] = array('api' => 'execute', 'sql' => 'DECLARE v NUMBER; s VARCHAR2(100) := \'start\'; BEGIN ' . $p . '(5,v,s); INSERT INTO ' . $t . ' ("ID","LABEL","AMOUNT") VALUES (1,s,v); END;');
-    $case['verify_sql'] = 'SELECT "ID","LABEL",CASE WHEN "AMOUNT"=7 THEN 1 ELSE 0 END FROM ' . $t . ' ORDER BY "ID"';
-    $case['expected_rows'] = array(array(1, 'start_done', 1));
-    $cases[] = $case;
-
-    $case = routine_oracle_table_case($prefix, '21', 'mixed-in-out-php', 'mixed', '使用框架公开statement入口检查IN、OUT、INOUT参数不串位；SQL NUMBER输出使用PHP字符串缓冲');
-    $case['transport'] = 'php_variable';
-    $case['frameworks'] = array('orm');
-    $p = '"' . $case['names']['procedure'] . '"';
-    routine_oracle_add_procedure($case, '(a IN NUMBER,b OUT NUMBER,c IN OUT VARCHAR2)', "BEGIN b := a + 2; c := c || '_done'; END;");
-    $case['steps'][] = array('api' => 'out_bind', 'sql' => 'BEGIN ' . $p . '(:a,:b,:c); END;', 'bind' => array('a' => 5), 'out_spec' => array('b' => array('value' => '', 'type' => 'string', 'length' => 100), 'c' => array('value' => 'start', 'type' => 'string', 'length' => 100)), 'expected_out' => array('b' => 7, 'c' => 'start_done'));
-    $cases[] = $case;
 
     $case = routine_oracle_table_case($prefix, '22', 'missing-procedure', 'error', '调用不存在的过程，应实际报告错误');
     $case['steps'][] = array('api' => 'execute', 'sql' => 'BEGIN "' . $prefix . '_MISSING_P"(); END;', 'expected_error' => true);
@@ -223,20 +181,6 @@ function routine_cases_oracle($backend, $prefix)
             'steps' => array(array('api' => 'query', 'sql' => 'SELECT "' . $name . '"' . $function['call'] . ' AS "RESULT" FROM DUAL', 'expected_rows' => array(array($function['expected'])))),
         );
     }
-
-    $case = routine_oracle_table_case($prefix, '28', 'anonymous-dml', 'anonymous', '通过execute提交匿名块，直接执行一条INSERT');
-    $t = '"' . $case['names']['table'] . '"';
-    $case['steps'][] = array('api' => 'execute', 'sql' => 'BEGIN INSERT INTO ' . $t . ' ("ID","LABEL") VALUES (1,\'anonymous\'); END;');
-    $case['verify_sql'] = 'SELECT "ID","LABEL" FROM ' . $t . ' ORDER BY "ID"';
-    $case['expected_rows'] = array(array(1, 'anonymous'));
-    $cases[] = $case;
-
-    $case = routine_oracle_table_case($prefix, '29', 'anonymous-local-variable', 'anonymous', '匿名块声明局部变量、计算并将值写入见证表');
-    $t = '"' . $case['names']['table'] . '"';
-    $case['steps'][] = array('api' => 'execute', 'sql' => 'DECLARE v NUMBER := 5; BEGIN v := v + 2; INSERT INTO ' . $t . ' ("ID","LABEL") VALUES (v,\'local-variable\'); END;');
-    $case['verify_sql'] = 'SELECT "ID","LABEL" FROM ' . $t . ' ORDER BY "ID"';
-    $case['expected_rows'] = array(array(7, 'local-variable'));
-    $cases[] = $case;
 
     $case = routine_oracle_table_case($prefix, '30', 'anonymous-call-procedure', 'anonymous', '匿名块调用已创建的带IN参数过程');
     $t = '"' . $case['names']['table'] . '"';

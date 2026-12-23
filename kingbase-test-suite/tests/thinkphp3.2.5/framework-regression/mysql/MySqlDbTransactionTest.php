@@ -8,7 +8,7 @@ class MySqlDbTransactionTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCa
     protected function setUp() { $this->table=$this->coreTable('transaction'); }
     public function testTransaction()
     {
-        // ThinkPHP使用显式事务接口，不把ThinkORM的闭包事务复制到旧框架。
+        // 使用 ThinkPHP 的显式事务接口。
         $c=$this->context(); $c->begin();
         try { $this->model()->add(array('id'=>4,'name'=>'commit-row')); $c->commit(); }
         catch (\Exception $e) { $c->rollback(); throw $e; }

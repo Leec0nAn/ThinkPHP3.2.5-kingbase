@@ -70,9 +70,6 @@ class MySqlBlobTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
         $this->assertSame($payload, $found['content'], $type . ' 的 find() 应返回含零字节的完整字符串');
 
         $selected = $context->tableQuery($table)->order('id')->select();
-        if (is_object($selected) && method_exists($selected, 'toArray')) {
-            $selected = $selected->toArray();
-        }
         $this->assertTrue(is_array($selected), $type . ' 的 select() 应取得结果集');
         $this->assertSame($expected, array_column($selected, 'content'), $type . ' 的 select() 应返回原字节字符串或 NULL');
     }
@@ -105,7 +102,6 @@ class MySqlBlobTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
         $found = $context->tableQuery($table)->where(array('id' => 1))->find();
         $query = $context->tableQuery($table);
         $selected = $query->where(array('id' => 1))->select();
-        if (is_object($selected) && method_exists($selected, 'toArray')) $selected = $selected->toArray();
         foreach (array('query' => $rows[0]['content'], 'find' => $found['content'], 'select' => $selected[0]['content']) as $api => $value) {
             $this->assertSame('string', gettype($value), $api . ' must return bytes, not a stream');
             $this->assertSame($expected, $value);

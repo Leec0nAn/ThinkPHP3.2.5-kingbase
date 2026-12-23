@@ -38,9 +38,7 @@ curl -fL https://phar.phpunit.de/phpunit-5.7.27.phar \
 
 ## 运行测试
 
-在 VS Code 中打开测试工程下的 `kingbase-test-suite/`，选择「终端 → 运行任务」，再选择「金仓测试：运行全部交付用例」或「金仓测试：运行指定测试类」。
-
-也可在测试工程根目录执行命令：
+在测试工程根目录执行命令：
 
 ### 运行全部交付用例
 
@@ -53,7 +51,7 @@ kingbase-test-suite/runners/php56 /tmp/kingbase-composer-2.2.31.phar test
 在 `kingbase-test-suite/PLAN-INDEX.md` 中查找模式和用例编号。例如，运行 MySQL 连接用例：
 
 ```bash
-php5.6 kingbase-test-suite/runners/run_phpunit.php --run --delivery \
+kingbase-test-suite/runners/php56 kingbase-test-suite/runners/run_phpunit.php --run --delivery \
   --framework thinkphp3.2.5 --mode mysql --case '2.2.1@thinkphp3.2.5'
 ```
 

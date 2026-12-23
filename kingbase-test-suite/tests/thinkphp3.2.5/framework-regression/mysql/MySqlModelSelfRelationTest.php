@@ -39,7 +39,7 @@ class MySqlModelSelfRelationTest extends \KingbaseTestSuite\Support\ThinkPHP32Te
     }
     public function testWithRelation()
     {
-        // 对标第一层关联加载结果；不宣称支持ThinkORM with闭包及children.children语法。
+        // 验证第一层关联加载结果。
         $rows=$this->linked()->relation('children')->where(array('group_id'=>0))->select();
         $this->assertCount(1,$rows); $this->assertSame(array(2,3),$this->coreIds($rows[0]['children']));
     }

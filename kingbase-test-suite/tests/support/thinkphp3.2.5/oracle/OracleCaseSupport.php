@@ -43,7 +43,6 @@ trait OracleCaseSupport
         try { $failed=$this->modeCall($tag,$operation)===false; }
         catch(\BadMethodCallException $error) { throw $error; }
         catch(\Exception $error) { $failed=true; $this->log('EXPECTED_SQL_ERROR',array('class'=>get_class($error),'message'=>$error->getMessage())); }
-        catch(\Throwable $error) { throw $error; }
         $this->modeRecord($tag.'_failed',$failed);
         $this->assertTrue($failed,'预期执行失败；不能把无异常但失败的语句记为成功。');
     }

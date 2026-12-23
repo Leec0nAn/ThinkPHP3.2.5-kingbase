@@ -3,7 +3,7 @@ namespace KingbaseTestSuite\ThinkPHP32\Core;
 
 use KingbaseTestSuite\Support\Bootstrap;
 
-// 本目录只验证ThinkPHP 3.2.5自身接口；不向正式框架增加ThinkORM方法。
+// 本目录只验证 ThinkPHP 3.2.5 自身接口。
 Bootstrap::loadFramework('thinkphp3.2.5');
 
 trait CoreFixtures

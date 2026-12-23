@@ -24,7 +24,7 @@ class MySqlModelOneToOneTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCa
     }
     public function testEagerLoading()
     {
-        // 验证relation(true)一次返回多条主记录及关联数据，不宣称实现ThinkORM的with批量预加载优化。
+        // 验证 relation(true) 返回多条主记录及关联数据。
         $m=$this->relationModel($this->table,array('profile'=>$this->hasOneLink($this->children,array('condition'=>'1=1'))));
         $rows=$m->relation(true)->order('id ASC')->select();
         $this->assertSame(array(1,2,3),$this->coreIds($rows));

@@ -11,13 +11,6 @@ trait ProgramFixtures
         }
     }
 
-    protected function programRequireResultSets()
-    {
-        if ($this->framework() === 'thinkphp3.2.5' && $this->mode() !== 'mysql') {
-            $this->notApplicable('ThinkPHP 3.2.5 Oracle and Sqlsrv drivers do not provide procedure() result collection.');
-        }
-    }
-
     protected function programCreateTable($suffix)
     {
         $ctx = $this->context();
@@ -103,22 +96,22 @@ trait ProgramFixtures
     }
 
     /** A read limitation is recorded as LIMITATION by the runner, never PASS. */
-    protected function programReadSets($sql, $after = null, $route = 'public')
+    protected function programReadSets($sql, $after = null)
     {
         try {
-            $sets = $this->context()->readResultSets($sql, array(), $route);
+            $sets = $this->context()->readResultSets($sql);
         } catch (\Exception $error) {
             if (is_callable($after)) call_user_func($after);
             if (!$this->programKnownReadLimit($error)) throw $error;
             $this->recordLimitation('Result-set read or switch is not supported', array(
-                'sql' => $sql, 'route' => $route, 'exception' => get_class($error),
+                'sql' => $sql, 'route' => 'public', 'exception' => get_class($error),
                 'code' => (string) $error->getCode(), 'message' => $error->getMessage()));
             return null;
         }
         if (is_callable($after)) call_user_func($after);
         if ($sets === null) {
             $this->recordLimitation('Public procedure interface returned null instead of result groups', array(
-                'sql' => $sql, 'route' => $route, 'actual_return' => null,
+                'sql' => $sql, 'route' => 'public', 'actual_return' => null,
                 'exception_thrown' => false,
                 'diagnostic' => 'See PROCEDURE_API_RETURN and STATEMENT_DIAGNOSTIC; no PDO exception is invented.'));
         }

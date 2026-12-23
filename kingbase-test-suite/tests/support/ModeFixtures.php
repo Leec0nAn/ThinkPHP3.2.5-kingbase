@@ -1,7 +1,7 @@
 <?php
 namespace KingbaseTestSuite\Support;
 
-/** 只复用准备、观察及清理辅助；各框架的实际测试方法不写在本trait中。 */
+/** 复用 ThinkPHP 3.2.5 用例的准备、观察及清理辅助。 */
 trait ModeFixtures
 {
     private $modeEvidence=array();
@@ -15,17 +15,13 @@ trait ModeFixtures
         if (!defined(get_class($this).'::TEST_MODE') || $this->mode()!==constant(get_class($this).'::TEST_MODE')) {
             $this->notApplicable('本测试类固定用于其声明的数据库模式');
         }
-        if (Bootstrap::sourceVariant()==='original' && $this->backend()!=='native') {
-            throw new \InvalidArgumentException('Original source is only compared with its native database');
-        }
         $this->context()->rawPDO();
     }
 
     protected function modeField($field) { return $this->mode()==='oracle'?strtoupper($field):$field; }
     protected function modeQ($field) { return $this->context()->quoteIdentifier($this->modeField($field)); }
     protected function modeTable($table) { return $this->context()->tableQuery($table); }
-    protected function modeModel($table,$extra=array()) { return $this->context()->makeModel($table,$extra); }
-    protected function modeModelOptions($table,$extra=array()) { return $this->context()->modelOptions($table,$extra); }
+    protected function modeModel($table) { return $this->context()->makeModel($table); }
 
     protected function modeModelConfig()
     {
@@ -34,13 +30,12 @@ trait ModeFixtures
             'DB_NAME'=>$c['database'],'DB_USER'=>$c['username'],'DB_PWD'=>$c['password'],
             'DB_PREFIX'=>'','DB_CHARSET'=>$c['charset'],'DB_PARAMS'=>$c['params'],
             'DB_DEBUG'=>false,'DB_FIELDS_CACHE'=>false,'DB_KDB_MODE'=>$this->mode());
-        if (!empty($c['dsn']) || ($this->backend()==='native' && $this->mode()==='sqlserver')) $config['DB_DSN']=$this->context()->dsn();
+        if (!empty($c['dsn'])) $config['DB_DSN']=$this->context()->dsn();
         return $config;
     }
 
     protected function modeConfigureApplication()
     {
-        if ($this->framework()!=='thinkphp3.2.5') return;
         foreach ($this->modeModelConfig() as $key=>$value) \C($key,$value);
         \C('TOKEN_ON',false); \C('DB_FIELDS_CACHE',false);
     }
@@ -99,8 +94,7 @@ trait ModeFixtures
         }
         if (is_object($value)) {
             if ($value instanceof \PDO || $value instanceof \PDOStatement) return array('php_type'=>'object','class'=>get_class($value));
-            if (method_exists($value,'toArray')) $data=$value->toArray();
-            elseif ($value instanceof \Traversable) $data=iterator_to_array($value);
+            if ($value instanceof \Traversable) $data=iterator_to_array($value);
             else $data=get_object_vars($value);
             return array('php_type'=>'object','class'=>get_class($value),'value'=>$this->modeEncode($data));
         }
@@ -135,45 +129,20 @@ trait ModeFixtures
 
     protected function modeCall($tag,$operation)
     {
-        $this->modeModelNameDiagnostic($tag,'before',$operation);
         try {
             $value=call_user_func($operation);
-            $this->modeModelNameDiagnostic($tag,'after',$operation,$value);
             $this->modeRecord('api:'.$tag,$value);
             $this->modeDiagnostics($tag);
             return $value;
         } catch (\Exception $e) {
-            $this->modeModelNameDiagnostic($tag,'error',$operation);
-            $this->modeRecord('error:'.$tag,array('class'=>get_class($e),'category'=>$this->modeErrorCategory($e),'code'=>$e->getCode(),'message'=>$e->getMessage()));
-            $this->modeDiagnostics($tag);throw $e;
-        } catch (\Throwable $e) {
-            $this->modeModelNameDiagnostic($tag,'error',$operation);
             $this->modeRecord('error:'.$tag,array('class'=>get_class($e),'category'=>$this->modeErrorCategory($e),'code'=>$e->getCode(),'message'=>$e->getMessage()));
             $this->modeDiagnostics($tag);throw $e;
         }
     }
 
-    private function modeModelNameDiagnostic($tag,$phase,$operation,$returned=null)
-    {
-        if ($this->framework()!=='thinkorm4' || $this->mode()!=='oracle' || !getenv('KS_TEST_ORACLE_PDO_CASE')) return;
-        try {
-            $objects=array();
-            if ($operation instanceof \Closure) $objects=(new \ReflectionFunction($operation))->getStaticVariables();
-            if ($returned instanceof \think\Model) $objects['returned_model']=$returned;
-            foreach ($objects as $name=>$model) {
-                if (!$model instanceof \think\Model) continue;
-                $data=$model->getData();$pk=$model->getPk();
-                // 不调用getKey/get等getter，避免诊断预热元数据或写入模型取值缓存。
-                $hasKey=is_string($pk) && array_key_exists($pk,$data);
-                $this->log('MODEL_NAME_POLICY',array('tag'=>$tag,'phase'=>$phase,'variable'=>$name,'class'=>get_class($model),
-                    'pk'=>$pk,'has_raw_key'=>$hasKey,'raw_key'=>$hasKey?$data[$pk]:null,'data_keys'=>array_keys($data)));
-            }
-        } catch (\Throwable $e) { $this->log('MODEL_NAME_DIAGNOSTIC_ERROR',array('tag'=>$tag,'message'=>$e->getMessage())); }
-    }
-
     private function modeErrorCategory($error)
     {
-        if ($error instanceof \Error || $error instanceof \BadMethodCallException) return 'programming_error';
+        if ($error instanceof \BadMethodCallException) return 'programming_error';
         if ($error instanceof \PDOException || strpos(get_class($error),'PDOException')!==false
             || preg_match('/SQLSTATE|ORA-[0-9]+/i',$error->getMessage())) return 'database_error';
         return 'other_error';
@@ -190,11 +159,9 @@ trait ModeFixtures
 
     protected function modeRows($rows)
     {
-        if (is_object($rows) && method_exists($rows,'toArray')) $rows=$rows->toArray();
         if (!is_array($rows)) return $rows;
         $out=array();
         foreach ($rows as $row) {
-            if (is_object($row) && method_exists($row,'toArray')) $row=$row->toArray();
             if (!is_array($row)) { $out[]=$row;continue; }
             $next=array();foreach ($row as $key=>$value) {
                 if (is_resource($value) && get_resource_type($value)==='stream') {
@@ -269,33 +236,15 @@ trait ModeFixtures
     {
         $c=$this->context();$pdo=$c->rawPDO();$facts=array('variant'=>Bootstrap::sourceVariant(),
             'backend'=>$this->backend(),'driver'=>$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME),'classes'=>array());
-        $classes=array(get_class($c->driver()),$this->framework()==='thinkphp3.2.5'?'Think\\Model':'think\\Model');
-        if ($this->framework()==='thinkorm4') $classes[]='think\\db\\PDOConnection';
+        $classes=array(get_class($c->driver()),'Think\\Model');
         foreach ($classes as $class) {
             $reflection=new \ReflectionClass($class);$file=$reflection->getFileName();
             $facts['classes'][]=array('class'=>$class,'file'=>$file,'sha256'=>hash_file('sha256',$file));
         }
-        if (Bootstrap::sourceVariant()==='adapted') {
-            $entry=$this->framework()==='thinkphp3.2.5'?'Think\\Db\\Driver\\Kingbase':'think\\db\\connector\\Kingbase';
-            $facts['adapter_entry_available']=class_exists($entry);
-            if ($facts['adapter_entry_available']) $facts['adapter_entry_file']=(new \ReflectionClass($entry))->getFileName();
-        }
+        $entry='Think\\Db\\Driver\\Kingbase';
+        $facts['adapter_entry_available']=class_exists($entry);
+        if ($facts['adapter_entry_available']) $facts['adapter_entry_file']=(new \ReflectionClass($entry))->getFileName();
         try { $facts['server_version']=$pdo->getAttribute(\PDO::ATTR_SERVER_VERSION); } catch (\Exception $e) {}
-        if ($this->framework()==='thinkorm4' && $this->mode()==='oracle' && getenv('KS_TEST_ORACLE_PDO_CASE')) {
-            $facts['oracle_name_policy']=array('requested_case'=>getenv('KS_TEST_ORACLE_PDO_CASE'),
-                'actual_pdo_case'=>$pdo->getAttribute(\PDO::ATTR_CASE));
-            if ($this->backend()==='kingbase') {
-                $facts['oracle_name_policy']['requested_upper_colname']=getenv('KS_TEST_ORACLE_UPPER_COLNAME');
-                $facts['oracle_name_policy']['actual_upper_colname']=$pdo->query("SELECT current_setting('enable_upper_colname', true)")->fetchColumn();
-            }
-            if ($this->modeTables) {
-                try {
-                    $fields=$c->getFields($this->modeTables[0]);
-                    $facts['oracle_name_policy']['metadata_keys']=array_keys($fields);
-                    $facts['oracle_name_policy']['metadata_name_values']=array_map(function($field) { return $field['name']; },array_values($fields));
-                } catch (\Throwable $e) { $facts['oracle_name_policy']['metadata_diagnostic_error']=$e->getMessage(); }
-            }
-        }
         $this->log('SOURCE_AND_CONNECTION',$facts);
         return $facts;
     }

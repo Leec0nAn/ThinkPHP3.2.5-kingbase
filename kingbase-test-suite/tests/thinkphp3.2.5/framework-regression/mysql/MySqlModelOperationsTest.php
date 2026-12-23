@@ -83,12 +83,12 @@ class MySqlModelOperationsTest extends \KingbaseTestSuite\Support\ThinkPHP32Test
         $rows=$this->stored(null,'id IN (4,5)'); $this->assertSame(array(4,5),$this->coreIds($rows));
         $this->assertSame('batch-b',$rows[1]['name']);
         $this->log('BATCH_ADD_RETURN',array('api'=>'Model::addAll','value'=>$returned,'php_type'=>gettype($returned),'sql'=>$m->getLastSql(),
-            'expected_native'=>2,'note'=>'原TP addAll会优先返回lastInsertId；真实返回差异保留为失败，不用存值成功覆盖。'));
-        $this->assertSame(2,$returned,'对标原生普通主键批量新增返回影响行数2；不能把历史/显式编号当影响行数。');
+            'expected'=>2,'note'=>'原TP addAll会优先返回lastInsertId；真实返回差异保留为失败，不用存值成功覆盖。'));
+        $this->assertSame(2,$returned,'普通主键批量新增返回影响行数2；不能把历史/显式编号当影响行数。');
     }
     public function testValue()
     {
-        // 原模型getField读取标量，不宣称支持ThinkORM的valueWithAttr。
+        // 使用模型 getField() 读取标量。
         $this->assertSame('alice',$this->fixtureModel()->where(array('id'=>1))->getField('name'));
         $this->assertSame(40,(int)$this->fixtureModel()->where(array('id'=>3))->getField('age'));
     }

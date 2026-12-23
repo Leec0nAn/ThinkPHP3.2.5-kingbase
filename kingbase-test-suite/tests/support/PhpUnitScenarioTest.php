@@ -50,8 +50,6 @@ final class PhpUnitScenarioTest extends \PHPUnit\Framework\TestCase
             }
         } catch (\Exception $error) {
             $this->stopScenario($error);
-        } catch (\Throwable $error) {
-            $this->stopScenario($error);
         }
     }
 
@@ -68,8 +66,6 @@ final class PhpUnitScenarioTest extends \PHPUnit\Framework\TestCase
                 throw new \RuntimeException('测试方法执行完毕但未进行检查');
             }
         } catch (\Exception $error) {
-            $this->stopScenario($error);
-        } catch (\Throwable $error) {
             $this->stopScenario($error);
         }
         if ($this->report['limitations']) {
@@ -90,14 +86,10 @@ final class PhpUnitScenarioTest extends \PHPUnit\Framework\TestCase
             $this->recordFinalEvidence();
         } catch (\Exception $error) {
             $this->recordObserverError($error);
-        } catch (\Throwable $error) {
-            $this->recordObserverError($error);
         }
         try {
             $this->fixtureHook('tearDown');
         } catch (\Exception $error) {
-            $this->recordTeardownError($error);
-        } catch (\Throwable $error) {
             $this->recordTeardownError($error);
         }
         $this->report['assertions'] = $this->scenario->assertions();
@@ -110,8 +102,6 @@ final class PhpUnitScenarioTest extends \PHPUnit\Framework\TestCase
                 $this->recordCleanupErrors($errors);
             }
         } catch (\Exception $error) {
-            $this->recordCleanupErrors(array($error->getMessage()));
-        } catch (\Throwable $error) {
             $this->recordCleanupErrors(array($error->getMessage()));
         }
         if ($this->report['status'] !== $statusBeforeCleanup) {
@@ -134,8 +124,6 @@ final class PhpUnitScenarioTest extends \PHPUnit\Framework\TestCase
             try {
                 $this->scenario->modeFinalEvidence();
             } catch (\Exception $error) {
-                $this->recordObserverError($error);
-            } catch (\Throwable $error) {
                 $this->recordObserverError($error);
             }
         }

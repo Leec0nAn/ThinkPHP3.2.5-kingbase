@@ -3,3 +3,4 @@
 /tests/results/
 /.phpunit.result.cache
 *.log
+/kingbase-driver/

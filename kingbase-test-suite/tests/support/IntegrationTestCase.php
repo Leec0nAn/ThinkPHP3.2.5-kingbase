@@ -9,48 +9,31 @@ abstract class IntegrationTestCase
 {
     private $frameworkName;
     private $modeName;
-    private $backendName;
     private $keep;
     private $testContext;
     private $assertionCount = 0;
     private $limitations = array();
     private $acceptanceSelection = array();
     private $acceptanceVariantUsed = false;
-    private $acceptanceFixturesRun = array();
 
     public function __construct($framework,$mode,$backend,$keep=false)
     {
-        $this->frameworkName=$framework; $this->modeName=$mode; $this->backendName=$backend; $this->keep=$keep;
+        if ($backend !== 'kingbase') throw new \InvalidArgumentException('Only Kingbase test targets are supported');
+        $this->frameworkName=$framework; $this->modeName=$mode; $this->keep=$keep;
     }
     public function framework() { return $this->frameworkName; }
     public function mode() { return $this->modeName; }
-    public function backend() { return $this->backendName; }
+    public function backend() { return 'kingbase'; }
     public function setAcceptanceSelection(array $selection)
     {
-        if (!$selection || array_diff(array_keys($selection), array('variant','fixtures'))) {
+        if (array_keys($selection) !== array('variant')) {
             throw new \InvalidArgumentException('Invalid acceptance selection');
         }
-        if (array_key_exists('variant',$selection) && !$this->validAcceptanceName($selection['variant'])) {
+        if (!$this->validAcceptanceName($selection['variant'])) {
             throw new \InvalidArgumentException('Invalid acceptance variant');
-        }
-        if (array_key_exists('fixtures',$selection)) {
-            $fixtures=$selection['fixtures'];
-            if (!is_array($fixtures) || count($fixtures)!==2 || !isset($fixtures['set'],$fixtures['ids'])
-                || !in_array($fixtures['set'],array('basics','review'),true) || !is_array($fixtures['ids'])
-                || !$fixtures['ids'] || $fixtures['ids']!==array_values($fixtures['ids'])) {
-                throw new \InvalidArgumentException('Invalid routine fixture selection');
-            }
-            $seen=array();
-            foreach ($fixtures['ids'] as $id) {
-                if (!$this->validAcceptanceName($id) || isset($seen[$id])) {
-                    throw new \InvalidArgumentException('Invalid or duplicate routine fixture selection');
-                }
-                $seen[$id]=true;
-            }
         }
         $this->acceptanceSelection=$selection;
         $this->acceptanceVariantUsed=false;
-        $this->acceptanceFixturesRun=array();
     }
     private function validAcceptanceName($name)
     {
@@ -62,20 +45,10 @@ abstract class IntegrationTestCase
         $this->acceptanceVariantUsed=true;
         return true;
     }
-    private function acceptsRoutineFixture($set,$id)
-    {
-        if (!isset($this->acceptanceSelection['fixtures'])) return true;
-        $fixtures=$this->acceptanceSelection['fixtures'];
-        return $fixtures['set']===$set && in_array($id,$fixtures['ids'],true);
-    }
     public function verifyAcceptanceSelection()
     {
         if (isset($this->acceptanceSelection['variant']) && !$this->acceptanceVariantUsed) {
             throw new AssertionException('Requested acceptance variant was not exercised');
-        }
-        if (isset($this->acceptanceSelection['fixtures'])) {
-            $missing=array_diff($this->acceptanceSelection['fixtures']['ids'],array_keys($this->acceptanceFixturesRun));
-            if ($missing) throw new AssertionException('Requested routine fixtures did not complete: '.implode(', ',$missing));
         }
     }
     public function context()
@@ -85,7 +58,7 @@ abstract class IntegrationTestCase
     }
     private function newFixtureContext()
     {
-        return new Context($this->frameworkName, $this->modeName, $this->backendName, array(), $this->keep);
+        return new Context($this->frameworkName, $this->modeName, $this->backend(), array(), $this->keep);
     }
     public function log($tag,$value) { Bootstrap::log($tag,$value); }
     public function notApplicable($reason) { throw new NotApplicableException($reason); }
@@ -119,7 +92,6 @@ abstract class IntegrationTestCase
     {
         try { call_user_func($operation); }
         catch (\Exception $e) { $this->assertTrue($e instanceof $class,$message ?: 'Unexpected exception '.get_class($e)); return $e; }
-        catch (\Throwable $e) { $this->assertTrue($e instanceof $class,$message ?: 'Unexpected exception '.get_class($e)); return $e; }
         $this->assertTrue(false,$message ?: 'Expected exception '.$class);
     }
     private function comparable($value)
@@ -165,7 +137,6 @@ abstract class IntegrationTestCase
     {
         $original=$this->testContext; $failures=array();
         foreach ($ids as $id) {
-            if (!$this->acceptsRoutineFixture($set,$id)) continue;
             // Provider rows are isolated even when an earlier row fails.
             $this->testContext=$this->newFixtureContext();
             $environment=null;
@@ -173,7 +144,6 @@ abstract class IntegrationTestCase
             catch (NotApplicableException $e) { $this->log('SUBCASE_NOT_APPLICABLE',array('id'=>$id,'reason'=>$e->getMessage())); }
             catch (EnvironmentException $e) { $environment=$e; $this->log('SUBCASE_BLOCKED',array('id'=>$id,'reason'=>$e->getMessage())); }
             catch (\Exception $e) { $failures[]=array('id'=>$id,'class'=>get_class($e),'message'=>$e->getMessage()); $this->log('SUBCASE_FAIL',end($failures)); }
-            catch (\Throwable $e) { $failures[]=array('id'=>$id,'class'=>get_class($e),'message'=>$e->getMessage()); $this->log('SUBCASE_FAIL',end($failures)); }
             try {
                 $errors=$this->testContext->cleanup();
                 if ($errors) $failures[]=array('id'=>$id,'cleanup_errors'=>$errors);
@@ -193,25 +163,18 @@ abstract class IntegrationTestCase
     public function runRoutineCase($set,$id)
     {
         if (!in_array($set,array('basics','review'),true)) throw new \InvalidArgumentException('Unknown routine fixture set');
-        if (!$this->acceptsRoutineFixture($set,$id)) return;
         $root=Bootstrap::root(); $mode=$this->modeName;
         $file=$root.'/fixtures/'.($set==='basics' ? 'routines' : 'routine-review').'/'.$mode.'.php';
         require_once $file;
         $factory=($set==='basics' ? 'routine_cases_' : 'review_cases_').$mode;
         $prefix='RP'.strtoupper(substr(md5(uniqid('',true)),0,10));
         $selected=null;
-        foreach (call_user_func($factory,$this->backendName,$prefix) as $candidate) if ($candidate['id']===$id) $selected=$candidate;
+        foreach (call_user_func($factory,$prefix) as $candidate) if ($candidate['id']===$id) $selected=$candidate;
         if (!$selected) throw new \InvalidArgumentException('Unknown fixture '.$mode.'/'.$set.'/'.$id);
         $this->log('ROUTINE_CASE',array('set'=>$set,'id'=>$id,'description'=>$selected['description']));
-        if (!empty($selected['boundary'])) {
-            $this->recordLimitation('Database syntax boundary',array('fixture'=>$id,'reason'=>isset($selected['reason']) ? $selected['reason'] : 'Unsupported original form'));
-            $this->assertTrue(true,'Boundary fixture explicitly declared'); return;
-        }
-        $short=$this->frameworkName==='thinkorm4' ? 'orm' : 'tp32';
-        if (isset($selected['frameworks']) && !in_array($short,$selected['frameworks'],true)) $this->notApplicable('Original framework does not expose this fixture interface');
-        if ($short==='tp32') foreach ($selected['steps'] as $step) {
-            if ($step['api']==='out_bind' || (in_array($step['api'],array('execute','query'),true) && !empty($step['bind']))) {
-                $this->notApplicable('ThinkPHP 3.2.5 raw interfaces do not expose binding arrays or PHP OUT write-back');
+        foreach ($selected['steps'] as $step) {
+            if (!in_array($step['api'],array('execute','query'),true) || !empty($step['bind'])) {
+                $this->notApplicable('Stored-object fixtures require ThinkPHP 3.2.5 query() or execute() without binding arrays');
             }
         }
         $c=$this->context();
@@ -236,21 +199,9 @@ abstract class IntegrationTestCase
         }
         $delayedFailures=array(); $channelChecks=array();
         foreach ($selected['steps'] as $step) {
-            $expectedError=!empty($step['expected_error']); $caught=false; $statement=null;
+            $expectedError=!empty($step['expected_error']); $caught=false;
             try {
-                if ($step['api']==='out_bind') {
-                    $vars=isset($step['bind']) ? $step['bind'] : array(); $outputs=array(); $bind=array();
-                    foreach ($vars as $name=>&$value) $bind[$name]=array(&$value,is_int($value)?\PDO::PARAM_INT:($value===null?\PDO::PARAM_NULL:\PDO::PARAM_STR));
-                    unset($value);
-                    foreach ($step['out_spec'] as $name=>$spec) {
-                        $outputs[$name]=$spec['value'];
-                        $bind[$name]=array(&$outputs[$name],($spec['type']==='int'?\PDO::PARAM_INT:\PDO::PARAM_STR)|\PDO::PARAM_INPUT_OUTPUT,$spec['length']);
-                    }
-                    $statement=$c->connection()->getPDOStatement($step['sql'],$bind,true,true);
-                    if ($mode==='sqlserver') $statement->closeCursor();
-                    $this->log('PHP_OUTPUTS',$outputs);
-                    $this->assertSame($this->comparable($step['expected_out']),$this->comparable($outputs),'PHP output variable values');
-                } elseif ($step['api']==='query') {
+                if ($step['api']==='query') {
                     $rows=$c->query($step['sql'],isset($step['bind'])?$step['bind']:array());
                     if (isset($step['expected_rows'])) $this->assertSame($this->comparable($step['expected_rows']),$this->comparable($this->numericRows($rows)),'Query values');
                     if (array_key_exists('expected_decimal_scalar',$step)) $this->assertExactDecimalScalar($step['expected_decimal_scalar'],$rows);
@@ -269,7 +220,6 @@ abstract class IntegrationTestCase
             }
             $this->log('PDO_DIAGNOSTIC',$c->rawPDO()->errorInfo());
             $channelChecks[]=array($expectedError,$caught,$expectedError?'Required execution error was reported':'Call must not report an execution error');
-            if ($statement instanceof \PDOStatement) $statement->closeCursor();
             $c->releaseStatement();
         }
         foreach (array('verify_sql','observe_sql') as $key) if (isset($selected[$key])) {
@@ -280,14 +230,11 @@ abstract class IntegrationTestCase
         // Observe actual database state before failing a swallowed-error assertion.
         foreach ($channelChecks as $check) $this->assertSame($check[0],$check[1],$check[2]);
         if ($delayedFailures) throw $delayedFailures[0];
-        if (isset($this->acceptanceSelection['fixtures'])) $this->acceptanceFixturesRun[$id]=true;
     }
     private function fixtureObjectExists($c,$object)
     {
         $name=$c->observerPDO()->quote($object['name']); $kind=$object['kind'];
-        if ($this->backendName==='native' && $this->modeName==='oracle') $sql='SELECT COUNT(*) FROM user_objects WHERE object_name='.$name.' AND object_type='.$c->observerPDO()->quote($kind);
-        elseif ($kind==='TABLE') $sql='SELECT COUNT(*) FROM information_schema.tables WHERE lower(table_name)=lower('.$name.')';
-        elseif ($this->backendName==='native' && $this->modeName==='sqlserver') $sql="SELECT COUNT(*) FROM sys.objects WHERE name=".$name." AND type IN ('P','FN','IF','TF')";
+        if ($kind==='TABLE') $sql='SELECT COUNT(*) FROM information_schema.tables WHERE lower(table_name)=lower('.$name.')';
         else $sql='SELECT COUNT(*) FROM information_schema.routines WHERE lower(routine_name)=lower('.$name.')';
         return (int)$c->observerPDO()->query($sql)->fetchColumn()>0;
     }

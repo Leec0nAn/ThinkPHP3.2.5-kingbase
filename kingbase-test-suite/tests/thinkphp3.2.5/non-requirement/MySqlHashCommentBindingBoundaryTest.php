@@ -26,16 +26,6 @@ class MySqlHashCommentBindingBoundaryTest extends ParameterBindingBoundaryFixtur
                 array('diagnostic' => $error->getMessage()));
             return;
         }
-        if ($rows === false && $this->context()->backend() === 'native') {
-            // 原框架可能仅返回 false，框架诊断未必保留 SQLSTATE。单独用同种原生
-            // PDO 验证错误来源；裸 PDO 的结果不替代上面的模型执行结果。
-            $diagnostic = $this->observeNativeHashCommentRejection($comment);
-            if ($diagnostic !== null) {
-                $this->recordLimitation('原模型返回 false；原生 PDO 同语句报告 MySQL 井号注释绑定限制',
-                    array('framework_error' => $this->lastBindingError, 'pdo_diagnostic' => $diagnostic));
-                return;
-            }
-        }
         $this->assertOnlyFirstRow($rows);
     }
 }

@@ -22,7 +22,6 @@ class SqlServerPaginationAdapterTest extends \KingbaseTestSuite\Support\ThinkPHP
         $query = $context->tableQuery($table);
         if ($ordered) $query->order('id asc');
         $rows = $query->page(2, 2)->select();
-        if (is_object($rows) && method_exists($rows, 'toArray')) $rows = $rows->toArray();
         $this->log('pagination_sql', array('ordered' => $ordered, 'sql' => $context->getLastSql(), 'rows' => $rows));
         return $rows;
     }

@@ -28,7 +28,7 @@ class MySqlModelEventTest extends \KingbaseTestSuite\Support\ThinkPHP32TestCase
     }
     public function testWriteEvents()
     {
-        // ThinkPHP提供before_write，没有ThinkORM的after_write事件。
+        // 验证 ThinkPHP 的 before_write 事件。
         $m=$this->fixtureModel(); $m->add(array('id'=>4,'name'=>'event-write'));
         $this->assertSame('before_write',$m->events[0]);
         $m->clearEvents(); $m->where(array('id'=>4))->save(array('name'=>'event-write-updated'));

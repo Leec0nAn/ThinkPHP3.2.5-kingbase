@@ -1,6 +1,9 @@
 /config/local.json
 /config/private/
 /results/
+/vendor/
+/composer.lock
+/.phpunit.result.cache
 # 仅保留 Composer 和 PHPUnit 的安装目录，不跟踪运行时文件。
 /runtime/*
 !/runtime/installed/
@@ -13,3 +16,7 @@
 !/runtime/installed/phpunit/.gitkeep
 /baselines/
 /.env
+/.vscode/
+/.idea/
+*.code-workspace
+*.iml

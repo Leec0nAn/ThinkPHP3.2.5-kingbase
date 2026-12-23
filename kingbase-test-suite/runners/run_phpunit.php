@@ -1,31 +1,28 @@
 <?php
 /**
  * 正式用例入口：只筛选、逐方法启动 PHPUnit 子进程、汇总结果。
- * 命令本身兼容 PHP 5.6；实际用例始终使用所选框架的 PHP 运行时。
+ * ThinkPHP 3.2.5 用例始终使用 PHP 5.6 运行时。
  */
 require_once dirname(__DIR__) . '/tests/support/bootstrap.php';
 
 use KingbaseTestSuite\Support\Bootstrap;
-use KingbaseTestSuite\Support\OfficialPhpunitOutcome;
 use KingbaseTestSuite\Support\TestLayout;
 
 function suiteUsage()
 {
-    echo "用法：php runners/run_phpunit.php --run\n";
-    echo "  --framework thinkphp3.2.5|thinkorm4 --mode mysql|oracle|sqlserver\n";
+    echo "用法：runners/php56 runners/run_phpunit.php --run\n";
+    echo "  --framework thinkphp3.2.5 --mode mysql|oracle|sqlserver\n";
     echo "  [--group all|core|supplemental|adapter-points|framework-regression|non-requirement|stored-programs|core-modes-reference]\n";
-    echo "  [--class 类名] [--method 方法名] [--case 用例编号] [--backend kingbase|native]\n";
+    echo "  [--class 类名] [--method 方法名] [--case 用例编号]\n";
     echo "  --delivery：只执行金仓三种兼容模式的验收用例和子场景。\n";
     echo "  [--timeout 秒数] [--keep-objects]\n";
-    echo "  ThinkORM MySQL 原样核心：--isolated-database ksuite_名称 [--create-database]\n";
-    echo "  ThinkORM MySQL CacheTest：--offline（不访问数据库）\n";
 }
 
 function suiteOptions(array $arguments)
 {
-    $flags = array('run', 'help', 'create-database', 'offline', 'keep-objects', 'delivery');
-    $values = array('framework', 'mode', 'group', 'class', 'method', 'case', 'backend',
-        'isolated-database', 'timeout');
+    $flags = array('run', 'help', 'keep-objects', 'delivery');
+    $values = array('framework', 'mode', 'group', 'class', 'method', 'case',
+        'timeout');
     $options = array();
     for ($i = 1, $n = count($arguments); $i < $n; ++$i) {
         $argument = $arguments[$i];
@@ -53,7 +50,7 @@ function suiteOptions(array $arguments)
             throw new InvalidArgumentException('无法识别参数：--' . $name);
         }
     }
-    return $options + array('group' => 'all', 'backend' => 'kingbase', 'timeout' => '120');
+    return $options + array('group' => 'all', 'timeout' => '120');
 }
 
 function suiteJson($path)
@@ -64,16 +61,22 @@ function suiteJson($path)
     return $result;
 }
 
-function suiteRows($root, array $modes, array $frameworks)
+function suiteRows($root, array $modes)
 {
     $registry = suiteJson($root . '/tests/cases.json');
     $reference = suiteJson($root . '/tests/manifests/core-modes.json');
-    if ($registry['schema_version'] !== 2 || $reference['schema_version'] !== 1) {
+    if (!isset($registry['schema_version'], $registry['tests'], $reference['schema_version'], $reference['rows'])
+        || $registry['schema_version'] !== 2 || $reference['schema_version'] !== 1
+        || !is_array($registry['tests']) || !is_array($reference['rows'])) {
         throw new RuntimeException('用例清单版本不匹配');
     }
     $rows = $registry['tests'];
     foreach ($reference['rows'] as $row) {
-        $row['frameworks'] = array($frameworks[$row['framework']]);
+        if (!isset($row['framework'], $row['mode'], $row['class']) || $row['framework'] !== 'thinkphp3.2.5'
+            || !isset($modes[$row['mode']])) {
+            throw new RuntimeException('核心用例清单包含非 ThinkPHP 3.2.5 金仓用例');
+        }
+        $row['frameworks'] = array('ThinkPHP 3.2.5');
         $row['modes'] = array($modes[$row['mode']]);
         $row['klass'] = $row['class'];
         unset($row['class']);
@@ -81,6 +84,16 @@ function suiteRows($root, array $modes, array $frameworks)
         $row['kind'] = 'core';
         $row['execution'] = 'integration';
         $rows[] = $row;
+    }
+    $seen = array();
+    foreach ($rows as $row) {
+        if (!isset($row['id'], $row['framework'], $row['file'], $row['klass'], $row['method'], $row['modes'], $row['execution'])
+            || !is_string($row['id']) || $row['id'] === '' || isset($seen[$row['id']])
+            || $row['framework'] !== 'thinkphp3.2.5' || $row['execution'] !== 'integration'
+            || !is_array($row['modes']) || !$row['modes'] || array_diff($row['modes'], $modes)) {
+            throw new RuntimeException('用例清单存在重复编号或非 ThinkPHP 3.2.5 金仓用例');
+        }
+        $seen[$row['id']] = true;
     }
     return $rows;
 }
@@ -102,8 +115,6 @@ function suiteMatches(array $row, array $options, array $modes)
     }
     if (isset($options['method']) && $options['method'] !== $row['method']
         && (!isset($row['previous_method']) || $options['method'] !== $row['previous_method'])) return false;
-    if (isset($options['offline']) && ($row['execution'] !== 'phpunit_source'
-        || basename($row['file']) !== 'CacheTest.php')) return false;
     switch ($options['group']) {
         case 'all': return true;
         case 'core': return $row['kind'] === 'core';
@@ -114,64 +125,6 @@ function suiteMatches(array $row, array $options, array $modes)
             return $options['group'] === (isset($row['package_role']) ? $row['package_role'] : $row['group']);
         default: return $options['group'] === $row['group'];
     }
-}
-
-function suiteDeliveryRows($root, array $rows)
-{
-    $scope = suiteJson($root . '/tests/manifests/delivery-scope.json');
-    if ($scope['schema_version'] !== 1 || !is_array($scope['official_core'])) {
-        throw new RuntimeException('交付范围清单格式不正确');
-    }
-    $excluded = array();
-    foreach ($scope['official_core'] as $id => $methods) {
-        foreach ($methods as $method) {
-            $key = $id . '::' . $method . '@thinkorm4';
-            if (isset($excluded[$key])) throw new RuntimeException('交付排除项重复：' . $key);
-            $excluded[$key] = true;
-        }
-    }
-    $replacements = isset($scope['official_core_replacements']) ? $scope['official_core_replacements'] : array();
-    if (!is_array($replacements)) throw new RuntimeException('交付替代用例清单格式不正确');
-    $byId = array();
-    foreach ($rows as $row) {
-        $byId[$row['id']] = $row;
-    }
-    $used = array();
-    foreach ($replacements as $officialId => $deliveryId) {
-        if (!is_string($deliveryId) || !isset($byId[$officialId], $byId[$deliveryId])
-            || isset($excluded[$officialId]) || isset($excluded[$deliveryId]) || isset($used[$deliveryId])) {
-            throw new RuntimeException('交付替代用例配置无效：' . $officialId);
-        }
-        $official = $byId[$officialId];
-        $replacement = $byId[$deliveryId];
-        if ($official['framework'] !== 'thinkorm4' || $official['execution'] !== 'phpunit_source'
-            || $replacement['group'] !== 'framework-regression' || $replacement['execution'] !== 'integration'
-            || $replacement['framework'] !== $official['framework'] || $replacement['modes'] !== $official['modes']) {
-            throw new RuntimeException('交付替代用例的框架、模式或类别不匹配：' . $officialId);
-        }
-        $used[$deliveryId] = true;
-    }
-    $delivery = array();
-    foreach ($rows as $row) {
-        if (isset($excluded[$row['id']])) {
-            if ($row['execution'] !== 'phpunit_source' || $row['framework'] !== 'thinkorm4') {
-                throw new RuntimeException('交付排除项不是指定的官方原样用例：' . $row['id']);
-            }
-            unset($excluded[$row['id']]);
-        } elseif (isset($replacements[$row['id']])) {
-            $replacement = $byId[$replacements[$row['id']]];
-            $replacement['replaces_official'] = $row['id'];
-            $replacement['group'] = $row['group'];
-            $replacement['kind'] = $row['kind'];
-            $delivery[] = $replacement;
-        } elseif (isset($used[$row['id']])) {
-            continue;
-        } elseif (array_intersect($row['modes'], array('MySQL', 'Oracle', 'SQL Server'))) {
-            $delivery[] = $row;
-        }
-    }
-    if ($excluded) throw new RuntimeException('交付排除项与运行清单不一致：' . implode(', ', array_keys($excluded)));
-    return $delivery;
 }
 
 function suiteAcceptanceRows($root, array $rows, array $modes)
@@ -188,25 +141,27 @@ function suiteAcceptanceRows($root, array $rows, array $modes)
     foreach ($rules as $key => $entries) {
         list($framework, $mode) = explode('/', $key, 2);
         foreach ($entries as $id => $rule) {
-            $actions = array_intersect_key($rule, array_flip(array('exclude', 'replace', 'fixtures', 'variant')));
-            if (count($actions) !== 1 || empty($rule['reason']) || !isset($modes[$mode], $byId[$id])
+            $actions = array_diff_key($rule, array('reason' => true));
+            if (count($actions) !== 1 || array_diff_key($actions, array('exclude' => true, 'replace' => true, 'variant' => true))
+                || empty($rule['reason']) || !isset($modes[$mode], $byId[$id])
                 || $byId[$id]['framework'] !== $framework
                 || !in_array($modes[$mode], $byId[$id]['modes'], true)) {
                 throw new RuntimeException('验收范围规则与用例清单不一致：' . $key . '/' . $id);
             }
-            if (isset($rule['replace'])) {
+            if (array_key_exists('replace', $actions)) {
                 $target = $rule['replace'];
-                if ($id === $target || isset($targets[$target]) || !isset($byId[$target])
+                if (!is_string($target) || $id === $target || isset($targets[$target]) || !isset($byId[$target])
                     || $byId[$target]['framework'] !== $framework
                     || $byId[$target]['modes'] !== array($modes[$mode])
                     || $byId[$target]['execution'] !== 'integration' || isset($entries[$target])) {
                     throw new RuntimeException('验收替代用例不匹配：' . $key . '/' . $id);
                 }
                 $targets[$target] = true;
-            } elseif (isset($rule['exclude']) && $rule['exclude'] !== true) {
-                throw new RuntimeException('验收排除值必须为 true：' . $id);
-            } elseif (!isset($rule['exclude']) && $byId[$id]['execution'] !== 'integration') {
-                throw new RuntimeException('只可收窄独立测试子场景：' . $id);
+            } elseif (array_key_exists('exclude', $actions)) {
+                if ($rule['exclude'] !== true) throw new RuntimeException('验收排除值必须为 true：' . $id);
+            } elseif (!is_string($rule['variant']) || preg_match('/\A[a-z0-9][a-z0-9-]*\z/', $rule['variant']) !== 1
+                || $byId[$id]['execution'] !== 'integration') {
+                throw new RuntimeException('验收子场景不匹配：' . $id);
             }
         }
     }
@@ -216,7 +171,7 @@ function suiteAcceptanceRows($root, array $rows, array $modes)
         $untouched = array();
         foreach ($row['modes'] as $display) {
             $mode = array_search($display, $modes, true);
-            if ($mode === false || $mode === 'pg') continue;
+            if ($mode === false) throw new RuntimeException('验收范围包含未知兼容模式：' . $display);
             $key = $row['framework'] . '/' . $mode;
             if (!isset($rules[$key][$row['id']])) {
                 $untouched[] = $display;
@@ -231,7 +186,7 @@ function suiteAcceptanceRows($root, array $rows, array $modes)
                 $selected['kind'] = $row['kind'];
                 $selected['replaces_official'] = $row['id'];
             } else {
-                $selected['acceptance_selection'] = array_diff_key($rule, array('reason' => true));
+                $selected['acceptance_selection'] = array('variant' => $rule['variant']);
             }
             $selected['modes'] = array($display);
             $accepted[] = $selected;
@@ -271,89 +226,34 @@ function suiteRun($root, array $rows, array $options)
     echo '[REPORT] ', $directory, PHP_EOL;
     $framework = $options['framework'];
     $mode = $options['mode'];
-    $backend = $options['backend'];
-    $runtime = $root . '/runners/' . ($framework === 'thinkphp3.2.5' ? 'php56' : 'php80');
-    $policy = $framework === 'thinkorm4'
-        ? suiteJson($root . '/tests/support/thinkorm4/core/applicability.json') : array();
+    $runtime = $root . '/runners/php56';
     $tests = $counts = array();
-    $created = false;
-    $createFailed = false;
     $passed = true;
     foreach ($rows as $i => $row) {
         $item = $row;
-        $file = realpath(TestLayout::resolve($row['file']));
+        $file = TestLayout::resolve($row['file']);
         $prefix = str_pad($i + 1, 3, '0', STR_PAD_LEFT) . '-' . preg_replace('/[^A-Za-z0-9_.-]/', '_', $row['id']);
         $log = $directory . '/' . $prefix . '.log';
         $report = $directory . '/' . $prefix . '.json';
-        $official = $row['execution'] === 'phpunit_source';
-        $restriction = $official && $backend === 'kingbase'
-            && isset($policy['kingbase_not_applicable'][basename($row['file'])])
-                ? $policy['kingbase_not_applicable'][basename($row['file'])] : null;
         if ($file === false || strpos($file, $root . '/tests/' . $framework . '/') !== 0) {
             $item['status'] = 'PROCESS_ERROR';
             $item['reason'] = '用例文件缺失或位于框架用例目录之外';
-        } elseif ($restriction && in_array($row['method'], $restriction['methods'], true)) {
-            $item['status'] = 'NOT_APPLICABLE';
-            $item['reason'] = $restriction['reason'];
-        } elseif ($official && !isset($options['isolated-database']) && !isset($options['offline'])) {
-            $item['status'] = 'BLOCKED';
-            $item['reason'] = '原样核心使用固定表名，必须指定 ksuite_* 隔离库';
-        } elseif ($official && $createFailed) {
-            $item['status'] = 'BLOCKED';
-            $item['reason'] = '隔离库未确认由本轮创建，停止原样核心用例';
         } else {
-            $command = array('/bin/bash', $runtime);
-            if ($official) {
-                // 引导异常也要进日志并区分环境阻塞；异常栈不含参数，日志另做脱敏。
-                $command = array_merge($command, array('-d', 'log_errors=1', '-d', 'error_log=/dev/stderr',
-                    '-d', 'zend.exception_ignore_args=1'));
+            $command = array('/bin/bash', $runtime, $root . '/tests/support/run_case.php',
+                '--file=' . $file, '--method=' . $row['method'], '--mode=' . $mode,
+                '--class=' . $row['klass'], '--framework=' . $framework,
+                '--report=' . $report);
+            if (isset($row['acceptance_selection'])) {
+                $command[] = '--acceptance-selection=' . json_encode($row['acceptance_selection']);
             }
-            $command = array_merge($command, array($root . '/tests/support/'
-                . ($official ? 'run_core.php' : 'run_case.php'), '--file=' . $file,
-                '--method=' . $row['method'], '--mode=' . $mode, '--backend=' . $backend));
-            $createNow = false;
-            if ($official) {
-                if (isset($options['offline'])) {
-                    $command[] = '--offline';
-                } else {
-                    $command[] = '--isolated-database=' . $options['isolated-database'];
-                    $createNow = isset($options['create-database']) && !$created;
-                    if ($createNow) $command[] = '--create-database';
-                }
-            } else {
-                $command[] = '--class=' . $row['klass'];
-                $command[] = '--framework=' . $framework;
-                $command[] = '--report=' . $report;
-                if (isset($row['acceptance_selection'])) {
-                    $command[] = '--acceptance-selection=' . json_encode($row['acceptance_selection']);
-                }
-                if ($framework === 'thinkorm4' && $mode === 'oracle' && $backend === 'kingbase'
-                    && $row['group'] === 'core-modes-reference') {
-                    // 大写业务用例要求 PDO 返回大写字段；其余用例按对象的实际列名返回。
-                    $command[] = '--oracle-pdo-case=' . (isset($row['oracle_pdo_case']) ? $row['oracle_pdo_case'] : 'natural');
-                }
-                if (isset($options['keep-objects'])) $command[] = '--keep-objects';
-            }
+            if (isset($options['keep-objects'])) $command[] = '--keep-objects';
             echo '[RUN] ', $row['id'], ' ', basename($file), '::', $row['method'], PHP_EOL;
             list($code, $output) = suiteProcess($command, $log, $root, (int) $options['timeout']);
             $item['exit_code'] = $code;
             $item['log'] = $log;
-            if ($createNow) {
-                $created = strpos($output, '[CREATED_ISOLATION_DATABASE] ') !== false;
-                $createFailed = !$created;
-            }
             if ($code === null || $code === 124 || $code === 137) {
                 $item['status'] = 'PROCESS_ERROR';
                 $item['reason'] = $code === null ? '无法启动 PHP 子进程' : 'PHP 子进程超时或被中止';
-            } elseif ($createFailed && $createNow) {
-                $item['status'] = 'BLOCKED';
-                $item['reason'] = '未能创建隔离库；不会回退使用已有库';
-            } elseif ($official) {
-                $item = array_merge($item, OfficialPhpunitOutcome::classify($code, $output, $file, $row['method']));
-                if (preg_match('/^\[PHPUNIT\] \{"version":"([0-9.]+)"\}/m', $output, $match)) {
-                    $item['executor'] = 'PHPUnit';
-                    $item['phpunit_version'] = $match[1];
-                }
             } elseif (is_file($report)) {
                 // 报告缺损只影响当前用例，后续用例仍要运行并汇总。
                 try {
@@ -408,54 +308,28 @@ function suiteMain(array $argv)
     if (!isset($options['run'])) {
         throw new InvalidArgumentException('请指定 --run 运行用例');
     }
-    $modes = array('mysql' => 'MySQL', 'oracle' => 'Oracle', 'sqlserver' => 'SQL Server', 'pg' => 'PostgreSQL');
-    $frameworks = array('thinkphp3.2.5' => 'ThinkPHP 3.2.5', 'thinkorm4' => 'ThinkORM 4');
-    foreach (array('framework' => array_keys($frameworks), 'mode' => array_keys($modes),
-        'group' => array('all', 'core', 'supplemental', 'adapter-points', 'framework-regression', 'non-requirement', 'stored-programs', 'core-modes-reference'),
-        'backend' => array('kingbase', 'native')) as $key => $valid) {
+    $modes = array('mysql' => 'MySQL', 'oracle' => 'Oracle', 'sqlserver' => 'SQL Server');
+    foreach (array('framework' => array('thinkphp3.2.5'), 'mode' => array_keys($modes),
+        'group' => array('all', 'core', 'supplemental', 'adapter-points', 'framework-regression', 'non-requirement', 'stored-programs', 'core-modes-reference')) as $key => $valid) {
         if (isset($options[$key]) && !in_array($options[$key], $valid, true)) {
             throw new InvalidArgumentException('无效参数值：--' . $key);
         }
     }
-    if (isset($options['framework']) && $options['framework'] !== 'thinkphp3.2.5') {
-        throw new InvalidArgumentException('本测试分支只包含 ThinkPHP 3.2.5 用例');
-    }
-    if (isset($options['run']) && (!isset($options['framework']) || !isset($options['mode']))) {
+    if (!isset($options['framework']) || !isset($options['mode'])) {
         throw new InvalidArgumentException('运行用例必须指定 --framework 和 --mode');
-    }
-    if (isset($options['mode']) && $options['mode'] === 'pg' && $options['backend'] !== 'kingbase') {
-        throw new InvalidArgumentException('PG 拒绝用例的目标只能是金仓');
-    }
-    if (isset($options['delivery']) && ($options['backend'] !== 'kingbase'
-        || (isset($options['mode']) && $options['mode'] === 'pg'))) {
-        throw new InvalidArgumentException('--delivery 只接受金仓 MySQL、Oracle、SQL Server');
     }
     if (!preg_match('/^[1-9][0-9]{0,5}$/D', $options['timeout'])) {
         throw new InvalidArgumentException('--timeout 必须是正整数（秒）');
     }
-    if (isset($options['isolated-database'])
-        && !preg_match('/^ksuite_[A-Za-z0-9_]{1,48}$/D', $options['isolated-database'])) {
-        throw new InvalidArgumentException('隔离库名称必须使用 ksuite_ 前缀及字母、数字或下划线');
-    }
-    if (isset($options['create-database']) && (!isset($options['isolated-database']) || !isset($options['run']))) {
-        throw new InvalidArgumentException('--create-database 仅能与 --run、--isolated-database 同时使用');
-    }
-    if (isset($options['offline']) && isset($options['isolated-database'])) {
-        throw new InvalidArgumentException('--offline 不接受隔离数据库参数');
-    }
     $root = Bootstrap::root();
-    $rows = suiteRows($root, $modes, $frameworks);
+    $rows = suiteRows($root, $modes);
     if (isset($options['delivery'])) {
-        $rows = suiteAcceptanceRows($root, suiteDeliveryRows($root, $rows), $modes);
+        $rows = suiteAcceptanceRows($root, $rows, $modes);
     }
     $rows = array_values(array_filter($rows, function ($row) use ($options, $modes) {
         return suiteMatches($row, $options, $modes);
     }));
     if (!$rows) throw new InvalidArgumentException('未找到匹配的用例');
-    if (isset($options['create-database'])) {
-        $official = array_filter($rows, function ($row) { return $row['execution'] === 'phpunit_source'; });
-        if (!$official) throw new InvalidArgumentException('当前筛选不包含需要隔离库的原样核心用例');
-    }
     return suiteRun($root, $rows, $options);
 }
 

@@ -17,7 +17,7 @@
     "scripts": {
         "test": [
             "Composer\\Config::disableProcessTimeout",
-            "php kingbase-test-suite/runners/run_delivery_matrix.php"
+            "kingbase-test-suite/runners/php56 kingbase-test-suite/runners/run_delivery_matrix.php"
         ]
     },
     "scripts-descriptions": {
