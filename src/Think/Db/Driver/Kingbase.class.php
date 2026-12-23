@@ -360,6 +360,28 @@ class Kingbase extends Driver
         return str_replace("'", "''", $str);
     }
 
+    /** 普通条件值按 SQL 字面量处理，保留显式绑定、表达式和数组等原有规则。 */
+    protected function parseValue($value)
+    {
+        if (is_string($value)) {
+            if (0 === strpos($value, ':') && array_key_exists($value, $this->bind)) {
+                return $value;
+            }
+            return $this->quoteStringLiteral($value);
+        }
+        return parent::parseValue($value);
+    }
+
+    /** 显式转义含反斜杠的字符串，不依赖会话 standard_conforming_strings。 */
+    private function quoteStringLiteral($value)
+    {
+        $escaped = $this->escapeString($value);
+        if (false !== strpos($value, '\\')) {
+            return "E'" . str_replace('\\', '\\\\', $escaped) . "'";
+        }
+        return "'" . $escaped . "'";
+    }
+
     /**
      * 执行查询，并对齐已确认的 MySQL BLOB 与基础结果类型差异。
      *
@@ -374,7 +396,15 @@ class Kingbase extends Driver
     public function query($str, $fetchSql = false, $master = false)
     {
         try {
-            $result = parent::query($str, $fetchSql, $master);
+            // SQL 预览可能被调用方作为子查询使用，使用同样的安全字面量规则。
+            if ($fetchSql) {
+                $this->initConnect($master);
+                if (!$this->_linkID) {
+                    return false;
+                }
+                return $this->queryStr = $this->interpolateDebugSql($str, $this->bind, true);
+            }
+            $result = parent::query($str, false, $master);
         } finally {
             // SQL 预览、建连或预处理失败均可能未经过原 Driver 的参数清理流程。
             $this->bind = array();
@@ -1379,7 +1409,7 @@ REGEX;
      * @param array  $bind 绑定值
      * @return string
      */
-    private function interpolateDebugSql($sql, $bind)
+    private function interpolateDebugSql($sql, $bind, $quoteScalar = false)
     {
         if (empty($bind)) {
             return $sql;
@@ -1389,14 +1419,17 @@ REGEX;
             if (is_array($value)) {
                 $value = $value[0];
             }
-            if (is_null($value)) {
+            if ($quoteScalar) {
+                // 保持原查询预览中标量带引号的显示习惯。
+                $replace[$key] = $this->quoteStringLiteral((string) $value);
+            } elseif (is_null($value)) {
                 $replace[$key] = 'NULL';
             } elseif (is_bool($value)) {
                 $replace[$key] = $value ? '1' : '0';
             } elseif (is_int($value) || is_float($value)) {
                 $replace[$key] = (string) $value;
             } else {
-                $replace[$key] = "'" . $this->escapeString($value) . "'";
+                $replace[$key] = $this->quoteStringLiteral((string) $value);
             }
         }
         return strtr($sql, $replace);
