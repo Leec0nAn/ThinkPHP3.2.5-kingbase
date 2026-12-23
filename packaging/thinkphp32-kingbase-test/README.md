@@ -8,7 +8,7 @@
 
 ```bash
 bash packaging/thinkphp32-kingbase-test/build.sh \
-  /path/to/thinkphp32-kingbase-test test/kingbase-integration v1.0.3
+  /path/to/thinkphp32-kingbase-test test/kingbase-integration v1.0.4
 ```
 
 第二、三个参数分别指定测试代码和适配包的提交或标签。构建时检查两者的适配源码和 Composer 清单是否一致。输出不包含本机连接配置、驱动或测试结果。
