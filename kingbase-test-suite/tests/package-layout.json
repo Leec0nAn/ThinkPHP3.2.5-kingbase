@@ -630,6 +630,12 @@
       "group": "adapter-points",
       "package_role": "adapter-points"
     },
+    "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest::testStringConditionsPreserveEscapes": {
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "group": "adapter-points",
+      "package_role": "adapter-points"
+    },
     "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest::testDuplicateUpdatePreservesManualBinding": {
       "file": "tests/thinkphp3.2.5/sql-generation-execution/mysql/MySqlDuplicateKeyUpdateTest.php",
       "class": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\MySqlDuplicateKeyUpdateTest",

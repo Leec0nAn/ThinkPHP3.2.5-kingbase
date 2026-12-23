@@ -111,4 +111,79 @@ class StatementSafetyTest extends ThinkPHP32TestCase
         }
         $this->assertSame(array(1 => 'one', 2 => 'two', 3 => 'three'), $this->storedLabels($table));
     }
+
+    public function testStringConditionsPreserveEscapes()
+    {
+        $table = $this->fixture();
+        $context = $this->context();
+        $labels = array(1 => 'one\\back', 2 => "two'quote", 3 => "three\\'both");
+        foreach ($labels as $id => $label) {
+            $this->assertSame(1, (int) $context->tableQuery($table)->where(array('id' => $id))
+                ->save(array('label' => $label)));
+        }
+        $this->assertSame($labels, $this->storedLabels($table));
+
+        $pdo = $context->rawPDO();
+        $context->releaseStatement();
+        $original = $this->stringSetting($pdo);
+        $this->assertTrue(in_array($original, array('on', 'off'), true));
+        try {
+            foreach (array('on', 'off') as $setting) {
+                $context->releaseStatement();
+                $this->assertSame($setting, $this->stringSetting($pdo, $setting));
+                foreach ($labels as $id => $label) {
+                    $rows = $context->tableQuery($table)->where(array('label' => $label))->select();
+                    $this->assertSame(array($id), $this->selectedIds($rows));
+                }
+                $rows = $context->tableQuery($table)->where(array('label' => array('in', array($labels[1], $labels[3]))))
+                    ->order('id ASC')->select();
+                $this->assertSame(array(1, 3), $this->selectedIds($rows));
+                $rows = $context->tableQuery($table)->where(array('label' => array('like', "%two'quo%")))->select();
+                $this->assertSame(array(2), $this->selectedIds($rows));
+
+                // 含反斜杠和引号的未命中值应保持文本，不得改变条件结构。
+                $unmatched = "absent\\' OR 1=1 -- ";
+                $rows = $context->tableQuery($table)->where(array('label' => $unmatched))->select();
+                $this->assertSame(array(), $this->selectedIds($rows));
+                $rows = $context->tableQuery($table)->where(array('label' => array('like', $unmatched)))->select();
+                $this->assertSame(array(), $this->selectedIds($rows));
+
+                $rows = $context->tableQuery($table)->where(array('label' => ':value'))
+                    ->bind(':value', $labels[3])->select();
+                $this->assertSame(array(3), $this->selectedIds($rows));
+                $preview = $context->tableQuery($table)->where(array('label' => ':preview'))
+                    ->bind(':preview', $labels[3])->fetchSql(true)->select();
+                $this->assertTrue(is_string($preview) && strpos($preview, ':preview') === false);
+                $this->assertSame(array(3), $this->selectedIds($context->query($preview)));
+            }
+        } finally {
+            $context->releaseStatement();
+            $this->stringSetting($pdo, $original);
+        }
+        $this->assertSame($original, $this->stringSetting($pdo));
+        $this->assertSame($labels, $this->storedLabels($table));
+    }
+
+    private function stringSetting(\PDO $pdo, $value = null)
+    {
+        if (null !== $value && !in_array($value, array('on', 'off'), true)) {
+            throw new \InvalidArgumentException('Invalid standard_conforming_strings value');
+        }
+        $sql = null === $value ? "SELECT current_setting('standard_conforming_strings')"
+            : "SELECT pg_catalog.set_config('standard_conforming_strings', '$value', false)";
+        $statement = $pdo->query($sql);
+        try {
+            return $statement->fetchColumn();
+        } finally {
+            $statement->closeCursor();
+        }
+    }
+
+    private function selectedIds($rows)
+    {
+        $this->assertTrue(is_array($rows), '查询应成功返回记录列表');
+        return array_map(function ($row) {
+            return (int) array_change_key_case($row, CASE_LOWER)['id'];
+        }, $rows);
+    }
 }

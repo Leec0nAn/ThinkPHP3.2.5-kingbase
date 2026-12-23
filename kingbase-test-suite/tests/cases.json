@@ -23,7 +23,7 @@
       "execution": "integration",
       "title": "空写入条件保护",
       "section": "SQL生成与执行",
-      "sha256": "63c07357a3d0f118519be242cabbf79ebf3d6378162c7c716d6de126dfd25506",
+      "sha256": "1547af5126559ea0aaec482f978babd8887b41fc82b3737ce70e10f19b32d45f",
       "original_id": null,
       "source_references": [],
       "catalog": {
@@ -53,7 +53,7 @@
       "execution": "integration",
       "title": "自动绑定参数避免名称冲突",
       "section": "SQL生成与执行",
-      "sha256": "63c07357a3d0f118519be242cabbf79ebf3d6378162c7c716d6de126dfd25506",
+      "sha256": "1547af5126559ea0aaec482f978babd8887b41fc82b3737ce70e10f19b32d45f",
       "original_id": null,
       "source_references": [],
       "catalog": {
@@ -83,7 +83,7 @@
       "execution": "integration",
       "title": "SQL 模板字面值与数组排序",
       "section": "SQL生成与执行",
-      "sha256": "63c07357a3d0f118519be242cabbf79ebf3d6378162c7c716d6de126dfd25506",
+      "sha256": "1547af5126559ea0aaec482f978babd8887b41fc82b3737ce70e10f19b32d45f",
       "original_id": null,
       "source_references": [],
       "catalog": {
@@ -113,7 +113,7 @@
       "execution": "integration",
       "title": "查询 SQL 预览参数隔离",
       "section": "SQL生成与执行",
-      "sha256": "63c07357a3d0f118519be242cabbf79ebf3d6378162c7c716d6de126dfd25506",
+      "sha256": "1547af5126559ea0aaec482f978babd8887b41fc82b3737ce70e10f19b32d45f",
       "original_id": null,
       "source_references": [],
       "catalog": {
@@ -143,12 +143,42 @@
       "execution": "integration",
       "title": "语句失败后绑定参数隔离",
       "section": "SQL生成与执行",
-      "sha256": "63c07357a3d0f118519be242cabbf79ebf3d6378162c7c716d6de126dfd25506",
+      "sha256": "1547af5126559ea0aaec482f978babd8887b41fc82b3737ce70e10f19b32d45f",
       "original_id": null,
       "source_references": [],
       "catalog": {
         "scenario": "带命名绑定执行无效查询及更新，再通过原连接执行有效查询。",
         "expected": "无效语句失败，不遗留绑定参数、不改变存值，有效查询正常。",
+        "backend_scope": "仅金仓"
+      },
+      "package_role": "adapter-points"
+    },
+    {
+      "id": "adapter.sql.string-literal-escapes@thinkphp3.2.5",
+      "logical_id": "adapter.sql.string-literal-escapes",
+      "file": "tests/thinkphp3.2.5/sql-generation-execution/shared/StatementSafetyTest.php",
+      "klass": "KingbaseTestSuite\\ThinkPHP32\\AdapterPoints\\StatementSafetyTest",
+      "method": "testStringConditionsPreserveEscapes",
+      "framework": "thinkphp3.2.5",
+      "frameworks": [
+        "ThinkPHP 3.2.5"
+      ],
+      "modes": [
+        "MySQL",
+        "Oracle",
+        "SQL Server"
+      ],
+      "group": "adapter-points",
+      "kind": "supplemental",
+      "execution": "integration",
+      "title": "文本条件与会话字符串转义规则",
+      "section": "SQL生成与执行",
+      "sha256": "1547af5126559ea0aaec482f978babd8887b41fc82b3737ce70e10f19b32d45f",
+      "original_id": null,
+      "source_references": [],
+      "catalog": {
+        "scenario": "会话 standard_conforming_strings 分别为 on 和 off 时，使用带反斜杠或单引号的文本查询、IN、LIKE、参数绑定及 SQL 预览。",
+        "expected": "文本保持原值，命中精确记录，未命中的条件不改变 SQL 语义，测试后还原原会话设置。",
         "backend_scope": "仅金仓"
       },
       "package_role": "adapter-points"
